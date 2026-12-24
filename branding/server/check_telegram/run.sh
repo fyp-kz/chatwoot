@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mode=${1:-overlay}
 [[ $mode == baseline || $mode == overlay ]] || exit 2
+export COMPOSE_PROJECT_NAME="jeli-tg-$mode"
 qa="$HOME/qa-out/jeli-chatwoot/telegram"
 export DOCKER_HOST="unix://$HOME/.orbstack/run/docker.sock" DOCKER_CONFIG="$qa/docker-config"
 mkdir -p "$DOCKER_CONFIG"
@@ -27,6 +28,15 @@ echo "Preparing $mode"
 docker compose up --wait postgres redis > "$qa/$mode-start.log" 2>&1
 docker compose run --rm rails bundle exec rails db:chatwoot_prepare > "$qa/$mode-prepare.log" 2>&1
 docker compose run --rm -e MODE="$mode" rails sh -ec '
+  run_group() {
+    GROUP="$1" bundle exec ruby -r/overlay/check/coverage.rb bin/rails runner /overlay/check_telegram/scenarios.rb
+  }
+  run_group seed
   if [ "$MODE" = overlay ]; then cp -R /overlay/app /overlay/config /app/; fi
-  bundle exec ruby -r/overlay/check/coverage.rb bin/rails runner /overlay/check_telegram/scenarios.rb
+  run_group reconnect &
+  pid=$!
+  result=0
+  run_group messages || result=1
+  wait "$pid" || result=1
+  exit "$result"
 ' 2>&1 | tee "$qa/$mode.log" | grep -E '^(PASS|FAIL|TOTAL|COVER)'
