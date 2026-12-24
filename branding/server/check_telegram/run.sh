@@ -20,7 +20,7 @@ for image in $images; do
 done
 cleanup() {
   docker compose down --volumes --remove-orphans
-  if ((${#new[@]})); then docker image rm "${new[@]}"; fi
+  if ((${#new[@]})); then docker image rm "${new[@]}" || true; fi
 }
 trap 'cleanup > "$qa/$mode-cleanup.log" 2>&1' EXIT
 trap 'exit 124' HUP INT TERM ALRM
