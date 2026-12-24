@@ -1,0 +1,27 @@
+<%
+  confirm_url = frontend_url('auth/confirmation', confirmation_token: @token)
+  body = case @kind
+         when :email_change
+           { heading: 'Подтвердите новую почту',
+             text: "Вы меняете почту для входа в Jeli на #{@resource.unconfirmed_email}. Нажмите кнопку, и новая почта заработает.",
+             action_text: 'Подтвердить почту', action_url: confirm_url,
+             note: 'Если это были не вы, ничего не делайте: почта останется прежней.' }
+         when :ready
+           { heading: 'Ваш кабинет уже открыт',
+             text: "Почта #{@resource.email} подтверждена. Войдите с ней и своим паролем.",
+             action_text: 'Войти в кабинет', action_url: frontend_url('login'), note: nil }
+         when :invite
+           { heading: "#{@inviter_name} зовёт вас отвечать клиентам",
+             text: "Вас добавили в кабинет «#{@account_name}» в Jeli. Там все сообщения клиентов в одном списке. " \
+                   "Придумайте пароль и входите с почтой #{@resource.email}.",
+             action_text: 'Задать пароль и войти',
+             action_url: frontend_url('auth/password/edit', reset_password_token: @resource.send(:set_reset_password_token)),
+             note: 'Если вы не знаете этого человека, ничего не делайте.' }
+         else
+           { heading: 'Подтвердите почту',
+             text: "Вы создали кабинет Jeli с почтой #{@resource.email}. Нажмите кнопку, и кабинет откроется.",
+             action_text: 'Подтвердить и открыть кабинет', action_url: confirm_url,
+             note: 'Если вы не регистрировались в Jeli, ничего не делайте: без подтверждения кабинет не откроется.' }
+         end
+%>
+<%= render partial: 'devise/mailer/confirmation_body', locals: body %>
