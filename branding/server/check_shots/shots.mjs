@@ -119,8 +119,10 @@ await seen('Айгуль', ids['Жанар Б.']);
 await start(fromTelegram, 'Мадина К.', 'Здравствуйте! Есть бежевое пальто, 46 размер?');
 const team = ids['Мадина К.'];
 await assign('Дана', team, 'Айгуль');
+await until(() => rails(`puts "=> ok" if Account.first.conversations.find_by!(display_id: ${team}).messages.activity.exists?`));
 await reply('Дана', team, 'Осталось одно, отложила до вечера. Скидку уже давали, больше не обещаем.', true);
 await reply('Айгуль', team, 'Здравствуйте, Мадина! Есть одно, отложили для вас до вечера. Приедете или оформить доставку?');
+await seen('Айгуль', team);
 await fromTelegram('Мадина К.', 'Доставку, пожалуйста. Сколько по Алматы?');
 await conversation('Мадина К.', 'Доставку, пожалуйста. Сколько по Алматы?');
 await start(fromSite, 'Тимур А.', 'Добрый день! Сколько идёт доставка в Караганду?');
@@ -149,17 +151,21 @@ const browser = await chromium.launch();
 // Кабинет пишет время по-английски («5m», «Dec 25, 2:10 PM»): в чистом варианте эти подписи скрыты, остальное как есть.
 const clean = '.conversation .text-xxs.ml-auto { visibility: hidden !important } time, div:has(> .inline:only-child > time) { display: none !important }';
 const widths = { 390: 844, 1280: 800 };
+let session; // один вход на все снимки: кабинет ограничивает частые входы
 const open = async (width, timezoneId, now) => {
   const context = await browser.newContext({
-    viewport: { width, height: widths[width] }, deviceScaleFactor: 2, hasTouch: width === 390, locale: 'ru-RU', timezoneId, reducedMotion: 'reduce',
+    viewport: { width, height: widths[width] }, deviceScaleFactor: 2, hasTouch: width === 390, locale: 'ru-RU', timezoneId, reducedMotion: 'reduce', storageState: session,
   });
   context.setDefaultTimeout(20000);
   const page = await context.newPage();
-  await page.goto(`${FRONTEND_URL}/app/login`);
-  await page.fill('input[name=email_address]', 'owner@jeli.test');
-  await page.fill('input[name=password]', STAND_PASSWORD);
-  await page.click('[data-testid=submit_button]');
-  await page.waitForURL(/\/app\/accounts\/\d+/);
+  if (!session) {
+    await page.goto(`${FRONTEND_URL}/app/login`);
+    await page.fill('input[name=email_address]', 'owner@jeli.test');
+    await page.fill('input[name=password]', STAND_PASSWORD);
+    await page.click('[data-testid=submit_button]');
+    await page.waitForURL(/\/app\/accounts\/\d+/);
+    session = await context.storageState();
+  }
   if (now) await page.clock.setFixedTime(now);
   return page;
 };
@@ -207,6 +213,7 @@ for (const width of [390, 1280]) {
     await page.context().close();
   });
 }
+await seen('Дана', team);
 for (const width of [390, 1280]) {
   await scene(`команда ${width}`, async () => {
     const page = await open(width, zone(14));
