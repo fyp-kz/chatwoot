@@ -113,7 +113,7 @@ const start = async (channel, name, text) => {
   await channel(name, text);
   ids[name] = await conversation(name, text);
 };
-await start(fromSite, 'Жанар Б.', 'Сәлеметсіз бе! Тапсырысымды бүгін алып кетуге бола ма?');
+await start(fromTelegram, 'Жанар Б.', 'Сәлеметсіз бе! Тапсырысымды бүгін алып кетуге бола ма?');
 await reply('Айгуль', ids['Жанар Б.'], 'Сәлеметсіз бе! Иә, дайын. Бүгін 20:00-ге дейін күтеміз.');
 await seen('Айгуль', ids['Жанар Б.']);
 await start(fromTelegram, 'Мадина К.', 'Здравствуйте! Есть бежевое пальто, 46 размер?');
@@ -123,11 +123,10 @@ await reply('Дана', team, 'Осталось одно, отложила до 
 await reply('Айгуль', team, 'Здравствуйте, Мадина! Есть одно, отложили для вас до вечера. Приедете или оформить доставку?');
 await fromTelegram('Мадина К.', 'Доставку, пожалуйста. Сколько по Алматы?');
 await conversation('Мадина К.', 'Доставку, пожалуйста. Сколько по Алматы?');
-await seen('Дана', team);
 await start(fromSite, 'Тимур А.', 'Добрый день! Сколько идёт доставка в Караганду?');
 await assign('Дана', ids['Тимур А.'], 'Ерлан');
-await start(fromTelegram, 'Данияр Т.', 'Здравствуйте, можно оплатить при получении?');
-await fromTelegram('Данияр Т.', 'И есть ли примерка?');
+await start(fromSite, 'Данияр Т.', 'Здравствуйте, можно оплатить при получении?');
+await fromSite('Данияр Т.', 'И есть ли примерка?');
 await conversation('Данияр Т.', 'И есть ли примерка?');
 await start(fromTelegram, 'Айгерім С.', 'Сәлеметсіз бе! Осы көйлектің 44 өлшемі бар ма?');
 
@@ -148,7 +147,7 @@ spread(ago);
 // ---- Браузер
 const browser = await chromium.launch();
 // Кабинет пишет время по-английски («5m», «Dec 25, 2:10 PM»): в чистом варианте эти подписи скрыты, остальное как есть.
-const clean = '.conversation .text-xxs.ml-auto { visibility: hidden !important } time { display: none !important }';
+const clean = '.conversation .text-xxs.ml-auto { visibility: hidden !important } time, div:has(> .inline:only-child > time) { display: none !important }';
 const widths = { 390: 844, 1280: 800 };
 const open = async (width, timezoneId, now) => {
   const context = await browser.newContext({
@@ -205,9 +204,12 @@ for (const width of [390, 1280]) {
       await chat(page, 'Жанар Б.');
       await shot(page, `inbox-${width}`);
     }
-    await page.goto(`${FRONTEND_URL}/app/accounts/1/unattended/conversations`);
-    await page.locator('.conversation').first().waitFor();
-    await shot(page, `inbox-unattended-${width}`);
+    await page.context().close();
+  });
+}
+for (const width of [390, 1280]) {
+  await scene(`команда ${width}`, async () => {
+    const page = await open(width, zone(14));
     await chat(page, 'Мадина К.');
     await shot(page, `team-${width}`);
     await panel(true);
@@ -217,6 +219,17 @@ for (const width of [390, 1280]) {
     await panel(false);
     await page.context().close();
   });
+}
+
+// ---- До закрытия команда ответила всем дневным клиентам
+for (const [who, name, text] of [
+  ['Айгуль', 'Мадина К.', 'По Алматы 1 500 ₸, привезём сегодня до 20:00.'],
+  ['Ерлан', 'Тимур А.', 'Здравствуйте! До Караганды 2–3 дня.'],
+  ['Айгуль', 'Данияр Т.', 'Здравствуйте! Да, примерка и оплата при получении есть.'],
+  ['Айгуль', 'Айгерім С.', 'Сәлеметсіз бе! Иә, 44 өлшем бар. Суретін жіберейін бе?'],
+]) {
+  await reply(who, ids[name], text);
+  await seen(who, ids[name]);
 }
 
 // ---- Ночь: владелец включает часы работы и свой текст, потом приходят настоящие входящие
