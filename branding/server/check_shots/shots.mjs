@@ -60,7 +60,7 @@ users = [owner] + { 'Айгуль' => 'aigul@example.com', 'Ерлан' => 'erla
 end
 puts "=> #{users.to_h { |user| [user.name, { id: user.id, token: user.access_token.token }] }.to_json}"
 `));
-const api = (who, method, path, body) => send(method, `/api/v1/accounts/1${path}`, body, { api_access_token: tokens[who].token });
+const api = (who, method, path, body) => send(method, `/api/v1/accounts/1${path}`, body, { 'Api-Access-Token': tokens[who].token });
 
 const site = (await api('Дана', 'GET', '/inboxes')).payload[0];
 const telegram = await api('Дана', 'POST', '/inboxes', { name: 'Telegram', channel: { type: 'telegram', bot_token: bot } });
@@ -190,7 +190,7 @@ const chat = async (page, name) => {
 };
 const panel = shown => send('PUT', '/api/v1/profile',
   { profile: { ui_settings: { is_contact_sidebar_open: shown, is_conv_actions_open: true, conversation_display_type: 'condensed' } } },
-  { api_access_token: tokens['Дана'].token });
+  { 'Api-Access-Token': tokens['Дана'].token });
 const scene = async (name, fn) => {
   try { await fn(); } catch (error) { check(`${name}: ${error.message.split('\n')[0]}`, false); }
 };
