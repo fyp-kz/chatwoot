@@ -140,6 +140,8 @@ ${JSON.stringify(Object.entries(minutes))}.each do |id, ago|
   chat.messages.reorder(:id).to_a.reverse.each_with_index { |row, i| row.update_columns(created_at: row.created_at - shift - (i * 2).minutes) }
   times = chat.messages.reorder(:id).pluck(:created_at)
   chat.update_columns(created_at: times.first, last_activity_at: times.last, waiting_since: chat.waiting_since && times.last)
+  # Прочитано до последнего сообщения клиента: иначе после сдвига оно выглядело бы прочитанным.
+  chat.update_columns(agent_last_seen_at: times.last - 1.second) if chat.agent_last_seen_at && chat.messages.reorder(:id).last.incoming?
 end
 puts '=> ok'
 `);
