@@ -169,6 +169,23 @@ begin
   check 'удалённое не вернулось с другим видом', !account.canned_responses.exists?(short_code: deleted) &&
                                                  !account.labels.exists?(title: DATA_FILE['shop']['ru']['labels']['price']['title'])
 
+  # Все виды подряд, после каждого владелец удаляет или переименовывает все категории
+  %w[ru kk].each do |locale|
+    account = new_account
+    seen = []
+    back = []
+    results = DATA_FILE.keys.map do |key|
+      result = apply(account, key, locale: locale)
+      titles = account.labels.reload.pluck(:title).grep_v(/\Aсвоё-/)
+      back |= titles & seen
+      seen |= titles
+      account.labels.each_with_index { |label, index| index.even? ? label.destroy! : label.update!(title: "своё-#{label.id}") }
+      result
+    end
+    expected = DATA_FILE.values.flat_map { |preset| preset[locale]['labels'].values.pluck('title') }.uniq
+    check "#{locale}: удалённые и переименованные категории не вернулись", results.all? && back.empty? && (seen - expected).empty? && seen.any?
+  end
+
   # У владельца уже есть своё с теми же именами и свои настройки канала
   account = new_account
   texts = DATA_FILE['shop']['ru']

@@ -2,7 +2,7 @@
 # Что уже создано, помнит запись LEDGER: удалённое и переименованное владельцем не возвращается.
 class Jeli::BusinessPreset
   LEDGER = 'jeli_business_preset'.freeze
-  EMPTY = { 'keys' => [], 'labels' => {}, 'canned' => [], 'rules' => [], 'folders' => [], 'inboxes' => {} }.freeze
+  EMPTY = { 'keys' => [], 'labels' => {}, 'titles' => {}, 'canned' => [], 'rules' => [], 'folders' => [], 'inboxes' => {} }.freeze
   FILE = File.join(__dir__, 'business_preset.yml')
   # +05 как в Казахстане: Asia/Almaty на сервере ещё +06, а Asia/Aqtobe нет в списке кабинета.
   TIMEZONE = 'Asia/Tashkent'.freeze
@@ -58,9 +58,10 @@ class Jeli::BusinessPreset
 
       text = @texts['labels'].fetch(key)
       title = text['title'].downcase
-      label = @account.labels.find_by(title: title) ||
-              @account.labels.create!(title: title, description: text['description'], color: color, show_on_sidebar: true)
-      @ledger['labels'][key] = label.id
+      # Одно название бывает у разных ключей («запись»: booking и signup): помним и его.
+      @ledger['labels'][key] = @ledger['titles'][title] ||=
+        (@account.labels.find_by(title: title) ||
+         @account.labels.create!(title: title, description: text['description'], color: color, show_on_sidebar: true)).id
     end
   end
 
@@ -135,6 +136,8 @@ class Jeli::BusinessPreset
       texts['out_of_office_message'] = @texts['out_of_office']
     end
     inbox.update!(texts)
+    # Стоковый канал пуст: приглашённые до его подключения не увидели бы диалоги.
+    inbox.add_members(@account.user_ids - inbox.member_ids)
     @ledger['inboxes'][inbox.id.to_s] = texts
     @inbox.reload unless @inbox.changed?
   end

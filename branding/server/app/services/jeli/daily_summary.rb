@@ -20,7 +20,8 @@ class Jeli::DailySummary
         AND COALESCE(r.additional_attributes ->> 'campaign_id', '') = ''
         AND (r.sender_type = 'User'
           OR (r.content_attributes #>> '{}')::json ->> 'external_echo' = 'true'
-          OR (r.sender_type IS NULL AND conversations.additional_attributes ->> 'business_connection_id' <> ''))
+          OR (r.sender_type IS NULL AND conversations.additional_attributes ->> 'business_connection_id' <> ''
+            AND (r.content_attributes #>> '{}')::json ->> 'telegram_offline' IS NULL))
     )
   SQL
   # Владелец закрыл диалог без ответа: старые сообщения больше не ждут.
@@ -78,15 +79,17 @@ class Jeli::DailySummary
     @answered ||= people(yesterday.where(ANSWERED))
   end
 
-  # [[имя, сколько ждёт, ссылка]], дольше всех ждущие первыми. waiting_since не годится:
-  # ответ владельца с телефона его не снимает, а ответ бота снимает.
+  # Начали ждать за последние 7 дней: [[[клиент, диалог], с какого времени]], дольше всех ждущие первыми.
   def waiting
-    @waiting ||= incoming.where(conversations: { status: :open }).where.not(ANSWERED).where.not(CLOSED)
-                         .group('conversations.contact_id', 'conversations.display_id')
-                         .having('MIN(messages.created_at) BETWEEN ? AND ?', @now - 7.days, @now - 1.hour)
-                         .minimum(:created_at).sort_by(&:last).uniq { |(contact_id, _), _| contact_id }
+    @waiting ||= unanswered.select { |_, since| since >= @now - 7.days }.uniq { |(contact_id, _), _| contact_id }
   end
 
+  # Сколько людей ждут дольше недели: в списке их нет, но и «никто не ждёт» при них писать нельзя.
+  def stale
+    @stale ||= (unanswered.map { |(contact_id, _), _| contact_id }.uniq - waiting.map { |(contact_id, _), _| contact_id }).size
+  end
+
+  # [[имя, сколько ждёт, ссылка]]
   def longest
     rows = waiting.first(LIMIT)
     names = @account.contacts.where(id: rows.map { |(contact_id, _), _| contact_id }).pluck(:id, :name).to_h
@@ -104,8 +107,10 @@ class Jeli::DailySummary
          "кеше #{wrote} адам жазды").upcase_first
   end
 
+  # Ведёт в сам диалог: любой список кабинета открывается на вкладке «Мои», а новые диалоги ни на кого не назначены.
   def button
-    return [pick('Ответить клиентам', 'Клиенттерге жауап беру'), link('unattended/conversations')] if waiting.any?
+    (_, display_id), = waiting.first || unanswered.last
+    return [pick('Начать отвечать', 'Жауап беруді бастау'), link("conversations/#{display_id}")] if display_id
 
     [pick('Открыть кабинет', 'Кабинетті ашу'), link('dashboard')]
   end
@@ -118,6 +123,14 @@ class Jeli::DailySummary
 
   def incoming
     Message.unscoped.incoming.where(account_id: @account.id).joins(:conversation)
+  end
+
+  # waiting_since не годится: ответ владельца с телефона его не снимает, а ответ бота снимает.
+  def unanswered
+    @unanswered ||= incoming.where(conversations: { status: :open }).where.not(ANSWERED).where.not(CLOSED)
+                            .group('conversations.contact_id', 'conversations.display_id')
+                            .having('MIN(messages.created_at) <= ?', @now - 1.hour)
+                            .minimum(:created_at).sort_by(&:last)
   end
 
   def yesterday

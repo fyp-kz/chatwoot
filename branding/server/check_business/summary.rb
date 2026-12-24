@@ -82,6 +82,7 @@ begin
         LEFT JOIN users u ON u.id = m.sender_id AND m.sender_type = 'User'
         JOIN inboxes i ON i.id = m.inbox_id
         WHERE m.account_id = #{id} AND m.message_type = 1 AND m.private = false AND m.status <> 3
+          AND COALESCE(m.content_attributes::text, '') NOT LIKE '%telegram_offline%'
           AND COALESCE(m.content_attributes::text, '') NOT LIKE '%automation_rule_id%' AND COALESCE(m.additional_attributes::text, '') NOT LIKE '%campaign_id%'
           AND (u.id IS NOT NULL OR m.content_attributes::text LIKE '%external_echo%'
                OR (i.channel_type = 'Channel::Telegram' AND m.sender_id IS NULL))
@@ -97,11 +98,15 @@ begin
         WHERE m.account_id = #{id} AND m.message_type = 0
       ), waits AS (
         SELECT contact_id, min(created_at) AS since FROM incoming WHERE status = 0 AND NOT answered AND NOT closed GROUP BY id, contact_id
+      ), recent AS (
+        SELECT DISTINCT contact_id FROM waits
+        WHERE since BETWEEN (now() AT TIME ZONE 'UTC') - interval '7 days' AND (now() AT TIME ZONE 'UTC') - interval '1 hour'
       )
       SELECT (SELECT count(DISTINCT contact_id) FROM incoming WHERE day = '#{DAY - 1}') AS wrote,
              (SELECT count(DISTINCT contact_id) FROM incoming WHERE day = '#{DAY - 1}' AND answered) AS answered,
-             (SELECT count(DISTINCT contact_id) FROM waits
-              WHERE since BETWEEN (now() AT TIME ZONE 'UTC') - interval '7 days' AND (now() AT TIME ZONE 'UTC') - interval '1 hour') AS waiting
+             (SELECT count(*) FROM recent) AS waiting,
+             (SELECT count(DISTINCT contact_id) FROM waits WHERE since < (now() AT TIME ZONE 'UTC') - interval '7 days'
+              AND contact_id NOT IN (SELECT contact_id FROM recent)) AS stale
     SQL
   end
 
@@ -158,6 +163,9 @@ begin
   add.call('Первая секунда вчера', FROM, answered: true, &reply)
   closed = add.call('Закрыли без ответа', hour[14]) { |talk, _| talk.resolved! }
   add.call('Ждёт восемь дней', now - 8.days)
+  add.call('Ждёт десять дней и снова написал вчера', now - 10.days) { |talk, _| say(talk, hour[12]) }
+  expect[:wrote] += 1
+  expect[:stale] = 2
   add.call('Ждёт полчаса', now - 30.minutes)
   add.call('В отложенных', hour[15]) { |talk, _| talk.snoozed! }
 
@@ -178,9 +186,9 @@ begin
   expect[:waiting] += 2
 
   # Владелец ответил со своего телефона: настоящий путь Telegram Business.
-  business = lambda do |id, from, at|
+  business = lambda do |id, from, at, chat: 555_001, **extra|
     data = { message_id: id, business_connection_id: 'summary', date: at.to_i, text: SECRET,
-             from: { id: from, first_name: 'Ерлан' }, chat: { id: 555_001, first_name: 'Ерлан', type: 'private' } }
+             from: { id: from, first_name: 'Ерлан' }, chat: { id: chat, first_name: 'Ерлан', type: 'private' }, **extra }
     Telegram::IncomingMessageService.new(inbox: telegram, params: { business_message: data }.with_indifferent_access).perform
     Message.unscoped.where(inbox_id: telegram.id, message_type: %i[incoming outgoing]).order(:id).last.tap { |item| item.update_columns(created_at: at) }
   end
@@ -190,11 +198,17 @@ begin
   check('waiting_since после ответа с телефона врёт', echo.conversation.reload.waiting_since.present?)
   expect[:wrote] += 1
   expect[:answered] += 1
+  # Приветствие и автоответ самого Telegram приходят так же, но с is_from_offline.
+  business.call(3, 555_002, hour[18], chat: 555_002)
+  auto = business.call(4, 900_001, hour[18] + 1.second, chat: 555_002, is_from_offline: true)
+  check('автоответ Telegram: исходящее без отправителя', [auto.message_type, auto.sender_type], ['outgoing', nil])
+  expect[:wrote] += 1
+  expect[:waiting] += 1
 
   # База: три способа счёта сходятся.
   summary = Jeli::DailySummary.new(shop, DAY)
-  numbers = { wrote: summary.wrote, answered: summary.answered, waiting: summary.waiting.size }
-  check('числа письма и ожидание сценария', numbers, expect.slice(:wrote, :answered, :waiting))
+  numbers = { wrote: summary.wrote, answered: summary.answered, waiting: summary.waiting.size, stale: summary.stale }
+  check('числа письма и ожидание сценария', numbers, expect.slice(:wrote, :answered, :waiting, :stale))
   check('числа письма и независимый SQL', numbers.stringify_keys, sql.call(shop.id))
   check('срок после закрытия идёт от нового вопроса', summary.waiting.to_h { |(id, _), at| [id, at] }[reopened.contact_id].to_i, fresh.created_at.to_i)
   check('закрытый не ждёт', summary.waiting.none? { |(id, _), _| id == closed.contact_id })
@@ -215,17 +229,30 @@ begin
   chat(calm_site, person(calm, 'Один')).tap { |talk| say(talk, hour[10]) && say(talk, hour[11], :outgoing, sender: calm_owner) }
   Jeli::DailySummaryJob.perform_now(Account.find(calm.id))
 
+  old, old_site = account('Старый вопрос')
+  old_owner = user(old, 'old')
+  old_chat = chat(old_site, person(old, 'Давно ждёт')).tap { |talk| say(talk, now - 10.days) && say(talk, hour[19]) }
+  Jeli::DailySummaryJob.perform_now(Account.find(old.id))
+
   empty, empty_site = account('Пусто')
   empty_owner = user(empty, 'empty')
   chat(empty_site, person(empty, 'Давно')).tap { |talk| say(talk, now - 3.days) && say(talk, now - 2.days, :outgoing, sender: empty_owner) }
   Jeli::DailySummaryJob.perform_now(Account.find(empty.id))
   check('пустой день: отметки нет', Account.find(empty.id).internal_attributes, {})
 
-  check('письма дошли, пустой адрес не помешал', wait_for { [owner, second, kazakh_owner, calm_owner].all? { |item| letters(item).any? } })
+  check('письма дошли, пустой адрес не помешал', wait_for { [owner, second, kazakh_owner, calm_owner, old_owner].all? { |item| letters(item).any? } })
   sleep 5
   check('по одному письму после пяти запусков', [owner, second].map { |item| letters(item).size }, [1, 1])
   check('отписанный, новый, сотрудник и пустой день без писем',
-        $users.reject { |item| [broken, owner, second, kazakh_owner, calm_owner].include?(item) }.sum { |item| letters(item).size }, 0)
+        $users.reject { |item| [broken, owner, second, kazakh_owner, calm_owner, old_owner].include?(item) }.sum { |item| letters(item).size }, 0)
+  # Сбой почты: пустой адрес роняет отправку в настоящей очереди. Отметка снята, следующий запуск шлёт письмо.
+  sent = -> { Jeli::DailySummary.state(Account.find(shop.id))['sent'].keys.map(&:to_i).sort }
+  check('после сбоя отметка снята только у него', wait_for { sent.call == [owner.id, second.id].sort } || sent.call)
+  broken.update_columns(email: "summary-#{RUN}-repaired@example.com")
+  2.times { Jeli::DailySummaryJob.perform_now(Account.find(shop.id)) }
+  wait_for { letters(broken).any? }
+  sleep 3
+  check('после сбоя письмо пришло один раз, соседям не повторилось', [broken, owner, second].map { |item| letters(item).size }, [1, 1, 1])
   check('чужой ключ цел', Account.find(shop.id).internal_attributes['jeli_business_preset'], { 'keys' => ['shop'] })
 
   letter = letters(owner).first
@@ -237,6 +264,8 @@ begin
   rows = Nokogiri::HTML(letter['HTML']).css('table table table tr')
   check('десять строк, первый ждёт дольше всех', [rows.size, rows.first.text.include?('Айгүл')], [10, true])
   check('ссылка на диалог', rows.first.at('a')['href'].match?(%r{\A#{Regexp.escape(ENV.fetch('FRONTEND_URL'))}/app/accounts/#{shop.id}/conversations/\d+\z}))
+  button = ->(item) { Nokogiri::HTML(letters(item).first['HTML']).at('a.button')['href'] }
+  check('кнопка открывает того, кто ждёт дольше всех', button.call(owner), rows.first.at('a')['href'])
   check('HTML имени не ожил', [letter['HTML'].include?('<img'), letter['HTML'].include?('<b>'), letter['HTML'].include?('&lt;img')], [false, false, true])
   check('имена без ссылок, почты и телефонов', text.match?(%r{://|evil\.com|evil@|\d{3}-\d{2}|555 44|example\.com}), false)
   check('номер вместо имени скрыт', text.include?('Без имени'))
@@ -249,6 +278,11 @@ begin
   check('казахская тема', letter['Subject'], 'Кеше 3 адам жазды, 2 адам жауап күтіп отыр')
   check('в казахском письме нет русского', letter['HTML'].match?(/Вчера|ответ|письм|час[аов ]/i), false)
   check('тема, когда никто не ждёт', letters(calm_owner).first['Subject'], 'Вчера написал 1 человек, ответ получил 1')
+
+  check('никто не ждёт: кнопка в кабинет', button.call(calm_owner).end_with?("/app/accounts/#{calm.id}/dashboard"))
+  text = Nokogiri::HTML(letters(old_owner).first['HTML']).text.squish
+  check('ждёт дольше недели: письмо не говорит «никто не ждёт»', [text.include?('никто не ждёт'), text[/больше недели: (\d+)/, 1]], [false, '1'])
+  check('ждёт дольше недели: кнопка в его диалог', button.call(old_owner).end_with?("/conversations/#{old_chat.display_id}"))
 
   forms = [1, 2, 5, 11, 12, 21, 22, 25, 111].map { |count| summary.send(:plural, count, 'человек', 'человека', 'человек') }
   check('русские окончания', forms, %w[человек человека человек человек человек человек человека человек человек])

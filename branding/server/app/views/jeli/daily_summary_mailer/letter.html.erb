@@ -42,8 +42,11 @@
       <% if @summary.waiting.size > Jeli::DailySummary::LIMIT %>
         <p class="muted" style="margin:4px 0 0;font-size:16px;line-height:22px;color:#5C4E54;"><%= @summary.pick('и ещё', 'тағы') %> <%= @summary.waiting.size - Jeli::DailySummary::LIMIT %></p>
       <% end %>
-    <% else %>
+    <% elsif @summary.stale.zero? %>
       <p class="muted" style="margin:8px 0 0;font-size:16px;line-height:24px;color:#5C4E54;"><%= @summary.pick('Сейчас никто не ждёт ответа дольше часа.', 'Қазір жауапты бір сағаттан артық күтіп отырған ешкім жоқ.') %></p>
+    <% end %>
+    <% if @summary.stale.positive? %>
+      <p class="muted" style="margin:8px 0 0;font-size:16px;line-height:24px;color:#5C4E54;"><%= @summary.pick('Без ответа больше недели', 'Бір аптадан астам жауапсыз қалғаны') %>: <%= @summary.stale %></p>
     <% end %>
     <a class="button" href="<%= button_url %>" style="display:block;margin:28px 0 0;padding:16px 20px;border-radius:14px;background-color:#651C32;color:#FEFDF8;font-size:18px;line-height:24px;font-weight:600;text-align:center;text-decoration:none;"><%= button_text %></a>
   </td></tr>
