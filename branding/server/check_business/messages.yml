@@ -1,0 +1,268 @@
+# Живые сообщения клиентов и категории, которые должны поставить правила из business_preset.yml.
+# known: true — правило ошибается, и мы это знаем: why объясняет, почему не чиним. Неудобные фразы не удалять.
+
+# Магазин: цена
+- {business: shop, text: "Здравствуйте, сколько стоит эта куртка?", labels: [price]}
+- {business: shop, text: "скок стоит", labels: [price]}
+- {business: shop, text: "Скока стоит доставка в Актау", labels: [price]}
+- {business: shop, text: "почем?", labels: [price]}
+- {business: shop, text: "Почём сумка на втором фото", labels: [price]}
+- {business: shop, text: "Цена", labels: [price]}
+- {business: shop, text: "ЦЕНА???", labels: [price]}
+- {business: shop, text: "а сколько такая будет стоить", labels: [price]}
+- {business: shop, text: "Можно прайс пожалуйста", labels: [price]}
+- {business: shop, text: "Сәлеметсіз бе, мына көйлек қанша тұрады?", labels: [price]}
+- {business: shop, text: "канша турады", labels: [price]}
+- {business: shop, text: "Қанша", labels: [price], known: true, why: "Голое «қанша» есть в «қанша күн», «қанша адам»: ловим только с вопросительным знаком"}
+- {business: shop, text: "Салем багасы канша осынын", labels: [price]}
+- {business: shop, text: "БАҒАСЫН АЙТЫҢЫЗШЫ", labels: [price]}
+- {business: shop, text: "мынау неше тенге", labels: [price]}
+- {business: shop, text: "Саламатсызба цена қанша болады 42 размер", labels: [price]}
+- {business: shop, text: "кроссовки барма 41, багасы кандай", labels: [price]}
+- {business: shop, text: "Бұл қаншадан?", labels: [price]}
+- {business: shop, text: "сколька стоит такой же но белый", labels: [price]}
+- {business: shop, text: "Платье почем", labels: [price], known: true, why: "«Почем» без знака в конце совпало бы с каждым «почему»"}
+- {business: shop, text: "сколько?", labels: [price], known: true, why: "Так же спрашивают про время, количество и ожидание"}
+- {business: shop, text: "kansha turady", labels: [price]}
+# Магазин: ловушки цены
+- {business: shop, text: "Почему не отвечаете?", labels: []}
+- {business: shop, text: "а почему так долго", labels: []}
+- {business: shop, text: "Подарок бесценный, спасибо вам большое", labels: []}
+- {business: shop, text: "Это драгоценность или бижутерия?", labels: []}
+- {business: shop, text: "Поставила вам оценку 5 звезд", labels: []}
+- {business: shop, text: "Оцените пожалуйста мой старый телефон", labels: []}
+- {business: shop, text: "Реклама у вас в инстаграме красивая", labels: []}
+- {business: shop, text: "Мне нужен костюм для сцены", labels: []}
+- {business: shop, text: "Стоит ли брать на размер больше?", labels: []}
+- {business: shop, text: "Сколько дней идет доставка до Шымкента?", labels: []}
+- {business: shop, text: "Қанша күнде жетеді?", labels: []}
+- {business: shop, text: "Багаж сөмкесі бар ма", labels: []}
+- {business: shop, text: "Сіздерді бағалаймыз, рақмет", labels: []}
+- {business: shop, text: "Табаға арналған қақпақ бар ма?", labels: []}
+- {business: shop, text: "Цена не важна, главное чтобы сегодня", labels: []}
+- {business: shop, text: "Цена хорошая, беру", labels: [], known: true, why: "Слово «цена» без вопроса: по куску слова не отличить, а правило без «цена» пропустит большинство вопросов"}
+# Магазин: оплата
+- {business: shop, text: "Куда оплатить?", labels: [payment]}
+- {business: shop, text: "беру, скиньте номер каспи", labels: [payment]}
+- {business: shop, text: "каспи номер жазыныз", labels: [payment]}
+- {business: shop, text: "Қалай төлеймін?", labels: [payment]}
+- {business: shop, text: "акшаны кайда аударам", labels: [payment]}
+- {business: shop, text: "куда скинуть деньги", labels: [payment]}
+- {business: shop, text: "Можете выставить счет на каспи", labels: [payment]}
+- {business: shop, text: "Kaspi номеріңізді жіберіңізші, төлейін", labels: [payment]}
+- {business: shop, text: "Сколько стоит и куда переводить?", labels: [price, payment]}
+- {business: shop, text: "Куда скинуть фото размера?", labels: []}
+- {business: shop, text: "Оплатила на каспи номер, когда отправите?", labels: []}
+- {business: shop, text: "Төледім, чек міне", labels: []}
+- {business: shop, text: "Каспи рассрочка есть?", labels: []}
+- {business: shop, text: "Я не заказывал ничего у вас", labels: []}
+- {business: shop, text: "куда кидать предоплату", labels: [payment]}
+# Магазин: возврат
+- {business: shop, text: "Хочу вернуть платье, не подошло", labels: [return]}
+- {business: shop, text: "Пришел брак, молния не работает", labels: [return]}
+- {business: shop, text: "Верните деньги, куда перевести обратно я напишу", labels: [return]}
+- {business: shop, text: "Можно обменять на 44 размер?", labels: [return]}
+- {business: shop, text: "Аяқ киімді қайтарғым келеді", labels: [return]}
+- {business: shop, text: "акшамды кайтарыныз", labels: [return]}
+- {business: shop, text: "Кішкентай екен, ауыстырып бересіз бе", labels: [return]}
+- {business: shop, text: "Товар без брака?", labels: []}
+- {business: shop, text: "Неге жауап қайтармайсыздар?", labels: []}
+- {business: shop, text: "Это подарок на бракосочетание", labels: []}
+- {business: shop, text: "размер не подходит, что делать", labels: [return], known: true, why: "Так пишут и до покупки, выбирая размер: ложная категория «возврат» хуже пропуска"}
+- {business: shop, text: "Возврат не нужен, все подошло", labels: [], known: true, why: "Отрицание после слова «возврат»: слова «не нужен» в исключениях спрятали бы настоящие возвраты вроде «товар не нужен, оформите возврат»"}
+
+# Салон
+- {business: beauty, text: "Здравствуйте, хочу записаться на маникюр", labels: [booking]}
+- {business: beauty, text: "можно записатся на завтра?", labels: [booking]}
+- {business: beauty, text: "Запишите меня на субботу к Айгуль", labels: [booking]}
+- {business: beauty, text: "Есть окошко сегодня вечером?", labels: [booking]}
+- {business: beauty, text: "Ертеңге жазылайын деп едім", labels: [booking]}
+- {business: beauty, text: "кірпікке жазылуға бола ма, қанша тұрады?", labels: [booking, price]}
+- {business: beauty, text: "Бугин бос уакыт бар ма", labels: [booking]}
+- {business: beauty, text: "Ертең бос окошко барма", labels: [booking]}
+- {business: beauty, text: "Стрижка мен окрашивание багасы?", labels: [price]}
+- {business: beauty, text: "почем у вас шугаринг", labels: [price]}
+- {business: beauty, text: "Сколько по времени длится ламинирование?", labels: []}
+- {business: beauty, text: "Гель лак қанша уақыт тұрады?", labels: []}
+- {business: beauty, text: "Шеллак қанша тұрады, бір айға жете ме?", labels: [], known: true, why: "«Қанша тұрады» значит и «сколько стоит», и «сколько держится»; первое в сотни раз чаще"}
+- {business: beauty, text: "Отмените мою запись на завтра", labels: []}
+- {business: beauty, text: "Можно перенести запись на пятницу?", labels: []}
+- {business: beauty, text: "Жазылған уақытымды ауыстыруға бола ма", labels: []}
+- {business: beauty, text: "Я записана на 15:00, опоздаю на 10 минут", labels: []}
+- {business: beauty, text: "Запись на завтра в силе?", labels: []}
+- {business: beauty, text: "Предоплату куда скинуть?", labels: [payment]}
+- {business: beauty, text: "Алдын ала төлемді қайда аударамын?", labels: [payment]}
+- {business: beauty, text: "Я не записывалась к вам, вы ошиблись", labels: []}
+- {business: beauty, text: "на завтра на 3 часа можно?", labels: [booking], known: true, why: "Нет ни одного слова, по которому видно запись"}
+- {business: beauty, text: "Маникюрге жазып қойыңызшы сенбіге", labels: [booking]}
+- {business: beauty, text: "не хочу записываться, просто спросила", labels: []}
+
+# Доставка
+- {business: delivery, text: "Где мой заказ? Жду уже час", labels: [status]}
+- {business: delivery, text: "когда привезете", labels: [status]}
+- {business: delivery, text: "курьер кайда", labels: [status]}
+- {business: delivery, text: "Тапсырысым қашан келеді?", labels: [status]}
+- {business: delivery, text: "Заказ әлі келмеді", labels: [status]}
+- {business: delivery, text: "Если сейчас закажу, когда привезете?", labels: []}
+- {business: delivery, text: "Қазір тапсырыс берсем қашан жеткізесіздер", labels: []}
+- {business: delivery, text: "Доставка до Калкамана сколько стоит?", labels: [price]}
+- {business: delivery, text: "жеткізу қанша болады", labels: [price]}
+- {business: delivery, text: "Донер канша тенге", labels: [price]}
+- {business: delivery, text: "2 пиццы пепперони на Абая 10, как оплатить можно?", labels: [payment]}
+- {business: delivery, text: "Каспиге аударайын ба, номер каспи жіберіңіз", labels: [payment]}
+- {business: delivery, text: "Где вы находитесь?", labels: []}
+- {business: delivery, text: "Курьер очень вежливый, спасибо", labels: []}
+- {business: delivery, text: "Суши жаңа ма, әлі жоқ па еді менюде?", labels: []}
+- {business: delivery, text: "мы еще ждем заказ", labels: [status]}
+- {business: delivery, text: "Соус не привезли", labels: [], known: true, why: "Забыли часть заказа: это жалоба, а не вопрос «где заказ», но диалог все равно срочный"}
+- {business: delivery, text: "Тамақ суық келді", labels: []}
+
+# Обучение
+- {business: school, text: "Хочу записать сына на английский, 7 лет", labels: [signup]}
+- {business: school, text: "Есть пробный урок?", labels: [signup]}
+- {business: school, text: "Сынақ сабақ бар ма?", labels: [signup]}
+- {business: school, text: "Баламды жазғым келеді, 6 жаста", labels: [signup]}
+- {business: school, text: "Домбыра үйірмесіне жазылуға бола ма", labels: [signup]}
+- {business: school, text: "группада бос орын бар ма? бағасы қандай?", labels: [signup, price]}
+- {business: school, text: "Курс канша турады айына", labels: [price]}
+- {business: school, text: "стоимость в месяц", labels: [price]}
+- {business: school, text: "Баламның мектептегі бағасы төмен, көмектесесіздер ме", labels: []}
+- {business: school, text: "Дочка сегодня не придет, заболела", labels: []}
+- {business: school, text: "Бүгін сабаққа келе алмаймыз", labels: []}
+- {business: school, text: "Будет видеозапись урока?", labels: []}
+- {business: school, text: "У сына плохие оценки по математике", labels: []}
+- {business: school, text: "Реквизиты для оплаты за январь скиньте", labels: [payment]}
+- {business: school, text: "Айлық төлемді қалай төлейміз", labels: [payment]}
+- {business: school, text: "Сабақ қанша минут болады?", labels: []}
+- {business: school, text: "Сколько человек в группе?", labels: []}
+
+# Другие услуги
+- {business: other, text: "Сколько будет стоить почистить диван?", labels: [price]}
+- {business: other, text: "Кондиционер орнату қанша тұрады", labels: [price]}
+- {business: other, text: "какие у вас расценки", labels: [price]}
+- {business: other, text: "Ценник на ремонт какой", labels: [price]}
+- {business: other, text: "Опять не работает после вашего ремонта", labels: [complaint]}
+- {business: other, text: "Верните предоплату, вы не приехали", labels: [complaint]}
+- {business: other, text: "Я очень недовольна работой", labels: [complaint]}
+- {business: other, text: "Шағымым бар, дұрыс жасамапсыздар", labels: [complaint]}
+- {business: other, text: "Акшамды кайтарып бериниз", labels: [complaint]}
+- {business: other, text: "Претензий нет, все отлично", labels: []}
+- {business: other, text: "Рекламация пришла по почте, это от вас?", labels: []}
+- {business: other, text: "Вы делаете рекламу на авто?", labels: []}
+- {business: other, text: "Стиралка не работает, можете посмотреть?", labels: []}
+- {business: other, text: "Добро пожаловать к нам завтра в 10", labels: []}
+- {business: other, text: "Шағын бөлмеге жөндеу керек", labels: []}
+- {business: other, text: "Реквизит для фотосессии есть?", labels: []}
+- {business: other, text: "Счет на оплату на ТОО можете сделать?", labels: [payment]}
+- {business: other, text: "Напишите сценарий для тоя", labels: []}
+- {business: other, text: "Ужасно красиво получилось, спасибо!", labels: []}
+- {business: other, text: "Сделали ужасно, все отвалилось", labels: [complaint]}
+
+# Вторая партия: написана до правки слов, чтобы проверить правила на новом
+- {business: shop, text: "Добрый день! А сколько у вас стоят джинсы?", labels: [price]}
+- {business: shop, text: "По чем костюмчик?", labels: [price], known: true, why: "«По чем» есть в «по чемодану», «по чему»"}
+- {business: shop, text: "сколько за две штуки", labels: [price], known: true, why: "«Сколько за» есть в «сколько займет», «сколько заказов», «сколько занятий»"}
+- {business: shop, text: "Стоимость и размеры напишите", labels: [price]}
+- {business: shop, text: "бағасы қымбат екен", labels: [], known: true, why: "«Дорого» тоже содержит «бағасы»; для владельца это все равно разговор о цене"}
+- {business: shop, text: "Сколько стоит? Цену в директ не пишите, пишите тут", labels: [price]}
+- {business: shop, text: "Мынаның бағасы қанша, көк түсі бар ма? каспи ред бар ма", labels: [price]}
+- {business: shop, text: "Алдыңғы аптада алғам, сынып қалды", labels: [return]}
+- {business: shop, text: "Вы прислали не тот цвет", labels: [return]}
+- {business: shop, text: "Если не подойдет, вернуть можно?", labels: [return]}
+- {business: shop, text: "Процент по рассрочке какой", labels: []}
+- {business: shop, text: "Деньги вернулись, спасибо", labels: []}
+- {business: shop, text: "Сдачу верните пожалуйста", labels: []}
+- {business: shop, text: "Чекті қайда жіберейін?", labels: []}
+- {business: shop, text: "Каспиге салып жіберейін бе", labels: [payment]}
+- {business: shop, text: "Беремін, қалай төлесем болады?", labels: [payment]}
+- {business: shop, text: "Оплата при получении есть?", labels: []}
+- {business: beauty, text: "Девочки, свободные окошки на этой неделе есть?", labels: [booking]}
+- {business: beauty, text: "Хотела бы попасть к вам на брови в четверг", labels: [booking], known: true, why: "«Попасть к вам» так же спрашивают про дорогу"}
+- {business: beauty, text: "Сәрсенбіге жазылгым келеди", labels: [booking]}
+- {business: beauty, text: "мне бы записаться и цену узнать", labels: [booking, price]}
+- {business: beauty, text: "Бүгін келе алмаймын, басқа күнге жазып қойыңызшы", labels: []}
+- {business: beauty, text: "Можно записать голосовое?", labels: [], known: true, why: "«Записат» нужно для «записаться», «записать дочку» и опечатки «записатся»"}
+- {business: beauty, text: "Каналдарыңызға жазылдым", labels: []}
+- {business: beauty, text: "Чаевые куда перевести мастеру?", labels: [payment]}
+- {business: beauty, text: "Мастер ценит время клиентов, спасибо", labels: []}
+- {business: delivery, text: "Ау, қайдасыздар, бір сағат күтіп отырмыз", labels: [status]}
+- {business: delivery, text: "Долго еще? Дети голодные", labels: [status]}
+- {business: delivery, text: "Сколько минут ждать?", labels: [status]}
+- {business: delivery, text: "курьер кашан келеди", labels: [status]}
+- {business: delivery, text: "Заказым кайда журсиндер", labels: [status]}
+- {business: delivery, text: "Доставка бесплатная от какой суммы?", labels: []}
+- {business: delivery, text: "Хочу заказать лагман, куда оплатить?", labels: [payment]}
+- {business: delivery, text: "комбо почем сейчас", labels: [price]}
+- {business: delivery, text: "Жаңа тауар қашан келеді?", labels: []}
+- {business: delivery, text: "не заказывал я у вас ничего, где вы взяли номер", labels: []}
+- {business: school, text: "Как к вам записаться на робототехнику?", labels: [signup]}
+- {business: school, text: "На подготовку к ЕНТ идет набор?", labels: [signup]}
+- {business: school, text: "Сабақ ұзақтығы қанша?", labels: [], known: true, why: "«Қанша?» в конце почти всегда о цене, вопрос о длительности встречается редко"}
+- {business: school, text: "Пробное бесплатно?", labels: [signup]}
+- {business: school, text: "Ақысы қанша болады айына", labels: [price]}
+- {business: school, text: "сабақ ақысы қандай", labels: [price]}
+- {business: school, text: "Мы уже записаны, во сколько приходить?", labels: []}
+- {business: school, text: "Оқу ақысын қайда төлейміз", labels: [payment]}
+- {business: other, text: "Смету составите?", labels: []}
+- {business: other, text: "Во сколько обойдется натяжной потолок 20 квадратов", labels: [price]}
+- {business: other, text: "кілем жуу квадраты қанша тг", labels: [price]}
+- {business: other, text: "Работа сделана плохо, краска облезла", labels: [complaint]}
+- {business: other, text: "Плохо работает интернет, поможете?", labels: []}
+- {business: other, text: "Маған ұнамады, қайта жасап беріңіздер", labels: [complaint]}
+- {business: other, text: "Жалоб нет, рахмет", labels: []}
+- {business: other, text: "Пришлите реквизиты вашего ИП", labels: [payment]}
+
+# Третья партия: ловушки, найденные при чтении списков слов
+- {business: shop, text: "Да, всё верно. Куда оплатить?", labels: [payment]}
+- {business: shop, text: "Каспиге салдым, тексеріңізші", labels: []}
+- {business: shop, text: "Вопрос по чемодану: он влезет в ручную кладь?", labels: []}
+- {business: shop, text: "Мынаны қаншаға бересіз", labels: [price]}
+- {business: shop, text: "Сағат қаншаға дейін ашықсыздар?", labels: []}
+- {business: shop, text: "Есть полноценный комплект с одеялом?", labels: []}
+- {business: shop, text: "Возвратный клапан есть?", labels: []}
+- {business: beauty, text: "Сенбіге сағат қаншадан жұмыс істейсіздер?", labels: []}
+- {business: beauty, text: "У меня есть запись на завтра, можно пораньше?", labels: []}
+- {business: beauty, text: "Опаздываю на запись, буду через 10 минут", labels: []}
+- {business: beauty, text: "Хочу подписаться на ваш канал", labels: []}
+- {business: beauty, text: "Жазылу үшін не істеу керек?", labels: [booking]}
+- {business: delivery, text: "Где заказать можно, через сайт?", labels: []}
+- {business: delivery, text: "Цену доставки до Каскелена скажите", labels: [price]}
+- {business: school, text: "Сколько занятий в неделю?", labels: []}
+- {business: school, text: "Спасибо за пробный урок, нам понравилось", labels: [], known: true, why: "Слова те же, что в вопросе о пробном уроке; диалог все равно про запись"}
+- {business: school, text: "Есть места для парковки?", labels: [], known: true, why: "«Есть места» почти всегда о месте в группе"}
+- {business: other, text: "Можете переделать кухню под столовую?", labels: []}
+- {business: other, text: "Сломался телефон, экран не работает", labels: []}
+- {business: other, text: "Оцените объем работ, пожалуйста", labels: []}
+
+# Четвертая партия: на ней слова до правки дали 21 из 30 верно, 9 пропусков и ни одной лишней категории
+- {business: shop, text: "Здравствуйте, интересует худи черное, цена и размеры", labels: [price]}
+- {business: shop, text: "Ассалаумағалейкум, мынау сатылымда бар ма? Бағасын жазып жіберіңізші", labels: [price]}
+- {business: shop, text: "а доставка сколько?", labels: [price]}
+- {business: shop, text: "Оптом почём отдаете", labels: [price]}
+- {business: shop, text: "42 өлшемі бар ма", labels: []}
+- {business: shop, text: "Адрес магазина подскажите", labels: []}
+- {business: shop, text: "Все, беру! Реквизиты скиньте", labels: [payment]}
+- {business: shop, text: "Аламын, төлемді қалай жасаймын", labels: [payment]}
+- {business: shop, text: "Чехол треснул на второй день, верните деньги", labels: [return]}
+- {business: shop, text: "Тауар сынып келді", labels: [return]}
+- {business: shop, text: "Рахмет, өте ұнады!", labels: []}
+- {business: beauty, text: "Добрый вечер, а на ресницы есть места на выходных?", labels: [booking]}
+- {business: beauty, text: "Сколько стоит педикюр и можно ли завтра записаться", labels: [price, booking]}
+- {business: beauty, text: "Маникюр канша, ертен бос уакыт барма", labels: [price, booking]}
+- {business: beauty, text: "Извините, сегодня не смогу прийти", labels: []}
+- {business: beauty, text: "Қасқа жазылғым келеді, бағасы қанша?", labels: [booking, price]}
+- {business: beauty, text: "Мастер Дана сегодня работает?", labels: []}
+- {business: delivery, text: "Ну где там мой заказ", labels: [status]}
+- {business: delivery, text: "Жарты сағат болды, курьер жоқ", labels: [status]}
+- {business: delivery, text: "Тапсырыс қайда қалды?", labels: [status]}
+- {business: delivery, text: "1 плов, 2 самса, Сейфуллина 45", labels: []}
+- {business: delivery, text: "Привезли не то что заказывали", labels: []}
+- {business: delivery, text: "қанша тұрады жеткізу Талғарға", labels: [price]}
+- {business: school, text: "Балам 5 жаста, қабылдайсыздар ма?", labels: [signup]}
+- {business: school, text: "Абонемент сколько стоит на месяц", labels: [price]}
+- {business: school, text: "Куда оплатить за февраль?", labels: [payment]}
+- {business: school, text: "Во сколько сегодня занятие?", labels: []}
+- {business: other, text: "Почем квадрат шпаклевки?", labels: [price]}
+- {business: other, text: "Когда приедет мастер?", labels: []}
+- {business: other, text: "Кран опять течет, вы же вчера делали", labels: [complaint], known: true, why: "Недовольство без единого характерного слова: «опять» само по себе бывает в любом сообщении"}
+- {business: shop, text: "Доставка сколько дней займет?", labels: []}
