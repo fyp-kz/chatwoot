@@ -134,8 +134,8 @@ describe('#timeSlotTransform', () => {
 describe('#timeZoneOptions', () => {
   it('returns transforms correctly', () => {
     expect(timeZoneOptions()[0]).toStrictEqual({
-      value: 'Etc/GMT+12',
-      label: 'International Date Line West (GMT−12:00)',
+      value: 'Asia/Tashkent',
+      label: 'Казахстан (GMT+05:00)',
     });
   });
 });

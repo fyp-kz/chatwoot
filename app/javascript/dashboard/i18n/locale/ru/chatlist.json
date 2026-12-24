@@ -145,6 +145,7 @@
     "SHOW_QUOTED_TEXT": "Показать цитируемый текст",
     "MESSAGE_READ": "Прочитано",
     "SENDING": "Отправка",
-    "UNREAD_COUNT_OVERFLOW": "9+"
+    "UNREAD_COUNT_OVERFLOW": "9+",
+    "SHOW_ALL": "Показать все: {count}"
   }
 }

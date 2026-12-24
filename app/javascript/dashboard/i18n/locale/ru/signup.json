@@ -1,11 +1,11 @@
 {
   "REGISTER": {
-    "TRY_WOOT": "Создать новый аккаунт",
+    "TRY_WOOT": "Создайте кабинет",
     "GET_STARTED": "Get started with Chatwoot",
     "TITLE": "Регистрация",
     "TESTIMONIAL_HEADER": "Все, что нужно сделать, это один шаг для продвижения вперед",
     "TESTIMONIAL_CONTENT": "Вы находитесь на расстоянии всего одного шага от привлечения своих клиентов, удержав их и находя новые.",
-    "TERMS_ACCEPT": "Создавая учетную запись, вы соглашаетесь с нашими <a href=\"https://www.chatwoot.com/terms\">Т и С</a> и <a href=\"https://www.chatwoot.com/privacy-policy\">политикой конфиденциальности</a>",
+    "TERMS_ACCEPT": "Создавая кабинет, вы принимаете <a href=\"https://www.chatwoot.com/terms\">условия</a> и <a href=\"https://www.chatwoot.com/privacy-policy\">политику конфиденциальности</a>",
     "OAUTH": {
       "GOOGLE_SIGNUP": "Регистрация через Google"
     },
@@ -20,20 +20,24 @@
       "ERROR": "Имя слишком короткое."
     },
     "EMAIL": {
-      "LABEL": "Рабочий email",
-      "PLACEHOLDER": "Введите ваш рабочий адрес электронной почты. Например: bruce{'@'}wayne{'.'}enterprises",
-      "ERROR": "Пожалуйста, введите действительный адрес электронной почты."
+      "LABEL": "Почта",
+      "PLACEHOLDER": "имя{'@'}gmail.com",
+      "ERROR": "Проверьте адрес: он должен быть вида имя{'@'}gmail.com.",
+      "REQUIRED": "Напишите вашу почту: на неё придёт письмо со ссылкой."
     },
     "PASSWORD": {
       "LABEL": "Пароль",
-      "PLACEHOLDER": "Пароль",
+      "PLACEHOLDER": "Придумайте пароль",
       "ERROR": "Пароль слишком короткий.",
       "IS_INVALID_PASSWORD": "Пароль должен содержать хотя бы одну заглавную букву, одну строчную букву, 1 цифру и 1 специальный символ.",
-      "REQUIREMENTS_LENGTH": "Длина не менее 6 символов",
-      "REQUIREMENTS_UPPERCASE": "Минимум одна заглавная буква",
-      "REQUIREMENTS_LOWERCASE": "Минимум одна строчная буква",
-      "REQUIREMENTS_NUMBER": "Минимум одно число",
-      "REQUIREMENTS_SPECIAL": "Минимум один специальный символ"
+      "REQUIREMENTS_LENGTH": "Не меньше {min} знаков",
+      "REQUIREMENTS_UPPERCASE": "Большая латинская буква: A–Z",
+      "REQUIREMENTS_LOWERCASE": "Маленькая латинская буква: a–z",
+      "REQUIREMENTS_NUMBER": "Цифра",
+      "REQUIREMENTS_SPECIAL": "Знак, например ! или #",
+      "REQUIRED": "Придумайте пароль.",
+      "INCOMPLETE": "Паролю не хватает того, что ниже отмечено красным.",
+      "MET": "готово"
     },
     "CONFIRM_PASSWORD": {
       "LABEL": "Подтвердите пароль",
@@ -42,16 +46,31 @@
     },
     "API": {
       "SUCCESS_MESSAGE": "Регистрация прошла успешно",
-      "ERROR_MESSAGE": "Не удалось подключиться к Woot серверу. Пожалуйста, попробуйте еще раз."
+      "ERROR_MESSAGE": "Не получилось связаться с сервером. Проверьте интернет и попробуйте ещё раз."
     },
-    "SUBMIT": "Создать новый аккаунт",
-    "HAVE_AN_ACCOUNT": "Уже есть аккаунт?",
+    "SUBMIT": "Создать кабинет",
+    "HAVE_AN_ACCOUNT": "Уже есть кабинет?",
     "VERIFY_EMAIL": {
-      "TITLE": "Check your inbox",
-      "DESCRIPTION": "We sent a verification link to {email}. Click the link to verify your email and get started.",
-      "RESEND": "Повторно отправить письмо с подтверждением",
-      "RESEND_SUCCESS": "Verification email sent. Please check your inbox.",
-      "RESEND_ERROR": "Could not send verification email. Please try again."
+      "TITLE": "Проверьте почту",
+      "SENT_TO": "Мы отправили письмо на",
+      "WHAT_TO_DO": "Откройте его и нажмите кнопку подтверждения. После этого откроется ваш кабинет.",
+      "OPEN_MAILBOX": "Открыть почту {name}",
+      "SPAM_HINT": "Письма нет? Подождите минуту и посмотрите в папке «Спам».",
+      "RESEND": "Отправить письмо ещё раз",
+      "RESEND_IN": "Отправить ещё раз через {seconds} с",
+      "RESEND_SUCCESS": "Отправили ещё раз. Откройте самое новое письмо, ссылка из старого может не сработать.",
+      "RESEND_ERROR": "Не получилось отправить письмо. Проверьте интернет и попробуйте ещё раз.",
+      "WRONG_EMAIL": "Ошиблись в адресе?",
+      "ALREADY_CONFIRMED": "Уже подтвердили? Войти"
+    },
+    "CONFIRMATION": {
+      "ALREADY_TITLE": "Почта уже подтверждена",
+      "ALREADY_TEXT": "Всё в порядке. Войдите с вашей почтой и паролем.",
+      "INVALID_TITLE": "Ссылка не сработала",
+      "INVALID_TEXT": "Так бывает, если письмо старое или ссылка скопировалась не целиком. Отправим новое письмо.",
+      "NEW_EMAIL": "Получить новое письмо",
+      "FAILED_TITLE": "Не получилось подтвердить почту",
+      "RETRY": "Попробовать ещё раз"
     }
   }
 }

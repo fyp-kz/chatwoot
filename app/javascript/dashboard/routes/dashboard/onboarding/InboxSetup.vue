@@ -1,187 +1,223 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
-import { useAlert, useTrack } from 'dashboard/composables';
+import { useAlert } from 'dashboard/composables';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { useConfig } from 'dashboard/composables/useConfig';
-import { ONBOARDING_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
+import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
+import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import OnboardingLayout from './shared/OnboardingLayout.vue';
-import OnboardingSection from './shared/OnboardingSection.vue';
-import InboxChannelsDialog from './inbox-setup/InboxChannelsDialog.vue';
-import InboxChannelsFooter from './inbox-setup/InboxChannelsFooter.vue';
-import ChannelRow from './inbox-setup/ChannelRow.vue';
-import WebWidgetCreationStatus from './inbox-setup/WebWidgetCreationStatus.vue';
-import HelpCenterCreationStatus from './inbox-setup/HelpCenterCreationStatus.vue';
-import { CHANNEL_TYPES } from 'dashboard/helper/inbox';
-import { useChannelConnect } from './inbox-setup/useChannelConnect';
-import { useDetectedChannels } from './inbox-setup/useDetectedChannels';
-import { DIALOG_CHANNELS } from './inbox-setup/constants';
-import Banner from 'dashboard/components-next/banner/Banner.vue';
-import { META_RESTRICTION_STATUS_URL } from 'dashboard/constants/globals';
+import ChatSetup from './inbox-setup/ChatSetup.vue';
+import TelegramSetup from './inbox-setup/TelegramSetup.vue';
+import WhatsappRequest from './inbox-setup/WhatsappRequest.vue';
 
 const { t } = useI18n();
-const store = useStore();
+const route = useRoute();
 const router = useRouter();
-const {
-  accountId,
-  currentAccount,
-  finishOnboarding,
-  isMetaInboxCreationDisabled,
-} = useAccount();
-const { isEnterprise } = useConfig();
-const { connectViaOAuth, connectWhatsapp } = useChannelConnect();
-
-const helpCenterGenerationId = computed(
-  () => currentAccount.value?.custom_attributes?.help_center_generation_id
-);
-
-const isSubmitting = ref(false);
+const store = useStore();
+const { accountId, currentAccount, finishOnboarding } = useAccount();
 
 const inboxes = useMapGetter('inboxes/getInboxes');
+const loadState = ref('loading'); // loading | ready | failed
+const isFinishing = ref(false);
 
-const {
-  displayedChannels,
-  remainingChannels,
-  connectedInbox,
-  hasDetectedChannels,
-} = useDetectedChannels();
+const businessName = computed(() => currentAccount.value?.name || '');
+const findInbox = type =>
+  inboxes.value.find(({ channel_type: channelType }) => channelType === type);
+const telegramInbox = computed(() => findInbox(INBOX_TYPES.TELEGRAM));
+const chatInbox = computed(() => findInbox(INBOX_TYPES.WEB));
 
-const channelsDialogRef = ref(null);
-const showMetaRestrictionBanner = computed(
-  () => isMetaInboxCreationDisabled.value
+const channels = computed(() => [
+  {
+    key: 'telegram',
+    icon: 'i-woot-telegram',
+    title: t('START.CHANNELS.TELEGRAM'),
+    text: telegramInbox.value
+      ? t('START.CHANNELS.CONNECTED')
+      : t('START.CHANNELS.TELEGRAM_TEXT'),
+    isConnected: Boolean(telegramInbox.value),
+    heading: telegramInbox.value
+      ? t('START.TELEGRAM.CONNECTED_TITLE')
+      : t('START.TELEGRAM.TITLE'),
+    subtitle: telegramInbox.value ? '' : t('START.TELEGRAM.SUBTITLE'),
+  },
+  {
+    key: 'chat',
+    icon: 'i-woot-website',
+    title: t('START.CHANNELS.CHAT'),
+    text: chatInbox.value
+      ? t('START.CHANNELS.CONNECTED')
+      : t('START.CHANNELS.CHAT_TEXT'),
+    isConnected: Boolean(chatInbox.value),
+    heading: t('START.CHAT.TITLE'),
+    subtitle: '',
+  },
+  {
+    key: 'whatsapp',
+    icon: 'i-woot-whatsapp',
+    title: t('START.CHANNELS.WHATSAPP'),
+    text: t('START.CHANNELS.WHATSAPP_TEXT'),
+    isConnected: false,
+    heading: t('START.WHATSAPP.TITLE'),
+    subtitle: t('START.WHATSAPP.SUBTITLE'),
+  },
+]);
+
+// Выбранный канал живёт в адресе: «Назад» на телефоне и возврат из Telegram не сбивают шаг.
+const current = computed(() =>
+  channels.value.find(({ key }) => key === route.query.channel)
+);
+const isConnected = computed(() =>
+  Boolean(telegramInbox.value || chatInbox.value)
 );
 
-// The initial inboxes fetch happens in WebWidgetCreationStatus, which polls
-// `inboxes/get` from its own mount — no need to dispatch it here too.
-onMounted(() => {
-  useTrack(ONBOARDING_EVENTS.INBOX_SETUP_VISITED);
-});
-
-const completeOnboarding = async event => {
-  if (isSubmitting.value) return;
-
-  isSubmitting.value = true;
-  try {
-    // Declare the step we're completing so the controller only clears it when
-    // the stored step still matches (idempotent). setUser then refreshes the
-    // auth store so the router guard sees the cleared step and lets us in.
-    await finishOnboarding({ onboarding_step: 'inbox_setup' });
-    useTrack(event);
-    await store.dispatch('setUser');
-    router.push({ name: 'home', params: { accountId: accountId.value } });
-  } catch {
-    useAlert(t('ONBOARDING_INBOX_SETUP.ERROR'));
-  } finally {
-    isSubmitting.value = false;
-  }
+const load = async () => {
+  loadState.value = 'loading';
+  const isLoaded = await store.dispatch('inboxes/get');
+  loadState.value = isLoaded ? 'ready' : 'failed';
 };
+onMounted(load);
 
-const handleContinue = () =>
-  completeOnboarding(ONBOARDING_EVENTS.INBOX_SETUP_COMPLETED);
-const handleSkip = () =>
-  completeOnboarding(ONBOARDING_EVENTS.INBOX_SETUP_SKIPPED);
-const openChannelsDialog = () => channelsDialogRef.value?.open();
-const refetchInboxes = () => store.dispatch('inboxes/get');
+watch(
+  () => [route.query.channel, current.value?.isConnected],
+  async () => {
+    await nextTick();
+    document.querySelector('main')?.scrollTo(0, 0);
+  }
+);
 
-// WhatsApp connects via Meta's embedded-signup popup; the DIALOG_CHANNELS open
-// the channels dialog preselected to their in-dialog step; the rest go through
-// the redirect OAuth flow (Gmail/Outlook keyed by email provider, Instagram by
-// channel type).
-const connectChannel = channel => {
-  if (channel.type === CHANNEL_TYPES.WHATSAPP) {
-    connectWhatsapp();
-    return;
+const open = channel => router.push({ query: channel ? { channel } : {} });
+
+const finish = async conversationId => {
+  if (isFinishing.value) return;
+  isFinishing.value = true;
+  try {
+    await finishOnboarding({ onboarding_step: 'inbox_setup' });
+    // Охранник маршрутов смотрит на шаг в профиле, поэтому обновляем его до перехода.
+    await store.dispatch('setUser');
+    const params = { accountId: accountId.value };
+    router.push(
+      conversationId
+        ? {
+            name: 'inbox_conversation',
+            params: { ...params, conversation_id: conversationId },
+          }
+        : { name: 'home', params }
+    );
+  } catch {
+    useAlert(t('START.CONNECTION_ERROR'));
+  } finally {
+    isFinishing.value = false;
   }
-  if (DIALOG_CHANNELS.includes(channel.type)) {
-    channelsDialogRef.value?.open(channel.type);
-    return;
-  }
-  connectViaOAuth(channel.inbox?.provider || channel.type);
 };
 </script>
 
 <template>
-  <div>
-    <OnboardingLayout
-      :greeting="t('ONBOARDING_INBOX_SETUP.GREETING')"
-      :subtitle="t('ONBOARDING_INBOX_SETUP.SUBTITLE')"
-      :continue-label="t('ONBOARDING_INBOX_SETUP.CONTINUE')"
-      :skip-label="t('ONBOARDING_INBOX_SETUP.SKIP')"
-      :is-loading="isSubmitting"
-      @continue="handleContinue"
-      @skip="handleSkip"
+  <OnboardingLayout
+    :title="current ? current.heading : t('START.CHANNELS.TITLE')"
+    :subtitle="current ? current.subtitle : t('START.CHANNELS.SUBTITLE')"
+  >
+    <template v-if="current" #top>
+      <NextButton
+        type="button"
+        slate
+        ghost
+        class="mt-4 -mb-4 -ms-3 !h-11"
+        icon="i-lucide-arrow-left"
+        :label="t('START.BACK')"
+        @click="open('')"
+      />
+    </template>
+
+    <p
+      v-if="loadState === 'loading'"
+      role="status"
+      class="flex items-center gap-3 mt-6 text-base text-n-slate-11"
     >
-      <template #greeting-icon>
-        <Icon icon="i-lucide-wrench" class="size-4 text-n-slate-7" />
-      </template>
+      <Spinner :size="20" />
+      {{ t('START.LOADING') }}
+    </p>
+    <div v-else-if="loadState === 'failed'" class="mt-6">
+      <p role="alert" class="text-base text-n-ruby-11">
+        {{ t('START.CONNECTION_ERROR') }}
+      </p>
+      <NextButton
+        lg
+        type="button"
+        class="w-full mt-4"
+        :label="t('START.RETRY')"
+        @click="load"
+      />
+    </div>
 
-      <OnboardingSection
-        :title="t('ONBOARDING_INBOX_SETUP.CREATED_FOR_YOU.TITLE')"
-        icon="i-lucide-sparkles"
-      >
-        <div class="divide-y divide-n-weak">
-          <WebWidgetCreationStatus />
-          <HelpCenterCreationStatus
-            v-if="isEnterprise && helpCenterGenerationId"
-          />
-        </div>
-      </OnboardingSection>
-
-      <OnboardingSection
-        :title="t('ONBOARDING_INBOX_SETUP.CHANNELS.TITLE')"
-        icon="i-lucide-inbox"
-      >
-        <Banner v-if="showMetaRestrictionBanner" color="amber" class="m-3">
-          <div class="flex items-start gap-3 text-start">
-            <Icon
-              icon="i-lucide-triangle-alert"
-              class="flex-shrink-0 size-4 mt-0.5"
-            />
-            <span>
-              {{ t('ONBOARDING_INBOX_SETUP.META_RESTRICTION.MESSAGE') }}
-              <a
-                :href="META_RESTRICTION_STATUS_URL"
-                class="link underline"
-                rel="noopener noreferrer nofollow"
-                target="_blank"
-              >
-                {{ t('ONBOARDING_INBOX_SETUP.META_RESTRICTION.STATUS_LINK') }}
-              </a>
-            </span>
-          </div>
-        </Banner>
-        <div
-          v-if="hasDetectedChannels"
-          class="flex items-center gap-2 p-3 border-b border-dashed border-n-strong"
-        >
-          <Icon
-            icon="i-lucide-lightbulb"
-            class="size-4 text-n-slate-11 flex-shrink-0"
-          />
-          <span class="flex-1 min-w-0 text-body-main text-n-slate-11">
-            {{ t('ONBOARDING_INBOX_SETUP.CHANNELS.HEADER') }}
-          </span>
-        </div>
-        <ChannelRow
-          v-for="channel in displayedChannels"
-          :key="channel.type"
-          :channel="channel"
-          :connected-inbox="connectedInbox(channel)"
-          @connect="connectChannel"
-        />
-        <InboxChannelsFooter
-          :remaining-channels="remainingChannels"
-          @view-all="openChannelsDialog"
-        />
-      </OnboardingSection>
-    </OnboardingLayout>
-    <InboxChannelsDialog
-      ref="channelsDialogRef"
-      :inboxes="inboxes"
-      @connected="refetchInboxes"
+    <TelegramSetup
+      v-else-if="current?.key === 'telegram'"
+      :inbox="telegramInbox"
+      :business-name="businessName"
+      :account-id="accountId"
+      :is-finishing="isFinishing"
+      @reply="finish"
     />
-  </div>
+    <ChatSetup
+      v-else-if="current?.key === 'chat'"
+      :inbox="chatInbox"
+      :business-name="businessName"
+      :is-finishing="isFinishing"
+      @reply="finish"
+    />
+    <WhatsappRequest v-else-if="current?.key === 'whatsapp'" />
+
+    <div v-else class="mt-6 space-y-3">
+      <button
+        v-for="channel in channels"
+        :key="channel.key"
+        type="button"
+        class="flex items-center w-full gap-3 p-4 transition-colors border-0 text-start min-h-20 rounded-xl outline outline-1 bg-n-solid-1 outline-n-weak hover:outline-n-slate-6 focus-visible:outline-2 focus-visible:outline-n-brand"
+        @click="open(channel.key)"
+      >
+        <Icon
+          :icon="channel.icon"
+          class="flex-shrink-0 size-7 text-n-slate-11"
+        />
+        <span class="flex-1 min-w-0">
+          <span class="block text-base font-medium text-n-slate-12">
+            {{ channel.title }}
+          </span>
+          <span
+            class="block text-sm"
+            :class="channel.isConnected ? 'text-n-teal-11' : 'text-n-slate-11'"
+          >
+            {{ channel.text }}
+          </span>
+        </span>
+        <Icon
+          :icon="
+            channel.isConnected
+              ? 'i-lucide-circle-check-big'
+              : 'i-lucide-chevron-right'
+          "
+          class="flex-shrink-0 size-5"
+          :class="channel.isConnected ? 'text-n-teal-11' : 'text-n-slate-10'"
+        />
+      </button>
+      <p class="px-4 text-sm text-n-slate-11">
+        {{ t('START.CHANNELS.INSTAGRAM') }}
+      </p>
+    </div>
+
+    <NextButton
+      lg
+      type="button"
+      slate
+      :faded="isConnected"
+      :ghost="!isConnected"
+      class="w-full mt-8"
+      :label="isConnected ? t('START.TO_DASHBOARD') : t('START.LATER')"
+      :disabled="isFinishing"
+      @click="finish()"
+    />
+  </OnboardingLayout>
 </template>

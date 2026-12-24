@@ -101,8 +101,9 @@ export const parseAPIErrorResponse = error => {
 };
 
 export const throwErrorMessage = error => {
-  const errorMessage = parseAPIErrorResponse(error);
-  throw new Error(errorMessage);
+  throw Object.assign(new Error(parseAPIErrorResponse(error)), {
+    errorCode: error?.response?.data?.error_code,
+  });
 };
 
 export const parseLinearAPIErrorResponse = (error, defaultMessage) => {

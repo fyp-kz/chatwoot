@@ -12,7 +12,9 @@ import ConversationList from './ConversationList.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import ConversationFilter from 'next/filter/ConversationFilter.vue';
 import SaveCustomView from 'next/filter/SaveCustomView.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 import ChatTypeTabs from './widgets/ChatTypeTabs.vue';
+import ConnectChannel from './widgets/conversation/EmptyState/ConnectChannel.vue';
 import DeleteCustomViews from 'dashboard/routes/dashboard/customviews/DeleteCustomViews.vue';
 import ConversationBulkActions from './widgets/conversation/conversationBulkActions/Index.vue';
 import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirection.vue';
@@ -20,6 +22,7 @@ import ConversationResolveAttributesModal from 'dashboard/components-next/Conver
 
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useBulkActions } from 'dashboard/composables/chatlist/useBulkActions';
 import { useFilter } from 'shared/composables/useFilter';
 import { useTrack } from 'dashboard/composables';
@@ -104,6 +107,8 @@ const folders = useMapGetter('customViews/getConversationCustomViews');
 const agentList = useMapGetter('agents/getAgents');
 const teamsList = useMapGetter('teams/getTeams');
 const inboxesList = useMapGetter('inboxes/getInboxes');
+const inboxesFlags = useMapGetter('inboxes/getUIFlags');
+const { isAdmin } = useAdmin();
 const campaigns = useMapGetter('campaigns/getAllCampaigns');
 const labels = useMapGetter('labels/getLabels');
 const currentAccountId = useMapGetter('getCurrentAccountId');
@@ -618,6 +623,33 @@ function updateAssigneeTab(selectedTab) {
   }
 }
 
+// Владелец сразу после регистрации: пустая лента подсказывает, что делать.
+const isHomeList = computed(
+  () =>
+    activeStatus.value === wootConstants.STATUS_TYPE.OPEN &&
+    !hasAppliedFiltersOrActiveFolders.value &&
+    !props.conversationInbox &&
+    !props.label &&
+    !props.teamId &&
+    !props.conversationType
+);
+// Без каналов на широком экране ту же подсказку показывает правая часть.
+const showConnectChannel = computed(
+  () =>
+    isAdmin.value &&
+    isHomeList.value &&
+    !inboxesFlags.value.isFetching &&
+    !conversationStats.value.allCount &&
+    (props.isOnExpandedLayout || inboxesList.value.length > 0)
+);
+// Новые диалоги никому не назначены, а открыта вкладка «Мои».
+const hiddenChatsCount = computed(() =>
+  isHomeList.value &&
+  activeAssigneeTab.value !== wootConstants.ASSIGNEE_TYPE.ALL
+    ? conversationStats.value.allCount
+    : 0
+);
+
 function onBasicFilterChange(value, type) {
   if (type === 'status') {
     activeStatus.value = value;
@@ -939,12 +971,21 @@ watch(conversationFilters, (newVal, oldVal) => {
       @chat-tab-change="updateAssigneeTab"
     />
 
-    <p
-      v-if="!chatListLoading && !conversationList.length"
-      class="flex overflow-auto justify-center items-center p-4"
-    >
-      {{ $t('CHAT_LIST.LIST.404') }}
-    </p>
+    <template v-if="!chatListLoading && !conversationList.length">
+      <ConnectChannel v-if="showConnectChannel" />
+      <template v-else>
+        <p class="flex overflow-auto justify-center items-center p-4">
+          {{ $t('CHAT_LIST.LIST.404') }}
+        </p>
+        <NextButton
+          v-if="hiddenChatsCount"
+          faded
+          class="mx-auto !h-11"
+          :label="$t('CHAT_LIST.SHOW_ALL', { count: hiddenChatsCount })"
+          @click="updateAssigneeTab(wootConstants.ASSIGNEE_TYPE.ALL)"
+        />
+      </template>
+    </template>
     <ConversationBulkActions
       :conversations="selectedConversations"
       :all-conversations-selected="allConversationsSelected"
