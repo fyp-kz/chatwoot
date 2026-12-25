@@ -20,7 +20,9 @@ export FRONTEND_URL=http://127.0.0.1:3000 TEST_PASSWORD="Aa1!$(openssl rand -hex
 export SMTP_ADDRESS='' SMTP_PORT='' SMTP_USERNAME='' SMTP_PASSWORD='' SMTP_DOMAIN='' SMTP_AUTHENTICATION='' MAILER_SENDER_EMAIL='' \
   FIREBASE_PROJECT_ID='' FIREBASE_CREDENTIALS='' ENABLE_ACCOUNT_SIGNUP=false
 
-dc() { docker compose --progress quiet --project-directory . -f docker-compose.coolify.yaml -f $here/test/compose.yaml -p "$@"; }
+export MAX_HOURS=0.1   # зависшая копия или восстановление прервётся через 6 минут, а не через 6 часов
+limit=$(command -v timeout > /dev/null && echo 'timeout -k 10 300' || true)   # на Mac такой команды нет, там предела у compose нет
+dc() { $limit docker compose --progress quiet --project-directory . -f docker-compose.coolify.yaml -f $here/test/compose.yaml -p "$@"; }
 db() { dc "$1" exec -T postgres psql -qAtX -U postgres -d chatwoot -c "$2"; }
 rails() { dc "$1" run --rm -T --no-deps -e TEST_PASSWORD "${@:3}" rails bundle exec rails runner "$2" 2>> "$tmp/log"; }
 left() { { docker ps -aq --filter name=jeli-backup-3; docker volume ls -q --filter name=jeli-backup-3; docker network ls -q --filter name=jeli-backup-3; } | wc -l | tr -d ' '; }
@@ -106,7 +108,7 @@ docker stop -t 30 $src-writer > /dev/null; wait || true
 keys > "$tmp/rows"
 
 step "Плохие копии не появляются"
-count() { ls -d "$copies/$src"/[0-9]* | wc -l | tr -d ' '; }
+count() { ls "$copies/$src" | grep -cE '^[0-9]{8}-[0-9]{6}(-incomplete)?$'; }
 n=$(count)
 MIN_FREE_GB=999999 refuses 'мало места' 'мало места на диске' backup
 DOCKER_HOST=unix:///nowhere refuses 'Запустите от root' 'нет доступа к docker' backup
@@ -126,11 +128,13 @@ wait $lock || true
 victim=$(db $src "select substr(key,1,2)||'/'||substr(key,3,2)||'/'||key from active_storage_blobs order by id limit 1")
 move() { docker run --rm --network none -v "$storage:/s" --entrypoint mv $image "/s/$1" "/s/$2"; }
 move "$victim" hidden
+mkdir "$copies/$src/20200101-000000-keep"
 for night in 1 2 3; do
   sleep 1; code=0; backup 1 > "$tmp/out" 2>&1 || code=$?
   [ $code = 3 ] && grep -q 'у 1 файлов нет целого оригинала' "$tmp/out" || { cat "$tmp/out"; bad "ночь $night без файла: код $code"; }
 done
 [ "$(count)" = 2 ] && [ "$(newest)" != "$copy" ] && [ -d "$copy" ] || { ls "$copies/$src"; bad "после трёх ночей без файла должны остаться новая и последняя целая копии"; }
+rmdir "$copies/$src/20200101-000000-keep" || bad "ротация удалила копию, которую человек отложил под своим именем"
 touch -t 202001010000 "$copy"
 weekly=$(readme 'mmin')
 [ "$(sh -c "${weekly//$tmp\/root/$copies}")" = 'СВЕЖЕЙ ЦЕЛОЙ КОПИИ НЕТ' ] || bad "неполная копия принята за целую"

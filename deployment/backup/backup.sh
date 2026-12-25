@@ -77,7 +77,8 @@ echo "Копия $name: таблиц $(wc -l < "$name/tables.tsv"), файлов
 
 # Старые копии удаляются и при тревоге, иначе они заполнят диск. Последняя целая остаётся сверх счёта: пропавший файл может быть только в ней.
 whole=$(ls | grep -E '^[0-9]{8}-[0-9]{6}$' | tail -n 1 || true)
-ls -d [0-9]*-[0-9]* | sort -r | tail -n "+$((KEEP + 1))" | while read -r old; do
+# Копию с другим именем человек отложил сам: её не трогаем.
+ls | grep -E '^[0-9]{8}-[0-9]{6}(-incomplete)?$' | sort -r | tail -n "+$((KEEP + 1))" | while read -r old; do
   [ "$old" != "$whole" ] || continue
   mv "$old" ".partial-$old"
   rm -rf ".partial-$old"
