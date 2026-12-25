@@ -26,12 +26,18 @@ module Jeli::BusinessPresetAlertsLetter
     @kazakh = Jeli::DailySummary.kazakh?(@conversation.account)
     @cabinet = Jeli::DailySummary.clean(@conversation.account.name)
     @title = title
-    client = Jeli::DailySummary.clean(@conversation.contact.name)
+    client = Jeli::DailySummary.clean(@conversation.contact.name) || phone
     @quotes = quotes(client)
     @settings_url = "#{ENV.fetch('FRONTEND_URL')}/app/accounts/#{@conversation.account_id}/profile/settings"
     mail(to: options[:to], subject: [@title, client].compact.join(': ')) do |format|
       format.html { render 'agent_notifications/conversation_notifications_mailer/letter', layout: false }
     end
+  end
+
+  # Клиент WhatsApp часто известен только номером, и чистка имён его убирает.
+  def phone
+    @conversation.contact.then { |contact| [contact.phone_number, contact.name] }.map { |value| value.to_s.squish }
+                 .find { |value| value.match?(/\A\+?[\d ()-]{7,20}\z/) }
   end
 
   def colleague

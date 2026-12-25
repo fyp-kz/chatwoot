@@ -9,7 +9,7 @@ class Jeli::BusinessPreset
 
   def self.apply(account:, key:, inbox: nil, locale: 'ru')
     new(account, key, inbox, locale).apply
-    Jeli::BusinessPresetAlerts.adopt(account.id)
+    Jeli::BusinessPresetAlerts.adopt_safely(account.id)
     true
   rescue StandardError => e
     ChatwootExceptionTracker.new(e, account: account).capture_exception

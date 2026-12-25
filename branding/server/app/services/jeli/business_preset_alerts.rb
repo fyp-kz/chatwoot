@@ -10,6 +10,14 @@ class Jeli::BusinessPresetAlerts
       account.internal_attributes.key?(Jeli::BusinessPreset::LEDGER)
     end
 
+    # Настройки не повод терять набор или приглашение. Не вышло: останутся стоковые до следующего вызова набора.
+    # Своя точка отката: ошибка базы не должна испортить транзакцию вызывающего.
+    def adopt_safely(account_id)
+      ActiveRecord::Base.transaction(requires_new: true) { adopt(account_id) }
+    rescue StandardError => e
+      ChatwootExceptionTracker.new(e).capture_exception
+    end
+
     # Меняет только настройку, которую человек ни разу не сохранял. Вызывают двое: набор, уже записав себя в кабинет,
     # и новый участник, уже сохранив настройку. Кто бы ни пришёл вторым, он видит работу первого.
     def adopt(account_id)
@@ -49,8 +57,8 @@ class Jeli::BusinessPresetAlerts
   end
 
   def recipients
-    shared = !@conversation.pending? && (first? || @conversation.assigned_entity.nil?)
-    ((shared ? @conversation.inbox.members.to_a : []) + watchers - [@message.sender]).uniq
+    # Ответственный мог уйти домой или потерять доступ к каналу: остальные узнают и при нём.
+    ((@conversation.pending? ? [] : @conversation.inbox.members.to_a) + watchers).uniq
   end
 
   # Им сток пишет и сам: ответственный и участники диалога.
@@ -77,11 +85,20 @@ class Jeli::BusinessPresetAlerts
     chosen || (own if watchers.include?(user))
   end
 
+  # Отдельной задачей: повтор после сбоя не должен второй раз запускать правила и автоответы того же события.
+  class Job < ApplicationJob
+    queue_as :critical
+
+    def perform(message, assigned: nil)
+      Jeli::BusinessPresetAlerts.new(message).perform(assigned: assigned)
+    end
+  end
+
   # AccountUser
   module Member
     def create_notification_setting
       super
-      Jeli::BusinessPresetAlerts.adopt(account_id)
+      Jeli::BusinessPresetAlerts.adopt_safely(account_id)
     end
   end
 
@@ -102,7 +119,7 @@ class Jeli::BusinessPresetAlerts
       message = conversation.messages.incoming.last
       return if message.nil? || conversation.assignee.nil? || event.data[:notifiable_assignee_change].blank?
 
-      Jeli::BusinessPresetAlerts.new(message).perform(assigned: conversation.assignee)
+      Job.perform_later(message, assigned: conversation.assignee)
     end
   end
 
@@ -110,7 +127,7 @@ class Jeli::BusinessPresetAlerts
   module NewMessage
     def perform
       return super unless message.notifiable? && Jeli::BusinessPresetAlerts.on?(account)
-      return Jeli::BusinessPresetAlerts.new(message).perform if message.incoming?
+      return Job.perform_later(message) if message.incoming?
 
       # Исходящее без отправителя: владелец ответил со своего телефона или сработало правило.
       super if sender
@@ -152,6 +169,25 @@ class Jeli::BusinessPresetAlerts
     # Telegram без фамилии даёт «Айгуль » с пробелом.
     def sender_name(actor)
       Jeli::BusinessPresetAlerts.on?(account) ? super.squish : super
+    end
+  end
+
+  # DashboardController. Кнопка письма у того, кто не вошёл: сток после входа открывает список, а не диалог.
+  # ponytail: вход по коду 2FA или через Google всё равно ведёт в список, это решает собранный кабинет.
+  module Door
+    CHAT = %r{\A/app/accounts/(\d+)/conversations/(\d+)/?\z}
+
+    def self.prepended(controller)
+      controller.before_action :remember_chat, only: :index
+    end
+
+    private
+
+    def remember_chat
+      account_id, chat_id = request.path.match(CHAT)&.captures
+      return if chat_id.nil? || cookies[:cw_d_session_info].present?
+
+      redirect_to "/app/login?#{{ sso_account_id: account_id, sso_conversation_id: chat_id }.to_query}"
     end
   end
 end

@@ -291,7 +291,8 @@ begin
   check 'об одном сообщении одно уведомление', notices(online), all('conversation_creation', 'owner', 'worker')
   check 'владельцу писем нет, сотруднику есть', [owner, worker].map { |user| letters(user).size }, [sent[0], sent[1] + 1]
   online = tg(shop, 4001, 'Жду')
-  check 'дальше только ответственному', notices(online), all('assigned_conversation_new_message', 'owner')
+  check 'дальше ответственному и остальным', notices(online),
+        all('assigned_conversation_new_message', 'owner') + all('participating_conversation_new_message', 'worker')
   8.times { |index| tg(shop, 4100 + index, 'Поток', wait: false) }
   settle
   flood = Message.where(inbox_id: shop.id, content: 'Поток', message_type: :incoming).to_a
@@ -317,7 +318,79 @@ begin
   twice = tg(shop, 5002, 'Ещё раз')
   notices(twice)
   Array.new(4) { Thread.new { ActiveRecord::Base.connection_pool.with_connection { NotificationListener.instance.message_created(Events::Base.new('message.created', Time.zone.now, message: Message.find(twice.id))) } } }.each(&:join)
+  settle
   check 'та же задача ещё четыре раза: без повторов', notices(twice), []
+
+  puts '— ответственный потерял доступ к каналу'
+  gone = invite(account, owner, 'gone')
+  left = tg(shop, 5003, 'Раз')
+  left.conversation.update!(assignee: gone)
+  shop.remove_members([gone.id])
+  settle
+  notices(left)
+  left = tg(shop, 5003, 'Два')
+  check 'диалог всё ещё на нём, но узнают остальные', [assignee(left), notices(left)],
+        ['gone', all('participating_conversation_new_message', 'owner', 'worker')]
+  account.account_users.find_by!(user: gone).destroy!
+  settle
+
+  puts '— клиент известен только номером'
+  box = Inbox.create!(account: account, name: 'WhatsApp', channel: Channel::Api.create!(account: account))
+  preset(account, inbox: box)
+  contact = Contact.create!(account: account, name: '+77011234567', phone_number: '+77011234567')
+  chat = Conversation.create!(account: account, inbox: box, contact: contact,
+                              contact_inbox: ContactInbox.create!(contact: contact, inbox: box, source_id: 'wa1'))
+  chat.messages.create!(account: account, inbox: box, message_type: :incoming, sender: contact, content: 'Есть 42 размер?')
+  settle
+  letter = letters(owner).first
+  check 'номер вместо имени в теме и письме', [letter['Subject'], words(letter).include?('+77011234567 Есть 42 размер?')],
+        ['Новое сообщение: +77011234567', true]
+
+  puts '— кнопка письма у того, кто не вошёл'
+  door = lambda do |path, headers = {}|
+    http = ActionDispatch::Integration::Session.new(Rails.application)
+    http.host! URI(ENV.fetch('FRONTEND_URL')).authority
+    http.get(path, headers: headers)
+    [http.response.status, http.response.location&.then { |place| URI(place).request_uri }]
+  end
+  place = "/app/accounts/#{account.id}/conversations/#{chat.display_id}"
+  check 'сначала вход, диалог запомнен', door[place], [302, "/app/login?sso_account_id=#{account.id}&sso_conversation_id=#{chat.display_id}"]
+  check 'вошедшему сразу диалог', door[place, { 'Cookie' => 'cw_d_session_info=1' }], [200, nil]
+  check 'другие страницы как в стоке', [door["/app/accounts/#{account.id}/dashboard"], door['/app/login']], [[200, nil]] * 2
+
+  puts '— сбой настроек не ломает набор и приглашение'
+  real = Jeli::BusinessPresetAlerts.method(:adopt)
+  Jeli::BusinessPresetAlerts.define_singleton_method(:adopt) { |_| raise 'сломано' }
+  check 'ошибка в коде: набор применён', Jeli::BusinessPreset.apply(account: new_account('Сбой'), key: 'shop')
+  Jeli::BusinessPresetAlerts.define_singleton_method(:adopt, real)
+  broken = new_account('Сбой в базе')
+  join(broken, 'broken')
+  DB.execute(<<~SQL)
+    CREATE FUNCTION jeli_alerts_bang() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'bang'; END $$;
+    CREATE TRIGGER jeli_alerts_bang BEFORE UPDATE ON notification_settings FOR EACH ROW EXECUTE FUNCTION jeli_alerts_bang();
+  SQL
+  applied = ActiveRecord::Base.transaction do
+    Jeli::BusinessPreset.apply(account: broken, key: 'shop').tap { broken.update!(name: 'После набора') }
+  end
+  check 'ошибка базы: чужая транзакция цела', [applied, broken.reload.name, Jeli::BusinessPresetAlerts.on?(broken)], [true, 'После набора', true]
+  late_guest = invite(broken, broken.users.first, 'guest')
+  check 'ошибка базы: приглашение проходит', flags(broken, late_guest), STOCK
+  DB.execute('DROP TRIGGER jeli_alerts_bang ON notification_settings')
+  preset(broken)
+  check 'следующий вызов набора донастраивает', flags(broken, late_guest), [NEW_PUSH, NEW_EMAIL]
+
+  puts '— сбой уведомления не повторяет автоответ клиенту'
+  account.automation_rules.create!(name: 'авто', event_name: 'message_created', active: true,
+                                   conditions: [{ attribute_key: 'content', filter_operator: 'contains', values: ['сбой'], custom_attribute_type: '' }],
+                                   actions: [{ action_name: 'send_message', action_params: ['Автоответ'] }])
+  DB.execute('CREATE TRIGGER jeli_alerts_bang BEFORE INSERT ON notifications FOR EACH ROW EXECUTE FUNCTION jeli_alerts_bang()')
+  failed = tg(shop, 5004, 'сбой')
+  DB.execute('DROP TRIGGER jeli_alerts_bang ON notifications')
+  check 'пока сломано, никто не узнал', notices(failed), []
+  Sidekiq::RetrySet.new.each(&:retry)
+  settle
+  check 'повтор доставил каждому по одному', notices(failed), all('conversation_creation', 'owner', 'worker')
+  check 'автоответ клиенту один', failed.conversation.messages.where(content: 'Автоответ').count, 1
 
   puts '— только «мне назначен диалог»'
   choose[picky, ['push_conversation_assignment'], []]
@@ -368,7 +441,8 @@ ensure
   $accounts.each { |item| Account.find_by(id: item.id)&.inboxes&.each(&:destroy!) }
   $accounts.each { |item| Account.find_by(id: item.id)&.destroy! }
   $users.each { |item| User.find_by(id: item.id)&.destroy! }
-  DB.execute('DROP TRIGGER IF EXISTS jeli_alerts_check ON notifications; DROP FUNCTION IF EXISTS jeli_alerts_check(); DROP TABLE IF EXISTS jeli_alerts_check')
+  DB.execute('DROP TRIGGER IF EXISTS jeli_alerts_check ON notifications; DROP FUNCTION IF EXISTS jeli_alerts_check(); DROP TABLE IF EXISTS jeli_alerts_check;
+              DROP FUNCTION IF EXISTS jeli_alerts_bang() CASCADE')
 end
 puts "провалов: #{$failures}"
 raise "Уведомления: провалов #{$failures}" if $failures.positive?
