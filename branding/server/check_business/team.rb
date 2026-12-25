@@ -206,6 +206,8 @@ begin
   check 'кнопка: со входом сразу кабинет, без входа форма входа с этим кабинетом',
         [leads(here, cookie_of(guest)), leads(here)[0]] == [[inside, false], form]
   plus = new_owner(address: "team+#{email}")
+  check 'кнопка: в браузере вошёл посторонний, форма входа вместо его кабинета', leads(here, cookie_of(plus)) == [form, true]
+  AccountUser.create!(account: shop, user: plus)
   check 'кнопка: плюс в почте вход не ломает', leads(here, cookie_of(plus)) == [inside, false]
   dead = cookie_of(guest)
   guest.reload.update!(tokens: {})
@@ -227,12 +229,19 @@ begin
   second = letters(guest).map { |row| button(row) }.find { |url| url != first }
   forms = [first, second].map { |url| "/app/#{leads(url)[0]}" }
   check 'второе приглашение не гасит первое письмо', forms.uniq.size == 2 && forms.all? { |url| url.include?('password/edit') }
+  # Почту мог записать на себя посторонний: до хорошего пароля от хозяина почты его старый пароль не работает
+  old = "Aa1!#{SecureRandom.hex(12)}"
+  guest.update!(password: old)
+  enters = -> { browser.tap { |session| session.post('/auth/sign_in', params: { email: guest.email, password: old }, as: :json) }.response.status }
   weak = set_password(forms[0], 'abcdefg1')
+  check 'слабый пароль по приглашению не впускает со старым паролем', !guest.reload.confirmed? && enters.call == 401
+  reset = "/app/auth/password/edit?reset_password_token=#{guest.send(:set_reset_password_token)}"
+  check 'слабый пароль по сбросу тоже', set_password(reset, 'abcdefg1') == 422 && !guest.reload.confirmed? && enters.call == 401
   strong = "Aa1!#{SecureRandom.hex(12)}"
   check 'слабый пароль: отказ, и можно ещё раз', weak == 422 && leads(first)[0].include?('password/edit') && set_password(forms[0], strong) == 200
   guest.reload
   check 'пароль задан, открывается кабинет из этого письма',
-        guest.confirmed? && guest.valid_password?(strong) && guest.active_account_user.account_id == shop.id && own.account_users.exists?(user: guest)
+        guest.confirmed? && guest.valid_password?(strong) && enters.call == 401 && guest.active_account_user.account_id == shop.id && own.account_users.exists?(user: guest)
   check 'сработавшие ссылки пароль больше не меняют',
         forms.map { |url| [set_password(url, 'Zz9!zzzzzzzz'), leads(url)[0]] } == [[422, 'login']] * 2 && guest.reload.valid_password?(strong)
   check 'сработавшие письма ведут каждое в свой кабинет',
@@ -241,11 +250,16 @@ begin
   fresh = User.create!(name: 'Новый владелец', email: email, password: strong)
   $users << fresh
   own = new_account(fresh, preset: false)
+  key = fresh.access_token.token
   invite(later, inviter, fresh.email)
   session = browser
   session.post('/auth/confirmation', params: { confirmation_token: fresh.reload.confirmation_token }, as: :json)
   check 'подтвердил свою регистрацию: открывается свой кабинет, а не пригласивший',
         session.response.status == 200 && fresh.reload.confirmed? && fresh.active_account_user.account_id == own.id
+  thief = browser
+  thief.post('/auth/sign_in', params: { email: fresh.email, password: strong }, as: :json)
+  check 'почту записал посторонний, хозяин подтвердил её: пароль и ключ постороннего не работают',
+        thief.response.status == 401 && !AccessToken.exists?(token: key) && api(fresh.reload).call(:get, "#{later.id}/conversations") == 200
 
   ['Приз http://evil.com', 'Приз evil.com', 'Приз www.evil.com/x', '<a href="http://evil.com">Приз</a>', "Приз\r\nBcc: spam@evil.com",
    'Приз <img src=x onerror=alert(1)>', 'Звони +7 701 123 45 67', 'http://evil.com', 'Пиши @evilbot приз 500000 тг', 't.me/evilbot',
@@ -271,15 +285,17 @@ begin
   newbie = invite(bad, boss)
   7.times { browser.post('/resend_confirmation', params: { email: newbie.email }, as: :json) }
   6.times { newbie.reload.send_confirmation_instructions }
-  wait_until { letters(newbie).size >= 5 }
+  wait_until { letters(newbie).size >= 6 }
   sleep 3
   mail = letters(newbie)
   check 'новому человеку: чистое письмо по-русски, повторов не больше пяти в день',
-        mail.size == 5 && mail.all? { |row| row['Subject'] == 'Вас добавили в кабинет Jeli' && !row['HTML'].match?(/evil|Chatwoot|Приз/) } &&
+        mail.size == 6 && mail.all? { |row| row['Subject'] == 'Вас добавили в кабинет Jeli' && !row['HTML'].match?(/evil|Chatwoot|Приз/) } &&
         leads(button(mail.last))[0].include?('password/edit')
 
   api(boss).call(:delete, "#{bad.id}/agents/#{newbie.id}")
   check 'убранный без других кабинетов удаляется, как в стоке', wait_until { !User.exists?(newbie.id) }
+  invite(bad, boss, newbie.email)
+  check 'повторы исчерпаны, владелец добавил снова: письмо пришло', wait_until { letters(newbie).size == 7 }
 
   # Откат: ни сотрудника, ни письма. Приглашение списком идёт внутри общей транзакции.
   guest = new_owner

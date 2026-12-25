@@ -52,8 +52,10 @@ module Jeli::BusinessPresetAlertsLetter
 
   # [[кто, что]]: последнее сообщение клиента и, если письмо о словах коллеги, они
   def quotes(client)
-    last = @conversation.messages.incoming.last
-    [([client || pick('Без имени', 'Аты жоқ'), text(last)] if last),
+    # Люди пишут мысль по кускам: «Сколько 25 роз?», «Вы тут?». Следующее письмо только через час, поэтому до трёх последних.
+    all = @conversation.messages.incoming.reorder(:id)
+    last = all.where(created_at: 1.hour.ago..).last(3).presence || all.last(1)
+    [([client || pick('Без имени', 'Аты жоқ'), last.map { |message| text(message) }.join("\n")] if last.any?),
      ([Jeli::DailySummary.clean(colleague.available_name) || pick('Коллега', 'Әріптес'), text(@message)] if colleague)].compact
   end
 
