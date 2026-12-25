@@ -61,7 +61,7 @@ export default {
       // We need to initialize the component with any
       // properties that will be used in it
       credentials: {
-        email: '',
+        email: window.history.state?.email || '',
         password: '',
       },
       loginApi: {
@@ -290,7 +290,7 @@ export default {
 
 <template>
   <main
-    class="flex flex-col w-full min-h-screen py-20 bg-n-brand/5 dark:bg-n-background sm:px-6 lg:px-8"
+    class="flex flex-col w-full min-h-screen px-4 py-8 sm:py-20 bg-n-brand/5 dark:bg-n-background sm:px-6 lg:px-8"
   >
     <section class="max-w-5xl mx-auto">
       <img
@@ -309,7 +309,10 @@ export default {
       </h2>
       <p v-if="showSignupLink" class="mt-3 text-sm text-center text-n-slate-11">
         {{ $t('COMMON.OR') }}
-        <router-link to="auth/signup" class="lowercase text-link text-n-brand">
+        <router-link
+          to="auth/signup"
+          class="inline-flex items-center min-h-11 lowercase text-link text-n-brand"
+        >
           {{ $t('LOGIN.CREATE_NEW_ACCOUNT') }}
         </router-link>
       </p>
@@ -337,9 +340,9 @@ export default {
     <!-- Regular Login Section -->
     <section
       v-else
-      class="bg-white shadow sm:mx-auto mt-11 sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-11 sm:shadow-lg sm:rounded-lg"
+      class="bg-white shadow sm:mx-auto mt-8 sm:mt-11 sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-5 sm:p-11 sm:shadow-lg rounded-lg"
       :class="{
-        'mb-8 mt-15': !showGoogleOAuth,
+        'mb-8': !showGoogleOAuth,
         'animate-wiggle': loginApi.hasErrored,
       }"
     >
@@ -393,8 +396,11 @@ export default {
           >
             <p v-if="!globalConfig.disableUserProfileUpdate">
               <router-link
-                to="auth/reset/password"
-                class="text-sm text-link"
+                :to="{
+                  name: 'auth_reset_password',
+                  state: { email: credentials.email },
+                }"
+                class="inline-block py-2.5 -my-2.5 text-sm text-link"
                 tabindex="4"
               >
                 {{ $t('LOGIN.FORGOT_PASSWORD') }}

@@ -1,11 +1,10 @@
 <script setup>
-import { ref, computed, reactive } from 'vue';
+import { ref, computed, reactive, watch, nextTick } from 'vue';
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength, email } from '@vuelidate/validators';
 import { useStore } from 'vuex';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { useAlert } from 'dashboard/composables';
 import VueHcaptcha from '@hcaptcha/vue3-hcaptcha';
 import FormInput from '../../../../../components/Form/Input.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -13,33 +12,35 @@ import PasswordRequirements from './PasswordRequirements.vue';
 import { isValidPassword } from 'shared/helpers/Validators';
 import GoogleOAuthButton from '../../../../../components/GoogleOauth/Button.vue';
 import { register } from '../../../../../api/auth';
-import * as CompanyEmailValidator from 'company-email-validator';
+import { rememberSignupEmail } from '../../../../../helpers/signupHelper';
 
 const MIN_PASSWORD_LENGTH = 6;
+// К какому полю относится ошибка сервера; остальные показываем у кнопки.
+const ERROR_FIELDS = {
+  email_taken: 'email',
+  email_invalid: 'email',
+  email_disposable: 'email',
+  weak_password: 'password',
+};
 
 const store = useStore();
 const { t } = useI18n();
 const router = useRouter();
 
 const hCaptcha = ref(null);
-const isPasswordFocused = ref(false);
+const form = ref(null);
+const serverError = ref(null); // { code, field, message }
 const isSignupInProgress = ref(false);
 
 const credentials = reactive({
-  email: '',
+  email: window.history.state?.email || '',
   password: '',
   hCaptchaClientResponse: '',
 });
 
 const rules = {
   credentials: {
-    email: {
-      required,
-      email,
-      businessEmailValidator(value) {
-        return CompanyEmailValidator.isCompanyEmail(value);
-      },
-    },
+    email: { required, email },
     password: {
       required,
       isValidPassword,
@@ -71,23 +72,69 @@ const showGoogleOAuth = computed(
     Boolean(window.chatwootConfig.googleOAuthClientId)
 );
 
-const isFormValid = computed(() => !v$.value.$invalid);
+const errorFor = field =>
+  serverError.value?.field === field ? serverError.value.message : '';
+
+const emailError = computed(() => {
+  if (errorFor('email')) return errorFor('email');
+  if (!v$.value.credentials.email.$error) return '';
+  return credentials.email
+    ? t('REGISTER.EMAIL.ERROR')
+    : t('REGISTER.EMAIL.REQUIRED');
+});
+
+const passwordError = computed(() => {
+  if (errorFor('password')) return errorFor('password');
+  if (!v$.value.credentials.password.$error) return '';
+  return credentials.password
+    ? t('REGISTER.PASSWORD.INCOMPLETE')
+    : t('REGISTER.PASSWORD.REQUIRED');
+});
+
+// Человек правит поле: старая ошибка сервера к нему больше не относится.
+watch(
+  () => credentials.email,
+  () => {
+    if (serverError.value?.field !== 'password') serverError.value = null;
+  }
+);
+watch(
+  () => credentials.password,
+  () => {
+    if (serverError.value?.field !== 'email') serverError.value = null;
+  }
+);
+
+const focusFirstError = async () => {
+  await nextTick();
+  form.value?.querySelector('[aria-invalid="true"]')?.focus();
+};
+
+const showServerError = ({ errorCode, message }) => {
+  serverError.value = {
+    code: errorCode,
+    field: ERROR_FIELDS[errorCode] || '',
+    // Без кода это обрыв связи или сбой: техническая строка человеку не поможет.
+    message: errorCode ? message : t('REGISTER.API.ERROR_MESSAGE'),
+  };
+  focusFirstError();
+};
 
 const performRegistration = async () => {
   isSignupInProgress.value = true;
   try {
     await register(credentials);
+    rememberSignupEmail(credentials.email);
     router.push({
       name: 'auth_verify_email',
-      state: { email: credentials.email },
+      state: { email: credentials.email, justSent: true },
     });
   } catch (error) {
-    const errorMessage = error?.message || t('REGISTER.API.ERROR_MESSAGE');
     if (globalConfig.value.hCaptchaSiteKey) {
       hCaptcha.value.reset();
       credentials.hCaptchaClientResponse = '';
     }
-    useAlert(errorMessage);
+    showServerError(error);
   } finally {
     isSignupInProgress.value = false;
   }
@@ -95,8 +142,12 @@ const performRegistration = async () => {
 
 const submit = () => {
   if (isSignupInProgress.value) return;
+  serverError.value = null;
   v$.value.$touch();
-  if (v$.value.$invalid) return;
+  if (v$.value.$invalid) {
+    focusFirstError();
+    return;
+  }
   isSignupInProgress.value = true;
   if (globalConfig.value.hCaptchaSiteKey) {
     hCaptcha.value.execute();
@@ -119,46 +170,55 @@ const onCaptchaError = () => {
 
 <template>
   <div class="flex-1">
-    <form class="space-y-3" @submit.prevent="submit">
-      <FormInput
-        v-model="credentials.email"
-        type="email"
-        name="email_address"
-        :class="{ error: v$.credentials.email.$error }"
-        :label="$t('REGISTER.EMAIL.LABEL')"
-        :placeholder="$t('REGISTER.EMAIL.PLACEHOLDER')"
-        :has-error="v$.credentials.email.$error"
-        :error-message="$t('REGISTER.EMAIL.ERROR')"
-        @blur="v$.credentials.email.$touch"
-      />
-      <div class="relative">
+    <form ref="form" class="space-y-4" novalidate @submit.prevent="submit">
+      <div>
+        <FormInput
+          v-model.trim="credentials.email"
+          type="email"
+          name="email"
+          autocomplete="email"
+          :label="$t('REGISTER.EMAIL.LABEL')"
+          :placeholder="$t('REGISTER.EMAIL.PLACEHOLDER')"
+          :has-error="Boolean(emailError)"
+          :error-message="emailError"
+          @blur="credentials.email && v$.credentials.email.$touch()"
+        />
+        <div
+          v-if="serverError?.code === 'email_taken'"
+          class="flex gap-3 mt-1 text-sm"
+        >
+          <router-link
+            class="inline-flex items-center min-h-11 pr-2 text-link"
+            :to="{ name: 'login', state: { email: credentials.email } }"
+          >
+            {{ $t('LOGIN.SUBMIT') }}
+          </router-link>
+          <router-link
+            class="inline-flex items-center min-h-11 px-2 text-link"
+            :to="{
+              name: 'auth_reset_password',
+              state: { email: credentials.email },
+            }"
+          >
+            {{ $t('LOGIN.FORGOT_PASSWORD') }}
+          </router-link>
+        </div>
+      </div>
+      <div class="space-y-2">
         <FormInput
           v-model="credentials.password"
           type="password"
           name="password"
-          :class="{ error: v$.credentials.password.$error }"
-          :label="$t('LOGIN.PASSWORD.LABEL')"
-          :placeholder="$t('SET_NEW_PASSWORD.PASSWORD.PLACEHOLDER')"
-          :has-error="v$.credentials.password.$error"
-          @focus="isPasswordFocused = true"
-          @blur="
-            isPasswordFocused = false;
-            v$.credentials.password.$touch();
-          "
+          autocomplete="new-password"
+          :label="$t('REGISTER.PASSWORD.LABEL')"
+          :placeholder="$t('REGISTER.PASSWORD.PLACEHOLDER')"
+          :has-error="Boolean(passwordError)"
+          :error-message="passwordError"
         />
-        <Transition
-          enter-active-class="transition duration-200 ease-out origin-left"
-          enter-from-class="opacity-0 scale-90 translate-x-1"
-          enter-to-class="opacity-100 scale-100 translate-x-0"
-          leave-active-class="transition duration-150 ease-in origin-left"
-          leave-from-class="opacity-100 scale-100 translate-x-0"
-          leave-to-class="opacity-0 scale-90 translate-x-1"
-        >
-          <PasswordRequirements
-            v-if="isPasswordFocused"
-            :password="credentials.password"
-          />
-        </Transition>
+        <PasswordRequirements
+          :password="credentials.password"
+          :show-missing="v$.credentials.password.$error"
+        />
       </div>
       <VueHcaptcha
         v-if="globalConfig.hCaptchaSiteKey"
@@ -171,13 +231,20 @@ const onCaptchaError = () => {
         @challenge-expired="onCaptchaError"
         @closed="onCaptchaError"
       />
+      <div
+        v-if="serverError && !serverError.field"
+        role="alert"
+        class="p-3 text-sm rounded-lg bg-n-ruby-3 text-n-ruby-11"
+      >
+        {{ serverError.message }}
+      </div>
       <NextButton
         lg
         type="submit"
         data-testid="submit_button"
         class="w-full font-medium"
         :label="$t('REGISTER.SUBMIT')"
-        :disabled="isSignupInProgress || !isFormValid"
+        :disabled="isSignupInProgress"
         :is-loading="isSignupInProgress"
       />
     </form>

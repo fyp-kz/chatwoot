@@ -1,4 +1,5 @@
 import { frontendURL } from 'dashboard/helper/URLHelper';
+import { getSignupEmail } from '../helpers/signupHelper';
 
 import Login from './login/Index.vue';
 import SamlLogin from './login/Saml.vue';
@@ -55,7 +56,7 @@ export default [
     component: VerifyEmail,
     meta: { ignoreSession: true },
     props: () => ({
-      email: window.history.state?.email || '',
+      email: window.history.state?.email || getSignupEmail(),
     }),
   },
   {

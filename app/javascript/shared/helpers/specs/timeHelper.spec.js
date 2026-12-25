@@ -7,6 +7,7 @@ import {
   messageStamp,
   messageTimestamp,
   relativeDayTimestamp,
+  setTimeLocale,
   shortTimestamp,
 } from 'shared/helpers/timeHelper';
 
@@ -283,5 +284,31 @@ describe('#hasOneDayPassed', () => {
     const crossYearTimestamp = 1672401600;
 
     expect(hasOneDayPassed(crossYearTimestamp)).toBe(true);
+  });
+});
+
+describe('Russian interface', () => {
+  const now = Date.UTC(2023, 4, 5) / 1000;
+  const ago = seconds => dynamicTime(now - seconds);
+
+  beforeEach(() => setTimeLocale('ru'));
+  afterEach(() => setTimeLocale('en'));
+
+  it('puts the day first and uses 24 hours', () => {
+    expect(messageStamp(now - 60)).toBe('23:59');
+    expect(messageStamp(now - 60, 'LLL d, h:mm a')).toBe('4 мая, 23:59');
+    expect(messageTimestamp(1612971343)).toBe('10 фев. 2021, 15:35');
+    expect(exactTimestamp(1612971343)).toBe('10 фев. 2021, 15:35');
+    expect(dateFormat(1612971343)).toBe('10 фев. 2021');
+    expect(dateFormat(1612971343, 'MMMM d, yyyy')).toBe('10 февраля 2021');
+  });
+
+  it('shortens relative time', () => {
+    expect(shortTimestamp(ago(5))).toBe('сейчас');
+    expect(shortTimestamp(ago(60))).toBe('1 мин');
+    expect(shortTimestamp(ago(5 * 3600), true)).toBe('5 ч назад');
+    expect(shortTimestamp(ago(21 * 86400))).toBe('21 дн.');
+    expect(shortTimestamp(ago(70 * 86400), true)).toBe('2 мес. назад');
+    expect(shortTimestamp(ago(800 * 86400))).toBe('2 г.');
   });
 });

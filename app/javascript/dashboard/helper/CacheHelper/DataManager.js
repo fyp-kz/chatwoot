@@ -57,8 +57,13 @@ export class DataManager {
   async replace({ modelName, data }) {
     this.validateModel(modelName);
 
-    await this.db.clear(modelName);
-    return this.push({ modelName, data });
+    // One transaction, so two refreshes at once cannot mix their rows.
+    const tx = this.db.transaction(modelName, 'readwrite');
+    tx.store.clear();
+    data.forEach(item => {
+      tx.store.put(item);
+    });
+    await tx.done;
   }
 
   async push({ modelName, data }) {

@@ -40,7 +40,7 @@
       "TYPE": "Content type",
       "CATEGORY": "Категория",
       "LANGUAGE": "Язык",
-      "INBOXES": "Источники",
+      "INBOXES": "Каналы",
       "LAST_SYNC_ATTEMPT": "Last sync attempt"
     }
   }

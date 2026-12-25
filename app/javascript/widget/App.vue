@@ -22,6 +22,7 @@ import { useRouter } from 'vue-router';
 import { useAvailability } from 'widget/composables/useAvailability';
 import { SDK_SET_BUBBLE_VISIBILITY } from '../shared/constants/sharedFrameEvents';
 import { emitter } from 'shared/helpers/mitt';
+import { setTimeLocale } from 'shared/helpers/timeHelper';
 
 export default {
   name: 'App',
@@ -167,8 +168,10 @@ export default {
 
       if (hasLocaleWithVariation) {
         this.$root.$i18n.locale = localeWithVariation;
+        setTimeLocale(localeWithVariation);
       } else if (hasLocaleWithoutVariation) {
         this.$root.$i18n.locale = localeWithoutVariation;
+        setTimeLocale(localeWithoutVariation);
       }
     },
     registerUnreadEvents() {

@@ -1,12 +1,12 @@
 {
   "INBOX": {
     "LIST": {
-      "TITLE": "Мои Входящие",
+      "TITLE": "Уведомления",
       "DISPLAY_DROPDOWN": "Отображать",
       "LOADING": "Загрузка уведомлений",
-      "404": "В этой группе нет активных уведомлений.",
+      "404": "Уведомлений пока нет.",
       "NO_NOTIFICATIONS": "Уведомления отсутствуют",
-      "NOTE": "Уведомления от всех подписанных источников",
+      "NOTE": "Уведомления из всех каналов",
       "NO_MESSAGES_AVAILABLE": "Ой! Не удалось получить сообщения",
       "SNOOZED_UNTIL": "Отложить до",
       "SNOOZED_UNTIL_TOMORROW": "Отложено до завтра",
@@ -23,13 +23,13 @@
       "CONVERSATION_ASSIGNMENT": "Вам назначен диалог",
       "ASSIGNED_CONVERSATION_NEW_MESSAGE": "Новое сообщение в назначенном диалоге",
       "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "Новое сообщение в диалоге, в котором вы участвуете",
-      "SLA_MISSED_FIRST_RESPONSE": "Не выполнен целевой срок разрешения по SLA для разговора",
-      "SLA_MISSED_NEXT_RESPONSE": "Не выполнен целевой срок следующего ответа по SLA для разговора",
-      "SLA_MISSED_RESOLUTION": "Не выполнен целевой срок первого ответа по SLA для разговора"
+      "SLA_MISSED_FIRST_RESPONSE": "Не выполнен целевой срок первого ответа по SLA для диалога",
+      "SLA_MISSED_NEXT_RESPONSE": "Не выполнен целевой срок следующего ответа по SLA для диалога",
+      "SLA_MISSED_RESOLUTION": "Не выполнен целевой срок разрешения по SLA для диалога"
     },
     "TYPES_NEXT": {
       "CONVERSATION_MENTION": "Упоминания",
-      "CONVERSATION_ASSIGNMENT": "Назначено вам",
+      "CONVERSATION_ASSIGNMENT": "Вам передали диалог",
       "CONVERSATION_CREATION": "Новый диалог",
       "SLA_MISSED_FIRST_RESPONSE": "Нарушение SLA",
       "SLA_MISSED_NEXT_RESPONSE": "Нарушение SLA",
@@ -43,7 +43,7 @@
     "MENU_ITEM": {
       "MARK_AS_READ": "Отметить как прочитанное",
       "MARK_AS_UNREAD": "Отметить как непрочитанное",
-      "SNOOZE": "Отложено",
+      "SNOOZE": "Отложить",
       "DELETE": "Удалить",
       "MARK_ALL_READ": "Отметить все как прочитанные",
       "DELETE_ALL": "Удалить всё",
@@ -88,7 +88,7 @@
         "TITLE": "Устранение проблем",
         "POPUP_BLOCKED": "Убедитесь, что всплывающие окна разрешены для этого сайта",
         "COOKIES": "Сторонние cookies должны быть включены",
-        "ADMIN_ACCESS": "Вам нужен доступ администратора к учетной записи WhatsApp Business"
+        "ADMIN_ACCESS": "Нужны права администратора в WhatsApp Business"
       }
     }
   }

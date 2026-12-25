@@ -1,10 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatDistanceToNow, getUnixTime, parseISO } from 'date-fns';
+import { getUnixTime, parseISO } from 'date-fns';
 import { useAlert } from 'dashboard/composables';
 import authAPI from 'dashboard/api/auth';
-import { exactTimestamp } from 'shared/helpers/timeHelper';
+import { dynamicTime, exactTimestamp } from 'shared/helpers/timeHelper';
 import AnalyticsHelper from 'dashboard/helper/AnalyticsHelper';
 import { SESSION_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -16,7 +16,7 @@ const loading = ref(false);
 
 const relativeTime = dateStr => {
   if (!dateStr) return '';
-  return formatDistanceToNow(parseISO(dateStr), { addSuffix: true });
+  return dynamicTime(getUnixTime(parseISO(dateStr)));
 };
 
 const exactTime = dateStr =>
@@ -50,7 +50,7 @@ const sessionLabel = session => {
   }
   if (!isUnknown(session.platform_name)) parts.push(session.platform_name);
   return (
-    parts.join(' on ') ||
+    parts.join(', ') ||
     t('PROFILE_SETTINGS.FORM.SESSIONS_SECTION.UNKNOWN_DEVICE')
   );
 };

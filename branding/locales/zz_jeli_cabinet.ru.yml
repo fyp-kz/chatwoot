@@ -1,0 +1,64 @@
+# Что новый владелец и сотрудники видят в диалоге и в ответах сервера. Имя zz_: грузится после ru.yml.
+ru:
+  activerecord:
+    attributes:
+      account_user:
+        user_id: 'Этот человек'
+    errors:
+      models:
+        account_user:
+          attributes:
+            user_id:
+              taken: 'уже есть в списке сотрудников'
+  auto_assignment:
+    default_policy_name: 'Jeli'
+    policy_actor: 'Правило «%{policy_name}»'
+  automation:
+    system_name: 'Jeli'
+  jeli_cabinet:
+    link_used: 'Эта ссылка уже сработала. Войдите с вашей почтой и паролем.'
+    visitor: 'Посетитель %{number}'
+  notifications:
+    no_content: 'Без текста'
+  conversations:
+    messages:
+      whatsapp:
+        flow_response: 'Клиент заполнил форму'
+        unsupported_message: 'Это сообщение можно посмотреть только в WhatsApp.'
+    activity:
+      agent_bot:
+        error_moved_to_open: 'Бот не ответил, диалог открыт для сотрудников.'
+      status:
+        resolved: '%{user_name}: диалог завершён'
+        contact_resolved: '%{contact_name}: диалог завершён'
+        open: '%{user_name}: диалог открыт заново'
+        pending: '%{user_name}: диалог ждёт'
+        snoozed: '%{user_name}: диалог отложен'
+        auto_resolved_days: 'Диалог завершён: %{count} дн. без сообщений'
+        auto_resolved_hours: 'Диалог завершён: %{count} ч без сообщений'
+        auto_resolved_minutes: 'Диалог завершён: %{count} мин без сообщений'
+        system_auto_open: 'Клиент написал снова, диалог открыт.'
+      priority:
+        # Без самого значения: сервер подставляет его по-английски (urgent, low).
+        added: '%{user_name}: приоритет изменён'
+        updated: '%{user_name}: приоритет изменён'
+        removed: '%{user_name}: приоритет убран'
+      assignee:
+        self_assigned: 'Теперь отвечает %{user_name}'
+        assigned: '%{user_name}: теперь отвечает %{assignee_name}'
+        removed: '%{user_name}: диалог теперь без ответственного'
+      team:
+        assigned: '%{user_name}: теперь отвечает команда %{team_name}'
+        assigned_with_assignee: '%{user_name}: теперь отвечает %{assignee_name}, команда %{team_name}'
+        removed: '%{user_name}: команда %{team_name} больше не отвечает'
+      labels:
+        added: '%{user_name}: добавлена категория %{labels}'
+        removed: '%{user_name}: убрана категория %{labels}'
+      muted: '%{user_name}: клиент заблокирован'
+      unmuted: '%{user_name}: клиент разблокирован'
+      auto_resolution_message: 'Завершаем диалог: в нём давно не было сообщений. Напишите нам снова, если нужна помощь.'
+    templates:
+      greeting_message_body: '%{account_name} обычно отвечает в течение нескольких часов.'
+      ways_to_reach_you_message_body: 'Оставьте почту, чтобы мы могли ответить, если вы уйдёте.'
+      email_input_box_message_body: 'Получить ответ на почту'
+      csat_input_message_body: 'Оцените, пожалуйста, диалог'

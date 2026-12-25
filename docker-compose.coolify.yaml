@@ -49,6 +49,8 @@ services:
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379
       - REDIS_PASSWORD=${REDIS_PASSWORD}
       - ENABLE_ACCOUNT_SIGNUP=${ENABLE_ACCOUNT_SIGNUP}
+      # Почта команды для заявок «Подключите мне WhatsApp»; пусто, и письма не уходят.
+      - JELI_TEAM_EMAIL=${JELI_TEAM_EMAIL:-}
       - FORCE_SSL=false
       - RAILS_MAX_THREADS=5
       - WEB_CONCURRENCY=1
