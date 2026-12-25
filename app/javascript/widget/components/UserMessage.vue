@@ -85,6 +85,16 @@ export default {
   },
   methods: {
     async retrySendMessage() {
+      if (this.hasAttachments) {
+        const { id, replyTo, attachments } = this.message;
+        const [{ file, file_type: fileType, data_url: thumbUrl }] = attachments;
+        await this.$store.dispatch('conversation/sendAttachment', {
+          id,
+          replyTo,
+          attachment: { file, fileType, thumbUrl },
+        });
+        return;
+      }
       await this.$store.dispatch('conversation/sendMessageWithData', {
         message: this.message,
       });
@@ -162,19 +172,15 @@ export default {
             </div>
           </DragWrapper>
         </div>
-        <div
+        <button
           v-if="isFailed"
-          class="flex justify-end px-4 py-2 text-n-ruby-9 align-middle"
+          type="button"
+          class="flex items-center gap-1 py-2 text-xs text-n-ruby-11 text-end"
+          @click="retrySendMessage"
         >
-          <button
-            v-if="!hasAttachments"
-            :title="$t('COMPONENTS.MESSAGE_BUBBLE.RETRY')"
-            class="inline-flex items-center justify-center ltr:ml-2 rtl:mr-2"
-            @click="retrySendMessage"
-          >
-            <FluentIcon icon="arrow-clockwise" size="14" />
-          </button>
-        </div>
+          <FluentIcon icon="arrow-clockwise" size="14" class="flex-shrink-0" />
+          {{ $t('COMPONENTS.MESSAGE_BUBBLE.RETRY') }}
+        </button>
       </div>
     </div>
   </div>

@@ -49,10 +49,11 @@ export const actions = {
       Object.keys(pendingCustomAttributes).length > 0 ||
       pendingLabels.length > 0;
 
-    commit('pushMessageToConversation', message);
+    commit('pushMessageToConversation', { ...message, status: 'in_progress' });
     commit('updateMessageMeta', { id, meta: { ...meta, error: '' } });
     try {
       const { data } = await sendMessageAPI(content, replyTo, {
+        echoId: id,
         customAttributes: hasPendingMetadata
           ? pendingCustomAttributes
           : undefined,
@@ -64,7 +65,11 @@ export const actions = {
 
       // [VITE] Don't delete this manually, since `pushMessageToConversation` does the replacement for us anyway
       // commit('deleteMessage', message.id);
-      commit('pushMessageToConversation', { ...data, status: 'sent' });
+      commit('pushMessageToConversation', {
+        ...data,
+        echo_id: id,
+        status: 'sent',
+      });
     } catch (error) {
       commit('pushMessageToConversation', { ...message, status: 'failed' });
       commit('updateMessageMeta', {
@@ -80,7 +85,7 @@ export const actions = {
 
   sendAttachment: async ({ commit, state: conversationState }, params) => {
     const {
-      attachment: { thumbUrl, fileType },
+      attachment: { thumbUrl, fileType, file },
       meta = {},
     } = params;
     const attachment = {
@@ -88,8 +93,10 @@ export const actions = {
       data_url: thumbUrl,
       file_type: fileType,
       status: 'in_progress',
+      file, // kept for retry
     };
     const tempMessage = createTemporaryMessage({
+      id: params.id,
       attachments: [attachment],
       replyTo: params.replyTo,
     });
@@ -101,6 +108,7 @@ export const actions = {
     commit('pushMessageToConversation', tempMessage);
     try {
       const { data } = await sendAttachmentAPI(params, {
+        echoId: tempMessage.id,
         customAttributes: hasPendingMetadata
           ? pendingCustomAttributes
           : undefined,
@@ -113,7 +121,11 @@ export const actions = {
         message: data,
         tempId: tempMessage.id,
       });
-      commit('pushMessageToConversation', { ...data, status: 'sent' });
+      commit('pushMessageToConversation', {
+        ...data,
+        echo_id: tempMessage.id,
+        status: 'sent',
+      });
     } catch (error) {
       commit('pushMessageToConversation', { ...tempMessage, status: 'failed' });
       commit('updateMessageMeta', {

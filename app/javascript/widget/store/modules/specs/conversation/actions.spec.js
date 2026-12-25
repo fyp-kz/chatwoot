@@ -1,6 +1,7 @@
 import { actions } from '../../conversation/actions';
 import getUuid from '../../../../helpers/uuid';
 import { API } from 'widget/helpers/axios';
+import { mutations } from '../../conversation/mutations';
 
 vi.mock('../../../../helpers/uuid');
 vi.mock('widget/helpers/axios');
@@ -184,6 +185,123 @@ describe('#actions', () => {
           },
         ],
       });
+    });
+  });
+
+  describe('sending over a bad connection', () => {
+    const file = new File(['x'], 'x.png', { type: 'image/png' });
+    const attachment = { file, fileType: 'image', thumbUrl: 'blob:x' };
+    const text = {
+      id: 'tmp1',
+      content: 'yes',
+      message_type: 0,
+      status: 'in_progress',
+    };
+    const twin = { ...text, id: 'tmp2' };
+    const stored = { id: 7, content: 'yes', message_type: 0 };
+    let state;
+    let context;
+    const shown = () =>
+      Object.values(state.conversations).map(({ id, status }) => [id, status]);
+    const websocket = () =>
+      actions.addOrUpdateMessage(context, {
+        ...stored,
+        status: 'sent',
+        echo_id: 'tmp1',
+      });
+    const echoIds = () =>
+      API.post.mock.calls.map(([, params]) =>
+        params instanceof FormData
+          ? params.get('message[echo_id]')
+          : params.message.echo_id
+      );
+    // Same payload as retrySendMessage in UserMessage.vue
+    const kinds = [
+      [
+        'text',
+        message => actions.sendMessageWithData(context, { message }),
+        () => text,
+      ],
+      [
+        'attachment',
+        ({ id }) => actions.sendAttachment(context, { id, attachment }),
+        () => ({ id: 'tmp1' }),
+      ],
+    ];
+
+    beforeEach(() => {
+      window.WOOT_WIDGET = { $root: { $i18n: { locale: 'en' } } };
+      API.post.mockReset();
+      state = {
+        conversations: {},
+        pendingCustomAttributes: {},
+        pendingLabels: [],
+      };
+      context = {
+        state,
+        commit: (name, payload) => mutations[name](state, payload),
+      };
+    });
+
+    it.each(kinds)('%s: ordinary send', async (_, send, first) => {
+      API.post.mockResolvedValueOnce({ data: stored });
+      await send(first());
+      await websocket();
+      expect(shown()).toEqual([[7, 'sent']]);
+      expect(echoIds()).toEqual(['tmp1']);
+    });
+
+    it.each(kinds)('%s: failed, then retried', async (_, send, first) => {
+      API.post.mockRejectedValueOnce(new Error('offline'));
+      await send(first());
+      expect(shown()).toEqual([['tmp1', 'failed']]);
+
+      API.post.mockResolvedValueOnce({ data: stored });
+      const retry = send(state.conversations.tmp1);
+      expect(shown()).toEqual([['tmp1', 'in_progress']]);
+      await retry;
+      expect(shown()).toEqual([[7, 'sent']]);
+      expect(echoIds()).toEqual(['tmp1', 'tmp1']);
+    });
+
+    it.each(kinds)('%s: stored, answer lost', async (_, send, first) => {
+      // websocket after the failure
+      API.post.mockRejectedValueOnce(new Error('lost'));
+      await send(first());
+      await websocket();
+      expect(shown()).toEqual([[7, 'sent']]);
+
+      // websocket before the failure
+      state.conversations = {};
+      API.post.mockImplementationOnce(async () => {
+        await websocket();
+        throw new Error('lost');
+      });
+      await send(first());
+      expect(shown()).toEqual([[7, 'sent']]);
+    });
+
+    it.each(kinds)('%s: websocket before answer', async (_, send, first) => {
+      API.post.mockImplementationOnce(async () => {
+        await websocket();
+        return { data: stored };
+      });
+      await send(first());
+      expect(shown()).toEqual([[7, 'sent']]);
+    });
+
+    it('does not mix up two messages with the same text', async () => {
+      API.post.mockResolvedValueOnce({ data: stored });
+      API.post.mockRejectedValueOnce(new Error('offline'));
+      await Promise.all(
+        [text, twin].map(message =>
+          actions.sendMessageWithData(context, { message })
+        )
+      );
+      expect(shown()).toEqual([
+        [7, 'sent'],
+        ['tmp2', 'failed'],
+      ]);
     });
   });
 

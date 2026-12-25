@@ -85,7 +85,7 @@
     }
 
     .is-failed {
-      @apply flex items-end flex-row-reverse;
+      @apply flex flex-col items-end;
 
       .chat-bubble.user {
         @apply bg-n-ruby-9 dark:bg-n-ruby-9 #{!important};

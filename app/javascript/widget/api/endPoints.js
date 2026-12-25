@@ -23,12 +23,17 @@ const createConversation = params => {
   };
 };
 
-const sendMessage = (content, replyTo, { customAttributes, labels } = {}) => {
+const sendMessage = (
+  content,
+  replyTo,
+  { customAttributes, labels, echoId } = {}
+) => {
   const referrerURL = window.referrerURL || '';
   const search = buildSearchParamsWithLocale(window.location.search);
   const params = {
     message: {
       content,
+      echo_id: echoId,
       reply_to: replyTo,
       timestamp: new Date().toString(),
       referer_url: referrerURL,
@@ -45,7 +50,7 @@ const sendMessage = (content, replyTo, { customAttributes, labels } = {}) => {
 
 const sendAttachment = (
   { attachment, replyTo = null },
-  { customAttributes, labels } = {}
+  { customAttributes, labels, echoId } = {}
 ) => {
   const { referrerURL = '' } = window;
   const timestamp = new Date().toString();
@@ -60,6 +65,9 @@ const sendAttachment = (
 
   formData.append('message[referer_url]', referrerURL);
   formData.append('message[timestamp]', timestamp);
+  if (echoId) {
+    formData.append('message[echo_id]', echoId);
+  }
   if (replyTo !== null) {
     formData.append('message[reply_to]', replyTo);
   }
