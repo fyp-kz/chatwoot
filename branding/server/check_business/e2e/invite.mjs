@@ -197,7 +197,7 @@ try {
     await shot(owner, 'owner-chat');
     await owner.locator('button:has(.i-ph-user-bold)').first().click();
     await shot(owner, 'owner-chat-panel');
-    await owner.getByText('Действия в беседе').click();
+    await owner.getByText('Кто отвечает и категории').click();
     await shot(owner, 'owner-chat-actions');
     await owner.locator('.conversation--actions button:has(.i-lucide-chevron-down)').first().click();
     await shot(owner, 'owner-assign-list');
@@ -368,7 +368,7 @@ try {
     await agentsPage(owner);
     await owner.locator('div.justify-between').filter({ hasText: people.employee }).last().locator('button').last().click();
     await shot(owner, 'delete-confirm');
-    await owner.getByRole('button', { name: /^Да, удалить/ }).click();
+    await owner.getByRole('button', { name: 'Убрать', exact: true }).click();
     await shot(owner, 'deleted');
     await employee.reload();
     await shot(employee, 'employee-removed');
