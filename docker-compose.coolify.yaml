@@ -123,6 +123,8 @@ services:
       - SMTP_DOMAIN=${SMTP_DOMAIN}
       - SMTP_AUTHENTICATION=${SMTP_AUTHENTICATION}
       - SMTP_ENABLE_STARTTLS_AUTO=true
+      # Утреннее письмо владельцам: true включает, пусто выключает.
+      - JELI_DAILY_SUMMARY=${JELI_DAILY_SUMMARY:-}
       - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}
       - FIREBASE_CREDENTIALS=${FIREBASE_CREDENTIALS}
     volumes:

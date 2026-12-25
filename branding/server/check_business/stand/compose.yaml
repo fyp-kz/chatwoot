@@ -1,0 +1,122 @@
+# Стенд для GitHub Actions. Образ jeli:local собирает и ключи создаёт .github/workflows/jeli-business-check.yml.
+# Only the reverse proxy can reach a network with an external route.
+networks:
+  default: {internal: true}
+  edge: {}
+volumes:
+  postgres:
+  redis:
+  storage:
+  mail:
+  telegram:
+
+x-app: &app
+  image: jeli:local
+  environment:
+    NODE_ENV: production
+    RAILS_ENV: production
+    INSTALLATION_ENV: docker
+    DISABLE_ENTERPRISE: "true"
+    DISABLE_TELEMETRY: "true"
+    RAILS_LOG_TO_STDOUT: "true"
+    LOG_LEVEL: info
+    FRONTEND_URL: ${FRONTEND_URL}
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+    ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY}
+    ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY}
+    ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT}
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    POSTGRES_DATABASE: chatwoot
+    POSTGRES_USERNAME: postgres
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    REDIS_URL: redis://redis:6379
+    REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ENABLE_ACCOUNT_SIGNUP: "true"
+    FORCE_SSL: "false"
+    RAILS_MAX_THREADS: "5"
+    WEB_CONCURRENCY: "1"
+    SIDEKIQ_CONCURRENCY: "2"
+    ACTIVE_STORAGE_SERVICE: local
+    MAILER_SENDER_EMAIL: Jeli <hello@jeli.test>
+    SMTP_ADDRESS: mailpit
+    SMTP_PORT: "1025"
+    SMTP_DOMAIN: jeli.test
+    SMTP_ENABLE_STARTTLS_AUTO: "false"
+    SSL_CERT_FILE: /test-ca.pem
+    STAND_PASSWORD: ${STAND_PASSWORD}
+  volumes:
+    - storage:/app/storage
+    - ./ca.pem:/test-ca.pem:ro
+    - ..:/check_business:ro
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    telegram: {condition: service_started}
+    mailpit: {condition: service_started}
+
+services:
+  rails:
+    <<: *app
+    command: [bundle, exec, rails, s, -p, "3000", -b, 0.0.0.0]
+  sidekiq:
+    <<: *app
+    command: [bundle, exec, sidekiq, -C, config/sidekiq.yml, -c, "2"]
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: chatwoot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, chatwoot]
+      interval: 2s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    command: [sh, -c, 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes']
+    volumes: [redis:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG']
+      interval: 2s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_DATABASE: /data/mail.db
+    volumes: [mail:/data]
+  telegram:
+    image: python:3.13-alpine
+    command: [python, -u, /telegram.py]
+    networks:
+      default:
+        aliases: [api.telegram.org]
+    volumes:
+      - ./telegram.py:/telegram.py:ro
+      - ./bot.pem:/bot.pem:ro
+      - ./bot.key:/bot.key:ro
+      - telegram:/data
+  proxy:
+    image: caddy:2-alpine
+    networks: [default, edge]
+    ports:
+      - "127.0.0.1:3104:3000"
+      - "127.0.0.1:8104:8025"
+      - "127.0.0.1:8204:8200"
+    configs:
+      - source: gateway
+        target: /etc/caddy/Caddyfile
+configs:
+  gateway:
+    content: |
+      :3000 {
+        reverse_proxy rails:3000
+      }
+      :8025 {
+        reverse_proxy mailpit:8025
+      }
+      :8200 {
+        reverse_proxy telegram:8200
+      }
