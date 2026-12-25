@@ -31,3 +31,4 @@ services:
       RAILS_LOG_LEVEL: fatal
     volumes:
       - ..:/overlay:ro
+      - ../../locales:/locales:ro

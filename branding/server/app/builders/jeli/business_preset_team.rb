@@ -19,29 +19,30 @@ module Jeli::BusinessPresetTeam
     def door(id, request)
       token = request.query_parameters['invitation_token'].to_s
       return "auth/password/edit?#{{ reset_password_token: token }.to_query}" if sets_password?(token)
-      return "accounts/#{id}/dashboard" if signed_in?(request.cookies[COOKIE])
+      return "accounts/#{id}/dashboard" if signed_in?(request.cookies[COOKIE], id)
 
-      # С мёртвой кукой форма входа не показалась бы, а sso_account_id потерялся
+      # С мёртвой или чужой кукой форма входа не показалась бы, а sso_account_id потерялся
       request.cookie_jar.delete(COOKIE)
       "login?sso_account_id=#{id}"
     end
 
     private
 
-    def signed_in?(cookie)
+    # Вход живой и принадлежит человеку из этого кабинета, а не хозяину чужого браузера
+    def signed_in?(cookie, account_id)
       session = JSON.parse(cookie.to_s)
       return false unless session.is_a?(Hash)
 
       # Плюс в почте браузер не кодирует, и Rack читает его пробелом
       user = User.find_by(uid: session['uid'].to_s.tr(' ', '+'))
-      user.present? && user.valid_token?(session['access-token'].to_s, session['client'].to_s)
-    rescue JSON::ParserError
+      user.present? && user.valid_token?(session['access-token'].to_s, session['client'].to_s) && user.account_users.exists?(account_id: account_id)
+    rescue JSON::ParserError, ArgumentError
       false
     end
   end
 
   # Сток зовёт нового человека письмом с неочищенными именами, и то же письмо уходит по «отправить ещё раз».
-  # Приглашённому всегда пишем своё, повторов не больше LETTERS_TO в день.
+  # Приглашённому и повтор пишем свой, не больше LETTERS_TO в день. Само приглашение владельца в этот счёт не входит.
   module Letter
     def send_confirmation_instructions(*)
       member = account_users.first unless confirmed? || unconfirmed_email.present?
@@ -68,6 +69,12 @@ module Jeli::BusinessPresetTeam
       member.user.update_columns(reset_password_token: Devise.token_generator.digest(User, :reset_password_token, token))
       member.update_columns(active_at: Time.current)
     end
+
+    # Сток подтверждает почту раньше, чем проверяет пароль. Слабый пароль отменяет и подтверждение, иначе заработал бы
+    # старый пароль того, кто записал эту почту на себя до приглашения.
+    def reset_password_and_confirmation(person)
+      User.transaction { super }
+    end
   end
 
   # Сток собирает текст отказа, уже вернувшись к английскому. Отвечаем на языке владельца.
@@ -86,8 +93,9 @@ module Jeli::BusinessPresetTeam
   private
 
   def create_account_user
+    forget_unproven_login unless @new_user || @user.confirmed?
     super.tap do |member|
-      send_invitation_letter(member) unless @new_user
+      send_invitation_letter(member)
       # Стоковый приглашённый не состоит ни в одном канале и видит пустой кабинет.
       # В кабинетах с нашим набором он сразу во всех каналах. Один раз: убранного владельцем никто не возвращает.
       next unless account.internal_attributes.key?(Jeli::BusinessPreset::LEDGER)
@@ -96,7 +104,16 @@ module Jeli::BusinessPresetTeam
     end
   end
 
-  # Сток пишет только новым людям (Letter). У кого вход уже есть, тот о приглашении не узнавал.
+  # Почту мог записать на себя посторонний. Подтвердит её хозяин, и пароль, вход и ключ постороннего открыли бы ему чаты магазина.
+  # Честный владелец, которого позвали до подтверждения, войдёт по ссылке из письма, а новый пароль задаст через «Забыли пароль».
+  def forget_unproven_login
+    @user.update_columns(encrypted_password: User.new(password: SecureRandom.hex(32)).encrypted_password, tokens: {})
+    @user.access_token&.regenerate_token
+  end
+
+  # Сток пишет только новым людям, и посторонний мог исчерпать эти письма повторами. Мы пишем каждому сами.
+  def user_needs_confirmation? = false
+
   def send_invitation_letter(member)
     reserve_invitation_email_capacity
     Jeli::BusinessPresetTeamMailer.invite(member)
