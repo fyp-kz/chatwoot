@@ -16,6 +16,8 @@ module Jeli::TelegramBusiness
 
   def perform
     transform_business_message!
+    # Нажатие кнопки: сток ищет чат в самом callback_query, а Telegram кладёт его в message.
+    params[:callback_query]&.then { |press| press[:chat] ||= press.dig(:message, :chat) }
     return unless private_message?
 
     data = params[:message]

@@ -217,6 +217,14 @@ when 'messages'
     reply(row.conversation, 'regular reply')
     expect([row.reload.content, SENDS.last[:chat_id], SENDS.last.key?(:business_connection_id)], ['updated', 17, false])
   end
+  check('button pressed in a business chat, delivered twice') do
+    thread = receive(18, 'new', 15, 'вопрос').conversation
+    press = event(callback_query: { id: 'cb18', from: { id: 18, first_name: 'Customer18' }, data: 'Да',
+                                    message: message(18, 'new', 16, 'Берёте?', from: BOT) })
+    2.times { deliver(press) }
+    rows = ROWS.where(content: 'Да')
+    expect(rows.map { |row| [row.message_type, row.conversation_id == thread.id, row.sender == thread.contact] }, [['incoming', true, true]])
+  end
 when 'inbound'
   def later(klass, id)
     Sidekiq::ScheduledSet.new.select { |job| job.item['wrapped'] == klass && job.item['args'].first['arguments'].first == id }
@@ -538,6 +546,31 @@ when 'outbound'
       expect([waits.size, row.status, row.external_error],
              [5, 'failed', 'Telegram не принял сообщение после нескольких попыток. Нажмите «Повторить» позже.'])
     end
+  end
+  # Настоящее удаление из кабинета: текст заменён заглушкой, файлы стёрты.
+  define_singleton_method(:cabinet_delete) do |row|
+    http = ActionDispatch::Integration::Session.new(Rails.application)
+    http.delete("/api/v1/accounts/#{row.account_id}/conversations/#{row.conversation.display_id}/messages/#{row.id}",
+                headers: { api_access_token: user.access_token.token }, as: :json)
+    raise "delete #{http.response.status}" unless http.response.successful?
+  end
+  check('reply deleted while a retry is pending never goes out') do
+    rows = [outgoing(240, 'ошибочная цена'), outgoing(241, 'счёт', 'bill.pdf')]
+    FAULTS['sendMessage'] = ->(_) { BotAPI.fail(502, 'Bad Gateway') }
+    rows.each { |row| attempt(row) }
+    rows.each { |row| cabinet_delete(row) }
+    FAULTS.clear
+    waits = rows.map { |row| drain(row).size }
+    expect([waits, SENDS, delivered.call('sendDocument'), rows.map { |row| [row.deleted, row.external_error] }], [[1, 1], [], [], [[true, nil]] * 2])
+  end
+  check('reply deleted during a rejected send stays deleted') do
+    row = outgoing(242, 'ошибочная цена')
+    FAULTS['sendMessage'] = lambda do |_|
+      Thread.new { cabinet_delete(Message.find(row.id)) }.join
+      BotAPI.fail(400, 'Bad Request')
+    end
+    attempt(row)
+    expect([row.deleted, row.status, row.external_error], [true, 'sent', nil])
   end
   check('document upload times out after the text') do
     row = outgoing(230, 'счёт', 'bill.pdf')

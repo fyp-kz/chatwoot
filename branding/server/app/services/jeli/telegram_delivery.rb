@@ -31,6 +31,9 @@ module Jeli::TelegramDelivery
   end
 
   def give_up(reason = UNAVAILABLE)
+    # Удалили во время отправки: запись ошибки стёрла бы отметку об удалении и вернула кнопку «Повторить».
+    return if message.reload.deleted
+
     reason = "Часть сообщения клиент уже получил, остальное не ушло. #{reason}" if sent.any?
     Messages::StatusUpdateService.new(message, 'failed', reason).perform
   end
@@ -40,7 +43,7 @@ module Jeli::TelegramDelivery
   def perform_reply
     Jeli::TelegramSupport.lock("send:#{message.id}") do
       message.reload
-      next if message.source_id.present?
+      next if message.source_id.present? || message.deleted # удалили, пока ждали повтора
 
       source_id = parts.map { |key, request| sent[key] || deliver(key, request) }.last
       next unless source_id
