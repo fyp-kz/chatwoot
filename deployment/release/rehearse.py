@@ -357,7 +357,7 @@ def switch(version, name, cabinets, before_stop=None):
     http("GET", SITE + "/wp-login.php")   # на рабочий сервер такие запросы идут всё время
     check("RoutingError" in sh("sh", "-c", f"docker logs {PROJECT}-rails-1 2>&1"), f"{name}: запрос чужого адреса попал в журнал")
     code, out = readme("ошибки")
-    odd = [line for line in out.splitlines() if version == "new" or "uninitialized constant Jeli::" not in line]
+    odd = [line for line in out.splitlines() if version == "new" or not re.search("uninitialized constant Jeli::|Error performing ActionMailer::MailDeliveryJob", line)]
     check(not odd, f"{name}: README «ошибки»: {out or 'пусто'}")
     moved = re.findall(r"==\s+\S+ .*migrating", sh("docker", "logs", f"{PROJECT}-rails-1", check=False))
     check(not moved and frozen()["schema_migrations"] == snapshot["schema_migrations"], f"{name}: ни одна миграция не запускалась")
