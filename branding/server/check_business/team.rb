@@ -17,10 +17,11 @@ def email
   "team-#{RUN}-#{SecureRandom.hex(3)}@example.com"
 end
 
-def new_owner(name: 'Team check', confirmed: true, address: email)
+def new_owner(name: 'Team check', confirmed: true, address: email, proven: confirmed)
   user = User.new(name: name, email: address, password: "Aa1!#{SecureRandom.hex(12)}")
   confirmed ? user.skip_confirmation! : user.skip_confirmation_notification!
   user.save!
+  Jeli::MailboxProof.prove(user) if proven
   $users << user
   user
 end
@@ -251,7 +252,8 @@ begin
   $users << fresh
   own = new_account(fresh, preset: false)
   key = fresh.access_token.token
-  invite(later, inviter, fresh.email)
+  channel = fresh.pubsub_token
+  invite(later, inviter, " #{fresh.email.upcase} ")
   session = browser
   session.post('/auth/confirmation', params: { confirmation_token: fresh.reload.confirmation_token }, as: :json)
   check 'подтвердил свою регистрацию: открывается свой кабинет, а не пригласивший',
@@ -259,7 +261,46 @@ begin
   thief = browser
   thief.post('/auth/sign_in', params: { email: fresh.email, password: strong }, as: :json)
   check 'почту записал посторонний, хозяин подтвердил её: пароль и ключ постороннего не работают',
-        thief.response.status == 401 && !AccessToken.exists?(token: key) && api(fresh.reload).call(:get, "#{later.id}/conversations") == 200
+        thief.response.status == 401 && !AccessToken.exists?(token: key) && fresh.reload.pubsub_token != channel && api(fresh.reload).call(:get, "#{later.id}/conversations") == 200
+
+  # Почта подтверждена, но неизвестно, хозяин ли почты задал пароль: сначала новый пароль по письму
+  person = new_owner(proven: false)
+  person.update!(password: strong)
+  home = new_account(person, preset: false)
+  signed = person.create_new_auth_token
+  person.notification_subscriptions.create!(subscription_type: 'browser_push', identifier: email, subscription_attributes: {})
+  reads = ->(cabinet, headers) { browser.tap { |row| row.get("/api/v1/accounts/#{cabinet.id}/conversations", headers: headers) }.response.status }
+  before = [person.access_token.token, person.pubsub_token]
+  text = nil
+  add = -> { api(inviter).call(:post, "#{later.id}/agents", { agent: { email: person.email, name: 'Сотрудник', role: 'agent' } }) { |body| text = body } }
+  check 'пароль не доказан: отказ с объяснением, в кабинет не добавлен, свой кабинет открыт',
+        add.call == 422 && JSON.parse(text)['message'].start_with?('Мы отправили этому человеку письмо') &&
+        !later.account_users.exists?(user: person) && reads[home, signed] == 200
+  wait_until { letters(person).any? }
+  link = Nokogiri::HTML(letters(person).first['HTML']).css('a').pluck('href').find { |url| url.include?('reset_password_token') }
+  check 'слабый пароль ничего не доказывает', set_password(link, 'abcdefg1') == 422 && add.call == 422 && reads[home, signed] == 200
+  # Второй отказ прислал новую ссылку, она гасит прежнюю
+  wait_until { letters(person).size == 2 }
+  link = letters(person).flat_map { |row| Nokogiri::HTML(row['HTML']).css('a').pluck('href') }.uniq.find { |url| url.include?('reset_password_token') && url != link }
+  fine = "Aa1!#{SecureRandom.hex(12)}"
+  check 'новый пароль по письму: приглашение проходит', set_password(link, fine) == 200 && add.call == 200
+  person = User.find(person.id)
+  check 'прежний вход, ключ, канал и устройства не работают',
+        reads[later, signed] == 401 && reads[later, { 'api_access_token' => before[0]}] == 401 && person.pubsub_token != before[1] && person.notification_subscriptions.empty?
+  check 'человек видит оба кабинета', [home, later].all? { |cabinet| reads[cabinet, person.create_new_auth_token] == 200 }
+
+  here = ['same-origin', nil].map do |site|
+    address = email
+    page = browser
+    page.post('/api/v1/accounts', params: { email: address, password: strong, account_name: 'x' }, as: :json, headers: { 'Sec-Fetch-Site' => site }.compact)
+    user = User.find_by!(email: address)
+    $users << user
+    $accounts.concat(user.accounts.to_a)
+    page.post('/auth/confirmation', params: { confirmation_token: user.confirmation_token }, as: :json)
+    user.reload
+    [user.confirmed?, Jeli::MailboxProof.proven?(user)]
+  end
+  check 'подтвердил в том же браузере: пароль доказан сразу', here == [[true, true], [true, false]]
 
   ['Приз http://evil.com', 'Приз evil.com', 'Приз www.evil.com/x', '<a href="http://evil.com">Приз</a>', "Приз\r\nBcc: spam@evil.com",
    'Приз <img src=x onerror=alert(1)>', 'Звони +7 701 123 45 67', 'http://evil.com', 'Пиши @evilbot приз 500000 тг', 't.me/evilbot',
