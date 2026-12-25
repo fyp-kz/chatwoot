@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { getTime } from 'dashboard/routes/dashboard/settings/inbox/helpers/businessHour.js';
+import { format } from 'shared/helpers/timeHelper';
 import { findNextAvailableSlotDetails } from 'widget/helpers/availabilityHelpers';
 
 const props = defineProps({
@@ -102,9 +102,10 @@ const adjustedHoursUntilOpen = computed(() => {
 
 const formattedOpeningTime = computed(() => {
   if (!nextSlot.value) return '';
-  return getTime(
-    nextSlot.value.config.openHour || 0,
-    nextSlot.value.config.openMinutes || 0
+  const { openHour, openMinutes } = nextSlot.value.config;
+  return format(
+    new Date(2000, 0, 1, openHour || 0, openMinutes || 0),
+    'hh:mm a'
   );
 });
 </script>

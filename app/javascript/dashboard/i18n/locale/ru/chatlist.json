@@ -1,10 +1,10 @@
 {
   "CHAT_LIST": {
     "LOADING": "Загружаем диалоги",
-    "LOAD_MORE_CONVERSATIONS": "Загрузить больше диалогов",
-    "EOF": "Все диалоги загружены 🎉",
+    "LOAD_MORE_CONVERSATIONS": "Показать ещё",
+    "EOF": "Это все диалоги",
     "LIST": {
-      "404": "В этой группе нет активных диалогов."
+      "404": "Здесь пока нет диалогов."
     },
     "FAILED_TO_SEND": "Не удалось отправить",
     "FETCH_ERROR": "Не удалось загрузить диалоги. Попробуйте ещё раз.",
@@ -12,33 +12,33 @@
     "MENTION_HEADING": "Упоминания",
     "UNATTENDED_HEADING": "Неотвеченные",
     "SEARCH": {
-      "INPUT": "Искать людей, чаты, сохраненные ответы .."
+      "INPUT": "Найти человека, диалог или быстрый ответ"
     },
     "FILTER_ALL": "Все",
     "ASSIGNEE_TYPE_TABS": {
       "me": "Мои",
-      "unassigned": "Неназначен",
+      "unassigned": "Без ответственного",
       "all": "Все"
     },
     "CHAT_STATUS_FILTER_ITEMS": {
       "open": {
-        "TEXT": "Открыт"
+        "TEXT": "Открытые"
       },
       "resolved": {
-        "TEXT": "Закрыт"
+        "TEXT": "Завершённые"
       },
       "pending": {
-        "TEXT": "В ожидании"
+        "TEXT": "Ожидающие"
       },
       "snoozed": {
-        "TEXT": "Отложено"
+        "TEXT": "Отложенные"
       },
       "all": {
         "TEXT": "Все"
       }
     },
     "VIEW_FILTER": "Просмотр",
-    "SORT_TOOLTIP_LABEL": "Сортировать сообщения",
+    "SORT_TOOLTIP_LABEL": "Сортировать диалоги",
     "CHAT_SORT": {
       "STATUS": "Статус",
       "ORDER_BY": "Сортировать по"
@@ -96,7 +96,7 @@
         "CONTENT": "Видео"
       },
       "file": {
-        "CONTENT": "Прикрепленный файл"
+        "CONTENT": "Файл"
       },
       "location": {
         "CONTENT": "Местоположение"
@@ -105,17 +105,17 @@
         "CONTENT": "Рилс в Instagram"
       },
       "fallback": {
-        "CONTENT": "поделился ссылкой"
+        "CONTENT": "Ссылка"
       },
       "contact": {
-        "CONTENT": "Общий контакт"
+        "CONTENT": "Контакт"
       },
       "embed": {
         "CONTENT": "Встроенный контент"
       }
     },
     "CHAT_SORT_BY_FILTER": {
-      "TITLE": "Сортировать диалог",
+      "TITLE": "Сортировать диалоги",
       "DROPDOWN_TITLE": "Сортировать по",
       "ITEMS": {
         "LATEST": {
@@ -132,13 +132,13 @@
         }
       }
     },
-    "RECEIVED_VIA_EMAIL": "Получено по email",
+    "RECEIVED_VIA_EMAIL": "Получено по почте",
     "VIEW_TWEET_IN_TWITTER": "Просмотреть твит в Twitter",
     "REPLY_TO_TWEET": "Ответить на этот твит",
     "LINK_TO_STORY": "Перейти к истории Instagram",
-    "SENT": "Успешно отправлено",
-    "READ": "Успешно прочитано",
-    "DELIVERED": "Доставлено успешно",
+    "SENT": "Отправлено",
+    "READ": "Прочитано",
+    "DELIVERED": "Доставлено",
     "NO_MESSAGES": "Нет сообщений",
     "NO_CONTENT": "Содержимое отсутствует",
     "HIDE_QUOTED_TEXT": "Скрыть цитируемый текст",

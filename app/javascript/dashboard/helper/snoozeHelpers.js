@@ -1,6 +1,5 @@
 import {
   getUnixTime,
-  format,
   add,
   startOfWeek,
   addWeeks,
@@ -12,6 +11,7 @@ import {
   setMinutes,
   setSeconds,
 } from 'date-fns';
+import { format } from 'shared/helpers/timeHelper';
 import wootConstants from 'dashboard/constants/globals';
 import {
   generateDateSuggestions,
@@ -77,7 +77,7 @@ const formatSnoozeDate = (snoozeDate, currentDate, locale = 'en') => {
       month: 'short',
       hour: 'numeric',
       minute: '2-digit',
-      hour12: true,
+      hour12: !locale.startsWith('ru'),
       ...(sameYear ? {} : { year: 'numeric' }),
     };
     return new Intl.DateTimeFormat(locale, opts).format(snoozeDate);

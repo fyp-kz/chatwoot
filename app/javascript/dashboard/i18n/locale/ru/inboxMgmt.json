@@ -1,80 +1,80 @@
 {
   "INBOX_MGMT": {
-    "HEADER": "Источники",
-    "DESCRIPTION": "Канал — это способ коммуникации, который ваш клиент выбирает для связи с вами. Входящие — это место, где вы управляете диалогами для определенного канала. Он может включать диалоги из различных источников, таких как электронная почта, онлайн чат или социальные сети.",
-    "LEARN_MORE": "Узнать больше о «Входящих»",
-    "COUNT": "Найдено источников: {n}",
-    "SEARCH_PLACEHOLDER": "Поиск источников...",
-    "NO_RESULTS": "Не найдено источников, соответствующих вашему запросу",
-    "RECONNECTION_REQUIRED": "Входящие сообщения отключены. Вы не будете получать новые сообщения, пока не пройдете авторизацию повторно.",
-    "CLICK_TO_RECONNECT": "Нажмите здесь для повторного подключения.",
+    "HEADER": "Каналы",
+    "DESCRIPTION": "Канал это место, откуда вам пишут клиенты: Telegram, WhatsApp, чат на сайте. Подключите канал, и сообщения придут в этот кабинет.",
+    "LEARN_MORE": "Узнать больше о каналах",
+    "COUNT": "Каналов: {n}",
+    "SEARCH_PLACEHOLDER": "Найти канал",
+    "NO_RESULTS": "Ничего не нашли",
+    "RECONNECTION_REQUIRED": "Канал отключился. Новые сообщения не придут, пока вы не подключите его заново.",
+    "CLICK_TO_RECONNECT": "Подключить заново.",
     "WHATSAPP_REGISTRATION_INCOMPLETE": "Ваша регистрация в WhatsApp Business не завершена. Пожалуйста, проверьте статус отображения в Meta Business Manager перед повторным подключением.",
     "COMPLETE_REGISTRATION": "Завершить регистрацию",
     "LIST": {
-      "404": "У вас пока нет источников."
+      "404": "У вас пока нет каналов."
     },
     "CREATE_FLOW": {
       "CHANNEL": {
-        "TITLE": "Выберите источник",
-        "BODY": "Выберите канал, который вы хотите подключить к Chatwoot."
+        "TITLE": "Выберите канал",
+        "BODY": "Выберите, откуда вам пишут клиенты."
       },
       "INBOX": {
-        "TITLE": "Создать источник",
-        "BODY": "Авторизуйте свой аккаунт и создайте ящик."
+        "TITLE": "Создать канал",
+        "BODY": "Войдите и создайте канал."
       },
       "AGENT": {
-        "TITLE": "Добавить операторов",
-        "BODY": "Добавить агента в созданный источник."
+        "TITLE": "Добавить сотрудников",
+        "BODY": "Выберите, кто будет отвечать."
       },
       "FINISH": {
-        "TITLE": "Voilà!",
+        "TITLE": "Готово!",
         "BODY": "Все готово!"
       }
     },
     "ADD": {
       "CHANNEL_NAME": {
-        "LABEL": "Имя источника",
-        "PLACEHOLDER": "Введите имя папки \"Входящие\" (например: Acme Inc)",
-        "ERROR": "Пожалуйста, введите правильное имя"
+        "LABEL": "Название канала",
+        "PLACEHOLDER": "Например: Кофейня на Абая",
+        "ERROR": "Введите название"
       },
       "WEBSITE_NAME": {
-        "LABEL": "Имя сайта",
-        "PLACEHOLDER": "Введите имя вашего сайта (например: Acme Inc)"
+        "LABEL": "Название",
+        "PLACEHOLDER": "Например: Кофейня на Абая"
       },
       "FB": {
-        "HELP": "PS: После авторизации мы получим доступ только к вашим сообщениям на странице. Личные сообщения недоступны Chatwoot.",
+        "HELP": "Мы увидим только сообщения вашей страницы. Личные сообщения не увидим.",
         "CHOOSE_PAGE": "Выберите страницы",
         "CHOOSE_PLACEHOLDER": "Выберите страницу из списка",
-        "INBOX_NAME": "Имя источника",
-        "ADD_NAME": "Введите имя источника",
-        "PICK_NAME": "Выберите имя для папки \"Входящие\"",
+        "INBOX_NAME": "Имя канала",
+        "ADD_NAME": "Введите имя канала",
+        "PICK_NAME": "Введите название канала",
         "PICK_A_VALUE": "Выберите значение",
-        "CREATE_INBOX": "Создать источник",
-        "RESTRICTED_WARNING": "Facebook inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. We’re working closely with Meta to resolve it as quickly as possible.",
-        "STATUS_LINK": "View status updates"
+        "CREATE_INBOX": "Создать канал",
+        "RESTRICTED_WARNING": "Сейчас подключить Facebook нельзя: сбой на стороне Meta. Попробуйте позже.",
+        "STATUS_LINK": "Что происходит"
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "Продолжить в Instagram",
         "CONNECT_YOUR_INSTAGRAM_PROFILE": "Подключить ваш профиль Instagram",
-        "HELP": "Чтобы добавить ваш профиль в Instagram в качестве источника, вам нужно авторизоваться в вашем Instagram профиле, нажав на 'Продолжить в Instagram' ",
+        "HELP": "Чтобы добавить ваш профиль в Instagram в качестве канала, вам нужно авторизоваться в вашем Instagram профиле, нажав на 'Продолжить в Instagram' ",
         "ERROR_MESSAGE": "Произошла ошибка при подключении к Instagram, попробуйте еще раз",
         "ERROR_AUTH": "Произошла ошибка при подключении к Instagram, попробуйте еще раз",
-        "NEW_INBOX_SUGGESTION": "Ранее эта учетная запись Instagram была связана с другой папкой \"Входящие\" и теперь была перенесена сюда. Здесь появятся все новые сообщения. Старая папка \"Входящие\" больше не сможет отправлять или получать сообщения для этой учетной записи.",
-        "DUPLICATE_INBOX_BANNER": "Этот аккаунт Instagram был перенесен в новый почтовый ящик Instagram. Вы больше не сможете отправлять и получать сообщения Instagram из этого ящика.",
-        "RESTRICTED_WARNING": "Instagram inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. We’re working closely with Meta to resolve it as quickly as possible.",
-        "SETTINGS_RESTRICTED_WARNING": "Instagram messaging is currently affected by an API-level issue on Meta’s side, not a problem with Chatwoot. Some messages or actions may be delayed or unavailable. We’re working closely with Meta to resolve it as quickly as possible.",
-        "STATUS_LINK": "View status updates"
+        "NEW_INBOX_SUGGESTION": "Этот профиль Instagram был в другом канале, теперь он здесь. Новые сообщения придут сюда.",
+        "DUPLICATE_INBOX_BANNER": "Этот профиль Instagram перенесён в новый канал. Здесь новых сообщений не будет.",
+        "RESTRICTED_WARNING": "Сейчас подключить Instagram нельзя: сбой на стороне Meta. Попробуйте позже.",
+        "SETTINGS_RESTRICTED_WARNING": "У Instagram сбой на стороне Meta. Некоторые сообщения могут задерживаться.",
+        "STATUS_LINK": "Что происходит"
       },
       "TIKTOK": {
         "CONTINUE_WITH_TIKTOK": "Продолжить в TikTok",
         "CONNECT_YOUR_TIKTOK_PROFILE": "Подключить ваш профиль TikTok",
-        "HELP": "Чтобы добавить ваш профиль TikTok в качестве источника, вам нужно авторизоваться в вашем профиле TikTok, нажав на 'Продолжить в TikTok' ",
+        "HELP": "Чтобы добавить ваш профиль TikTok в качестве канала, вам нужно авторизоваться в вашем профиле TikTok, нажав на 'Продолжить в TikTok' ",
         "ERROR_MESSAGE": "Произошла ошибка при подключении к TikTok, попробуйте еще раз",
         "ERROR_AUTH": "Произошла ошибка при подключении к TikTok, попробуйте еще раз",
-        "NORTH_AMERICA_WARNING": "TikTok connections for North American accounts are temporarily unavailable while we wait for an update from the TikTok team."
+        "NORTH_AMERICA_WARNING": "Аккаунты TikTok из Северной Америки сейчас подключить нельзя."
       },
       "TWITTER": {
-        "HELP": "Чтобы добавить свой Twitter профиль в качестве источника, вам нужно авторизоваться при помощи входа через Twitter ",
+        "HELP": "Чтобы добавить свой Twitter профиль в качестве канала, вам нужно авторизоваться при помощи входа через Twitter ",
         "ERROR_MESSAGE": "Произошла ошибка при подключении к Twitter, попробуйте еще раз",
         "TWEETS": {
           "ENABLE": "Создать беседы из твитов с упоминанием"
@@ -82,8 +82,8 @@
       },
       "WEBSITE_CHANNEL": {
         "TITLE": "Сайт",
-        "DESC": "Создайте источник для вашего сайта и начните поддерживать клиентов через виджет на сайте.",
-        "LOADING_MESSAGE": "Подключение сайта в качестве источника",
+        "DESC": "Создайте канал для вашего сайта и начните поддерживать клиентов через виджет на сайте.",
+        "LOADING_MESSAGE": "Подключение сайта в качестве канала",
         "CHANNEL_AVATAR": {
           "LABEL": "Изображение"
         },
@@ -93,16 +93,16 @@
           "ERROR": "Пожалуйста, введите правильный URL"
         },
         "CHANNEL_WEBHOOK_SECRET": {
-          "LABEL": "Webhook Secret",
-          "COPY": "Copy secret to clipboard",
-          "COPY_SUCCESS": "Secret copied to clipboard",
-          "TOGGLE": "Toggle secret visibility",
-          "RESET_SUCCESS": "Webhook secret regenerated successfully",
-          "RESET_ERROR": "Unable to regenerate webhook secret. Please try again"
+          "LABEL": "Секрет вебхука",
+          "COPY": "Скопировать секрет",
+          "COPY_SUCCESS": "Секрет скопирован",
+          "TOGGLE": "Показать или скрыть секрет",
+          "RESET_SUCCESS": "Новый секрет создан",
+          "RESET_ERROR": "Не получилось создать новый секрет. Попробуйте ещё раз"
         },
         "CHANNEL_DOMAIN": {
-          "LABEL": "Домен сайта",
-          "PLACEHOLDER": "Введите домен вашего сайта (например: acme.com)"
+          "LABEL": "Адрес сайта",
+          "PLACEHOLDER": "Например: example.kz"
         },
         "CHANNEL_WELCOME_TITLE": {
           "LABEL": "Заголовок приветствия",
@@ -114,7 +114,7 @@
         },
         "CHANNEL_GREETING_MESSAGE": {
           "LABEL": "Сообщение-приветствие",
-          "PLACEHOLDER": "Acme Inc обычно отвечает в течение нескольких часов."
+          "PLACEHOLDER": "Например: обычно отвечаем за несколько минут."
         },
         "CHANNEL_GREETING_TOGGLE": {
           "LABEL": "Включить приветствие",
@@ -123,7 +123,7 @@
           "DISABLED": "Выключено"
         },
         "REPLY_TIME": {
-          "TITLE": "Установить время ответа",
+          "TITLE": "Как быстро отвечаете",
           "IN_A_FEW_MINUTES": "Через несколько минут",
           "IN_A_FEW_HOURS": "Через несколько часов",
           "IN_A_DAY": "Через день",
@@ -133,7 +133,7 @@
           "LABEL": "Цвет виджета",
           "PLACEHOLDER": "Изменить цвет виджета"
         },
-        "SUBMIT_BUTTON": "Создать источник",
+        "SUBMIT_BUTTON": "Создать канал",
         "API": {
           "ERROR_MESSAGE": "Не удалось создать канал сайта, попробуйте еще раз"
         }
@@ -164,8 +164,8 @@
           "USE_MESSAGING_SERVICE": "Использовать сервис Twilio"
         },
         "CHANNEL_TYPE": {
-          "LABEL": "Тип источника",
-          "ERROR": "Пожалуйста, выберите тип источника"
+          "LABEL": "Тип канала",
+          "ERROR": "Пожалуйста, выберите тип канала"
         },
         "AUTH_TOKEN": {
           "LABEL": "Токен авторизации",
@@ -173,7 +173,7 @@
           "ERROR": "Это поле обязательно"
         },
         "CHANNEL_NAME": {
-          "LABEL": "Имя источника",
+          "LABEL": "Имя канала",
           "PLACEHOLDER": "Пожалуйста введите имя канала",
           "ERROR": "Это поле обязательно"
         },
@@ -186,7 +186,7 @@
           "TITLE": "URL",
           "SUBTITLE": "Вы должны настроить URL колбеков в Twilio с этим URL."
         },
-        "SUBMIT_BUTTON": "Создать источник Twilio",
+        "SUBMIT_BUTTON": "Создать канал Twilio",
         "API": {
           "ERROR_MESSAGE": "Мы не смогли авторизоваться в Twilio. Пожалуйста, попробуйте еще раз"
         }
@@ -224,7 +224,7 @@
             "ERROR": "Это поле обязательно"
           },
           "INBOX_NAME": {
-            "LABEL": "Имя источника",
+            "LABEL": "Имя канала",
             "PLACEHOLDER": "Пожалуйста введите имя канала",
             "ERROR": "Это поле обязательно"
           },
@@ -252,17 +252,17 @@
           "TWILIO": "Twilio",
           "WHATSAPP_CLOUD": "WhatsApp Cloud",
           "WHATSAPP_CLOUD_DESC": "Быстрая настройка через Meta",
-          "WHATSAPP_CLOUD_MANUAL_SETUP_DESC": "Manual setup with Cloud API credentials",
+          "WHATSAPP_CLOUD_MANUAL_SETUP_DESC": "Ввести данные Cloud API самому",
           "TWILIO_DESC": "Подключиться через Twilio",
           "360_DIALOG": "360Dialog"
         },
         "SELECT_PROVIDER": {
           "TITLE": "Выберите провайдера API",
           "DESCRIPTION": "Выберите своего провайдера WhatsApp. Вы можете подключиться напрямую через Meta без установки, или подключиться через Twilio, используя учетные данные вашего аккаунта.",
-          "RESTRICTION_DESCRIPTION": "Choose your WhatsApp provider. You can connect WhatsApp Cloud manually using your Cloud API credentials, or connect through Twilio using your account credentials."
+          "RESTRICTION_DESCRIPTION": "Выберите, как подключить WhatsApp: через Cloud API или Twilio."
         },
         "INBOX_NAME": {
-          "LABEL": "Имя источника",
+          "LABEL": "Имя канала",
           "PLACEHOLDER": "Пожалуйста введите имя канала",
           "ERROR": "Это поле обязательно"
         },
@@ -301,7 +301,7 @@
         "SUBMIT_BUTTON": "Создать канал WhatsApp",
         "EMBEDDED_SIGNUP": {
           "TITLE": "Быстрая настройка с Meta",
-          "DESC": "Use Quick setup with Meta to connect a new number or an existing number from the WhatsApp Business app. You will be redirected to Meta to log into your WhatsApp Business account. Having admin access will help make the setup smooth and easy.",
+          "DESC": "Подключите новый номер или номер из приложения WhatsApp Business. Откроется вход Meta, нужны права администратора.",
           "BENEFITS": {
             "TITLE": "Преимущества Embedded Signup:",
             "EASY_SETUP": "Не требуется ручная настройка",
@@ -309,14 +309,14 @@
             "AUTO_CONFIG": "Автоматическая настройка webhook и номера телефона"
           },
           "LEARN_MORE": {
-            "TEXT": "To learn more about quick setup, pricing, and limitations, visit {link}.",
+            "TEXT": "Подробнее о подключении и ценах: {link}.",
             "LINK_TEXT": "данную ссылку"
           },
           "SUBMIT_BUTTON": "Связать с WhatsApp Business",
           "AUTH_PROCESSING": "Аутентификация с помощью Meta",
           "WAITING_FOR_BUSINESS_INFO": "Пожалуйста, завершите настройку бизнеса в окне Meta...",
           "PROCESSING": "Настройте свой WhatsApp Business аккаунт",
-          "ENABLING_CALLING": "Enabling WhatsApp Calling on your number…",
+          "ENABLING_CALLING": "Включаем звонки WhatsApp…",
           "LOADING_SDK": "Загрузка Facebook SDK...",
           "CANCELLED": "Регистрация WhatsApp была отменена",
           "SUCCESS_TITLE": "Аккаунт WhatsApp Business был подключен!",
@@ -329,18 +329,18 @@
           "MANUAL_LINK_TEXT": "для ручной настройки",
           "ACCESS_REQUEST": {
             "TITLE": "Быстрая настройка с Meta",
-            "DESCRIPTION": "Connect a new number or an existing number from the WhatsApp Business app without manual configuration. To request this option, tell our team what your business does, how you’ll use WhatsApp, and which Chatwoot account needs access.",
-            "FOOTNOTE": "We’ll review your request and let you know if this option can be enabled. You can also continue with manual setup below.",
-            "BUTTON": "Request access"
+            "DESCRIPTION": "Можно подключить номер WhatsApp Business без ручной настройки. Напишите нам, чем занимается ваш бизнес, и мы включим этот способ.",
+            "FOOTNOTE": "Ответим, можно ли включить этот способ. Ручная настройка ниже работает уже сейчас.",
+            "BUTTON": "Попросить доступ"
           },
-          "RESTRICTED_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. You can use manual setup for eligible Cloud API numbers. We’re working closely with Meta to resolve it as quickly as possible.",
-          "STATUS_LINK": "View status updates",
-          "CALLING_ENABLE_FAILED": "Your WhatsApp inbox is ready, but voice calling couldn't be turned on — this number isn't enrolled in the WhatsApp Business Calling API yet. Reach out to Meta or your WhatsApp Business Solution Provider to onboard it, then turn calling on from the inbox's Calls settings."
+          "RESTRICTED_WARNING": "Сейчас подключить WhatsApp этим способом нельзя: сбой на стороне Meta. Попробуйте позже.",
+          "STATUS_LINK": "Что происходит",
+          "CALLING_ENABLE_FAILED": "Канал WhatsApp готов, но звонки не включились: Meta ещё не разрешила их для этого номера."
         },
         "API": {
           "ERROR_MESSAGE": "Не удалось сохранить канал WhatsApp",
-          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience.",
-          "STATUS_LINK": "View status updates"
+          "MANUAL_RESTRICTION_WARNING": "У Meta сбой. Сейчас можно подключить только номер, который уже работает в WhatsApp Cloud API.",
+          "STATUS_LINK": "Что происходит"
         }
       },
       "VOICE": {
@@ -379,17 +379,17 @@
           "TWILIO_STATUS_URL_TITLE": "Twilio Status Callback URL",
           "TWILIO_STATUS_URL_SUBTITLE": "Настройте этот URL как Status Callback URL на ваш Twilio номер телефона."
         },
-        "SUBMIT_BUTTON": "Создать источник Голосовой канал",
+        "SUBMIT_BUTTON": "Создать канал Голосовой канал",
         "API": {
-          "ERROR_MESSAGE": "Не удалось создать источник голосовой канал"
+          "ERROR_MESSAGE": "Не удалось создать канал голосовой канал"
         }
       },
       "API_CHANNEL": {
-        "TITLE": "Источник API",
+        "TITLE": "Канал API",
         "DESC": "Интегрируйте с API каналом и начните поддерживать ваших клиентов.",
         "CHANNEL_NAME": {
-          "LABEL": "имя источника",
-          "PLACEHOLDER": "Пожалуйста введите имя источника",
+          "LABEL": "Название канала",
+          "PLACEHOLDER": "Введите название",
           "ERROR": "Это поле обязательно"
         },
         "WEBHOOK_URL": {
@@ -397,27 +397,27 @@
           "SUBTITLE": "Добавьте URL, на который вы бы хотели получать callback-события.",
           "PLACEHOLDER": "URL вебхука"
         },
-        "SUBMIT_BUTTON": "Создайте источник API",
+        "SUBMIT_BUTTON": "Создайте канал API",
         "API": {
-          "ERROR_MESSAGE": "Не удалось сохранить источник"
+          "ERROR_MESSAGE": "Не удалось сохранить канал"
         }
       },
       "EMAIL_CHANNEL": {
-        "TITLE": "Email источник",
-        "DESC": "Интегрируйте ваш почтовый ящик.",
+        "TITLE": "Почта",
+        "DESC": "Письма клиентов придут в этот кабинет.",
         "CHANNEL_NAME": {
-          "LABEL": "имя источника",
-          "PLACEHOLDER": "Пожалуйста введите имя источника",
+          "LABEL": "Название канала",
+          "PLACEHOLDER": "Введите название",
           "ERROR": "Это поле обязательно"
         },
         "EMAIL": {
-          "LABEL": "Email",
-          "SUBTITLE": "Email куда ваши клиенты пишут запросы",
-          "PLACEHOLDER": "Email"
+          "LABEL": "Почта",
+          "SUBTITLE": "Адрес, на который пишут клиенты",
+          "PLACEHOLDER": "Почта"
         },
-        "SUBMIT_BUTTON": "Создать источник email",
+        "SUBMIT_BUTTON": "Создать канал",
         "API": {
-          "ERROR_MESSAGE": "Не удалось сохранить источник"
+          "ERROR_MESSAGE": "Не удалось сохранить канал"
         },
         "FINISH_MESSAGE": "Начните пересылать свои письма на этот email.",
         "FINISH_MESSAGE_NO_FORWARDING": "Ваш почтовый ящик был успешно создан! Вам необходимо настроить учетные данные SMTP и IMAP для отправки и получения писем. Без этих настроек письма обрабатываться не будут.",
@@ -429,8 +429,8 @@
         "TITLE": "Канал LINE",
         "DESC": "Интегрируйте канал LINE и начните общаться с вашими клиентами.",
         "CHANNEL_NAME": {
-          "LABEL": "имя источника",
-          "PLACEHOLDER": "Пожалуйста введите имя источника",
+          "LABEL": "имя канала",
+          "PLACEHOLDER": "Пожалуйста введите имя канала",
           "ERROR": "Это поле обязательно"
         },
         "LINE_CHANNEL_ID": {
@@ -455,27 +455,27 @@
         }
       },
       "TELEGRAM_CHANNEL": {
-        "TITLE": "Telegram канал",
-        "DESC": "Интегрируйте Telegram канал и начните общаться с вашими клиентами.",
+        "TITLE": "Telegram",
+        "DESC": "Сообщения вашему боту придут в этот кабинет.",
         "BOT_TOKEN": {
-          "LABEL": "Токен авторизации",
-          "SUBTITLE": "Настройте токен бота, который вы получили в Telegram BotFather.",
-          "PLACEHOLDER": "Токен авторизации"
+          "LABEL": "Токен бота",
+          "SUBTITLE": "Его присылает BotFather в Telegram.",
+          "PLACEHOLDER": "Вставьте токен бота"
         },
         "SUBMIT_BUTTON": "Создать канал Telegram",
         "API": {
-          "ERROR_MESSAGE": "Не удалось добавить канал Телеграм"
+          "ERROR_MESSAGE": "Не получилось подключить Telegram"
         }
       },
       "AUTH": {
-        "TITLE": "Выберите источник",
-        "DESC": "Chatwoot поддерживает виджет чата, страницу Facebook, профиль Twitter, WhatsApp, Email и т. д., как канал связи с пользователями. Если вы хотите настроить пользовательский канал, вы можете создать его с помощью канала API. Выберите один канал из списка ниже, чтобы продолжить.",
+        "TITLE": "Выберите канал",
+        "DESC": "Выберите, откуда вам пишут клиенты.",
         "TITLE_NEXT": "Завершить установку",
-        "TITLE_FINISH": "Voilà!",
+        "TITLE_FINISH": "Готово!",
         "CHANNEL": {
           "WEBSITE": {
             "TITLE": "Сайт",
-            "DESCRIPTION": "Создать виджет онлайн-чата"
+            "DESCRIPTION": "Чат на вашем сайте"
           },
           "FACEBOOK": {
             "TITLE": "Facebook",
@@ -483,59 +483,59 @@
           },
           "WHATSAPP": {
             "TITLE": "WhatsApp",
-            "DESCRIPTION": "Поддержка ваших клиентов через WhatsApp"
+            "DESCRIPTION": "Сообщения WhatsApp"
           },
           "WHATSAPP_CALL": {
-            "TITLE": "WhatsApp звонок",
-            "DESCRIPTION": "Take voice calls on your WhatsApp number"
+            "TITLE": "Звонки WhatsApp",
+            "DESCRIPTION": "Звонки на ваш номер WhatsApp"
           },
           "EMAIL": {
-            "TITLE": "Email",
-            "DESCRIPTION": "Подключить Gmail, Outlook, или других провайдеров"
+            "TITLE": "Почта",
+            "DESCRIPTION": "Gmail, Outlook или другая почта"
           },
           "SMS": {
             "TITLE": "SMS",
-            "DESCRIPTION": "Интегрировать SMS канала с Twilio или другим провайдером"
+            "DESCRIPTION": "SMS через Twilio или Bandwidth"
           },
           "API": {
             "TITLE": "API",
-            "DESCRIPTION": "Сделать кастомный канал, используя свой API"
+            "DESCRIPTION": "Свой канал, нужен программист"
           },
           "TELEGRAM": {
             "TITLE": "Telegram",
-            "DESCRIPTION": "Настроить канал Telegram с помощью Bot token"
+            "DESCRIPTION": "Сообщения вашему боту"
           },
           "LINE": {
             "TITLE": "Line",
-            "DESCRIPTION": "Интегрировать ваш канал Line"
+            "DESCRIPTION": "Сообщения Line"
           },
           "INSTAGRAM": {
             "TITLE": "Instagram",
-            "DESCRIPTION": "Подключите ваш аккаунт Instagram"
+            "DESCRIPTION": "Сообщения в Direct"
           },
           "TIKTOK": {
             "TITLE": "TikTok",
-            "DESCRIPTION": "Подключите ваш аккаунт TikTok"
+            "DESCRIPTION": "Сообщения TikTok"
           },
           "VOICE": {
-            "TITLE": "Голосовая связь",
-            "DESCRIPTION": "Интегрировать Twilio Voice"
+            "TITLE": "Телефон",
+            "DESCRIPTION": "Звонки через Twilio"
           }
         }
       },
       "AGENTS": {
-        "TITLE": "Операторы",
-        "DESC": "Здесь вы можете добавить операторов для управления только что созданным источником. Только эти операторы будут иметь доступ к вашему источнику. Операторы, которые не являются частью этого источника, не смогут видеть диалоги или отвечать на них. <br> <b>PS:</b> Если вам как администратору нужен доступ ко всем источникам, то вы должны добавить себя как операторы во все каналы, которые вы создаете.",
-        "VALIDATION_ERROR": "Добавьте хотя бы одного агента в новый канал",
-        "PICK_AGENTS": "Выберите агентов для канала"
+        "TITLE": "Сотрудники",
+        "DESC": "Выберите, кто будет видеть этот канал и отвечать в нём. Остальные его не увидят.",
+        "VALIDATION_ERROR": "Выберите хотя бы одного сотрудника",
+        "PICK_AGENTS": "Выберите сотрудников для канала"
       },
       "DETAILS": {
-        "TITLE": "Настройки источника",
-        "DESC": "Выберите страницу Facebook, которую вы хотите подключить к чату из списка. Для удобства вы также можете указать имя вашего источника."
+        "TITLE": "Настройки канала",
+        "DESC": "Выберите страницу Facebook, которую вы хотите подключить к чату из списка. Для удобства вы также можете указать имя вашего канала."
       },
       "FINISH": {
         "TITLE": "Готово!",
-        "DESC": "Вы успешно подключили страницу Facebook к Chatwoot. В следующий раз, когда покупатель напишет вашей странице, диалог автоматически отобразится здесь.<br>Мы также предоставляем вам скрипт виджета, который вы можете легко добавить на ваш сайт. Как только вы добавите его на сайт, клиенты смогут отправлять вам сообщения прямо с вашего сайта без помощи какого-либо внешнего инструмента и диалог появится прямо здесь, в Chatwoot.<br>Круто, да"
+        "DESC": "Страница Facebook подключена. Сообщения клиентов появятся здесь сами."
       },
       "EMAIL_PROVIDER": {
         "TITLE": "Выберите почтового провайдера",
@@ -550,7 +550,7 @@
       },
       "GOOGLE": {
         "TITLE": "Google Почта",
-        "DESCRIPTION": "Нажмите на кнопку Войти с помощью Google, чтобы начать. Вы будете перенаправлены на страницу входа в электронную почту. Как только вы согласитесь с запрошенными правами, вы будете перенаправлены обратно на этап создания источника.",
+        "DESCRIPTION": "Нажмите на кнопку Войти с помощью Google, чтобы начать. Вы будете перенаправлены на страницу входа в электронную почту. Как только вы согласитесь с запрошенными правами, вы будете перенаправлены обратно на этап создания канала.",
         "SIGN_IN": "Войти с помощью Google",
         "EMAIL_PLACEHOLDER": "Введите адрес электронной почты",
         "ERROR_MESSAGE": "Произошла ошибка при подключении к Google, пожалуйста, попробуйте еще раз"
@@ -562,31 +562,32 @@
       "ERROR_FB_AUTH": "Что-то пошло не так, обновите страницу...",
       "ERROR_FB_UNAUTHORIZED": "Вы не авторизованы для выполнения этого действия. ",
       "ERROR_FB_UNAUTHORIZED_HELP": "Пожалуйста, убедитесь, что у вас есть доступ к странице Facebook с полными правами. Подробнее о ролях в Facebook можно прочитать <a href=\" https://www.facebook.com/help/187316341316631\">здесь</a>.",
-      "CREATING_CHANNEL": "Создание источника...",
-      "TITLE": "Настройка параметров источника",
-      "DESC": ""
+      "CREATING_CHANNEL": "Создание канала...",
+      "TITLE": "Настройка параметров канала",
+      "DESC": "",
+      "ERROR_CHANNEL_CREATION": "Не получилось создать канал. Попробуйте ещё раз."
     },
     "AGENTS": {
-      "BUTTON_TEXT": "Добавить операторов",
-      "ADD_AGENTS": "Добавление операторов в ваш источник..."
+      "BUTTON_TEXT": "Добавить сотрудников",
+      "ADD_AGENTS": "Добавление сотрудников в ваш канал..."
     },
     "FINISH": {
-      "TITLE": "Источник готов!",
-      "MESSAGE": "Теперь вы можете взаимодействовать с вашими клиентами через ваш новый канал. Удачной поддержки",
-      "BUTTON_TEXT": "Перейти",
-      "MORE_SETTINGS": "Больше параметров",
-      "WEBSITE_SUCCESS": "Вы успешно создали источник-сайт. Скопируйте указанный ниже код и вставьте его на ваш сайт. В следующий раз, когда клиент напишет в чат, диалог автоматически появится здесь.",
-      "WHATSAPP_QR_INSTRUCTION": "Отсканируйте QR-код выше, чтобы быстро протестировать ваш почтовый ящик WhatsApp",
-      "MESSENGER_QR_INSTRUCTION": "Отсканируйте QR-код выше, чтобы быстро протестировать ваш почтовый ящик Facebook Messenger",
-      "TELEGRAM_QR_INSTRUCTION": "Отсканируйте QR-код выше, чтобы быстро протестировать ваш почтовый ящик Telegram"
+      "TITLE": "Канал готов!",
+      "MESSAGE": "Сообщения клиентов придут сюда.",
+      "BUTTON_TEXT": "Открыть диалоги",
+      "MORE_SETTINGS": "Настройки канала",
+      "WEBSITE_SUCCESS": "Вы успешно создали канал-сайт. Скопируйте указанный ниже код и вставьте его на ваш сайт. В следующий раз, когда клиент напишет в чат, диалог автоматически появится здесь.",
+      "WHATSAPP_QR_INSTRUCTION": "Наведите камеру телефона на код, чтобы проверить WhatsApp",
+      "MESSENGER_QR_INSTRUCTION": "Наведите камеру телефона на код, чтобы проверить Messenger",
+      "TELEGRAM_QR_INSTRUCTION": "Наведите камеру телефона на код, чтобы проверить Telegram"
     },
     "REAUTH": "Войти заново",
     "VIEW": "Просмотр",
     "EDIT": {
       "API": {
-        "SUCCESS_MESSAGE": "Настройки источника сохранены",
+        "SUCCESS_MESSAGE": "Настройки канала сохранены",
         "AUTO_ASSIGNMENT_SUCCESS_MESSAGE": "Автоназначение сохранено",
-        "ERROR_MESSAGE": "Не удалось обновить настройки входящих сообщений. Пожалуйста, повторите попытку позже."
+        "ERROR_MESSAGE": "Не получилось сохранить. Попробуйте позже."
       },
       "EMAIL_COLLECT_BOX": {
         "ENABLED": "Включено",
@@ -598,12 +599,12 @@
       },
       "SENDER_NAME_SECTION": {
         "TITLE": "Имя отправителя",
-        "SUB_TEXT": "Выберите имя, отображаемое клиенту, когда он получает письма от ваших агентов.",
+        "SUB_TEXT": "Выберите имя, отображаемое клиенту, когда он получает письма от ваших сотрудников.",
         "FOR_EG": "Например:",
         "FRIENDLY": {
           "TITLE": "Дружелюбный",
           "FROM": "от",
-          "SUBTITLE": "Добавьте имя агента, который отправил ответ в имени отправителя, чтобы сделать его дружелюбным."
+          "SUBTITLE": "Добавьте имя сотрудника, который отправил ответ в имени отправителя, чтобы сделать его дружелюбным."
         },
         "PROFESSIONAL": {
           "TITLE": "Профессиональный",
@@ -635,66 +636,66 @@
     },
     "DELETE": {
       "BUTTON_TEXT": "Удалить",
-      "AVATAR_DELETE_BUTTON_TEXT": "Удалить аватар",
+      "AVATAR_DELETE_BUTTON_TEXT": "Удалить картинку",
       "CONFIRM": {
-        "TITLE": "Подтвердите удаление",
+        "TITLE": "Удалить канал?",
         "MESSAGE": "Вы точно хотите удалить ",
-        "PLACE_HOLDER": "Пожалуйста, введите {inboxName} для подтверждения",
+        "PLACE_HOLDER": "Введите {inboxName}, чтобы удалить",
         "YES": "Да, удалить ",
         "NO": "Нет, не удалять "
       },
       "API": {
         "SUCCESS_MESSAGE": "Канал удален",
         "ERROR_MESSAGE": "Не удалось удалить канал. Пожалуйста, повторите попытку позже.",
-        "AVATAR_SUCCESS_MESSAGE": "Аватар папки \"Входящие\" успешно удален",
+        "AVATAR_SUCCESS_MESSAGE": "Картинка канала удалена",
         "AVATAR_ERROR_MESSAGE": "Не удалось удалить аватар связанный с каналом. Пожалуйста, повторите попытку позже."
       }
     },
     "TABS": {
       "SETTINGS": "Настройки",
-      "COLLABORATORS": "Соавторы",
-      "CONFIGURATION": "Настройки",
+      "COLLABORATORS": "Сотрудники",
+      "CONFIGURATION": "Подключение",
       "CAMPAIGN": "Кампании",
-      "PRE_CHAT_FORM": "Форма, показываемая перед стартом диалога",
+      "PRE_CHAT_FORM": "Вопросы до диалога",
       "BUSINESS_HOURS": "Время работы",
-      "WIDGET_BUILDER": "Конструктор виджетов",
-      "BOT_CONFIGURATION": "Конфигурация бота",
-      "ACCOUNT_HEALTH": "Здоровье аккаунта",
-      "CSAT": "CSAT",
-      "VOICE": "Голосовая связь",
-      "CALLS": "Calls"
+      "WIDGET_BUILDER": "Вид чата",
+      "BOT_CONFIGURATION": "Бот",
+      "ACCOUNT_HEALTH": "Состояние",
+      "CSAT": "Оценки",
+      "VOICE": "Звонки",
+      "CALLS": "Звонки"
     },
     "VOICE_CONFIGURATION": {
       "ENABLE_VOICE": {
         "LABEL": "Включить голосовой звонок",
-        "DESCRIPTION": "Включить голосовой вызов для этого ящика. Сотрудники смогут совершать и принимать телефонные звонки."
+        "DESCRIPTION": "Сотрудники смогут звонить и принимать звонки."
       },
       "CREDENTIALS": {
-        "DESCRIPTION": "Голосовой вызов требует учетные данные Twilio API Key. Они используются для генерации токенов для голосовых подключений агентов."
+        "DESCRIPTION": "Голосовой вызов требует учетные данные Twilio API Key. Они используются для генерации токенов для голосовых подключений сотрудников."
       },
       "INBOUND": {
-        "LABEL": "Allow incoming calls",
-        "DESCRIPTION": "Let customers call this number. When turned off, incoming calls are declined automatically — agents aren't notified and no conversation is created. Agents can still place outgoing calls."
+        "LABEL": "Принимать звонки",
+        "DESCRIPTION": "Клиенты смогут звонить на этот номер. Если выключить, звонки отклоняются сами, но сотрудники смогут звонить."
       }
     },
     "WHATSAPP_CALLING": {
       "ENABLE": {
-        "LABEL": "Enable WhatsApp Calling",
-        "DESCRIPTION": "Allow agents to receive and place WhatsApp Cloud calls on this inbox. Customers can call this business number directly from WhatsApp."
+        "LABEL": "Включить звонки WhatsApp",
+        "DESCRIPTION": "Клиенты смогут звонить на этот номер из WhatsApp, а сотрудники отвечать и звонить."
       },
-      "ENABLE_FAILED": "Voice calling couldn't be turned on for this number — it isn't enrolled in the WhatsApp Business Calling API yet. Reach out to Meta or your WhatsApp Business Solution Provider to onboard it, then try again.",
+      "ENABLE_FAILED": "Звонки не включились: Meta ещё не разрешила их для этого номера.",
       "PHONE_NUMBER": {
-        "LABEL": "Business phone number",
-        "HELP_TEXT": "WhatsApp number that customers will call."
+        "LABEL": "Номер бизнеса",
+        "HELP_TEXT": "На этот номер WhatsApp будут звонить клиенты."
       },
       "HOW_IT_WORKS": {
-        "LABEL": "How it works",
-        "DESCRIPTION": "Calls are placed peer-to-peer between the agent's browser and Meta — no extra credentials are required. Make sure the agent's browser has microphone permission for this site."
+        "LABEL": "Как это работает",
+        "DESCRIPTION": "Звонок идёт через браузер сотрудника. Разрешите этому сайту микрофон."
       },
       "PERMISSION_REQUEST_BODY": {
-        "LABEL": "Call permission request message",
-        "HELP_TEXT": "Shown to the contact when they haven't yet consented to receive calls. Leave blank to use the default.",
-        "PLACEHOLDER": "Мы хотели бы позвонить Вам по поводу Вашего разговора."
+        "LABEL": "Просьба разрешить звонок",
+        "HELP_TEXT": "Клиент увидит этот текст, если ещё не разрешил звонить. Пустое поле оставит обычный текст.",
+        "PLACEHOLDER": "Мы хотели бы позвонить Вам по поводу Вашего диалога."
       }
     },
     "CHANNEL_PREFERENCES": "Настройки канала",
@@ -842,11 +843,11 @@
       "DISPLAY_FILE_PICKER": "Показывать выбор файла на виджете",
       "DISPLAY_EMOJI_PICKER": "Показывать эмодзи на виджете",
       "ALLOW_END_CONVERSATION": "Разрешить пользователям завершать диалог из виджета",
-      "USE_INBOX_AVATAR_FOR_BOT": "Использовать имя папки \"Входящие\" и аватар для бота"
+      "USE_INBOX_AVATAR_FOR_BOT": "Показывать у бота название и картинку канала"
     },
     "SETTINGS_POPUP": {
-      "MESSENGER_HEADING": "Скрипт",
-      "MESSENGER_SUB_HEAD": "Поместите эту кнопку внутри тега <body>",
+      "MESSENGER_HEADING": "Код для сайта",
+      "MESSENGER_SUB_HEAD": "Вставьте этот код на сайт перед закрывающим тегом body",
       "ALLOWED_DOMAINS": {
         "TITLE": "Разрешенные домены",
         "DESCRIPTION": "Ограничение того, какие сайты могут встраивать виджет чата. Для безопасности добавьте только домены, которые вы владеете и доверяете. Добавьте один или несколько доменов, разделенных запятыми. Оставьте пустым, чтобы разрешить все домены (не рекомендуется для производства).",
@@ -861,58 +862,58 @@
         "DESCRIPTION": "Проверяйте подлинность пользователей, генерируя безопасные токены. Это не позволит неавторизованным пользователям выдавать себя за других участников вашего чата.",
         "SECRET_KEY": "Секретный ключ",
         "VIEW_DOCS": "Посмотреть документацию",
-        "REQUIRE_LABEL": "Требовать подтверждение личности для всех разговоров",
-        "REQUIRE_DESCRIPTION": "Если эта функция включена, для начала разговора пользователи должны предоставить действительный токен идентификации. Запросы без действительных токенов будут отклонены."
+        "REQUIRE_LABEL": "Требовать подтверждение личности для всех диалогов",
+        "REQUIRE_DESCRIPTION": "Если эта функция включена, для начала диалога пользователи должны предоставить действительный токен идентификации. Запросы без действительных токенов будут отклонены."
       },
-      "INBOX_AGENTS": "Операторы",
-      "INBOX_AGENTS_SUB_TEXT": "Добавить или удалить агентов из этого источника",
-      "AGENT_ASSIGNMENT": "Назначения для беседы",
-      "AGENT_ASSIGNMENT_SUB_TEXT": "Обновить настройки назначения для бесед",
-      "UPDATE": "Обновить",
-      "ENABLE_EMAIL_COLLECT_BOX": "Включить ящик сбора почты",
-      "ENABLE_EMAIL_COLLECT_BOX_SUB_TEXT": "Включение или отключение ящика для сбора почты в новой беседе",
-      "AUTO_ASSIGNMENT": "Включить автоназначение",
-      "SENDER_NAME_SECTION": "Включить имя агента в электронной почте",
+      "INBOX_AGENTS": "Сотрудники",
+      "INBOX_AGENTS_SUB_TEXT": "Кто видит этот канал и отвечает в нём",
+      "AGENT_ASSIGNMENT": "Кто отвечает",
+      "AGENT_ASSIGNMENT_SUB_TEXT": "Как новые диалоги достаются сотрудникам",
+      "UPDATE": "Сохранить",
+      "ENABLE_EMAIL_COLLECT_BOX": "Спрашивать почту клиента",
+      "ENABLE_EMAIL_COLLECT_BOX_SUB_TEXT": "В новом диалоге чат попросит клиента оставить почту",
+      "AUTO_ASSIGNMENT": "Назначать сотрудника автоматически",
+      "SENDER_NAME_SECTION": "Показывать имя сотрудника в письмах",
       "SENDER_NAME_SECTION_TEXT": "Включить/выключить отображение имени Сотрудника в электронной почте, если отключено, он будет показывать бизнес-имя",
-      "ENABLE_CONTINUITY_VIA_EMAIL": "Включить непрерывность диалогов по электронной почте",
-      "ENABLE_CONTINUITY_VIA_EMAIL_SUB_TEXT": "Диалоги будут продолжаться по электронной почте, если доступен контактный адрес электронной почты.",
-      "ENABLE_CONTINUITY_VIA_EMAIL_DISABLED_TEXT": "Эта функция доступна на платном тарифном плане. Обновите тарифный план, чтобы включить непрерывность разговора по электронной почте.",
-      "LOCK_TO_SINGLE_CONVERSATION": "Маршрутизация диалогов",
-      "LOCK_TO_SINGLE_CONVERSATION_SUB_TEXT": "Настройте создание диалогов для существующих контактов",
-      "INBOX_UPDATE_TITLE": "Настройки источника",
-      "INBOX_UPDATE_SUB_TEXT": "Изменить настройки источника",
-      "AUTO_ASSIGNMENT_SUB_TEXT": "Включить или отключить автоматическое назначение новых разговоров к агентам, добавленным к этому источнику.",
+      "ENABLE_CONTINUITY_VIA_EMAIL": "Продолжать диалог по почте",
+      "ENABLE_CONTINUITY_VIA_EMAIL_SUB_TEXT": "Если клиент ушёл с сайта и оставил почту, ответ придёт письмом.",
+      "ENABLE_CONTINUITY_VIA_EMAIL_DISABLED_TEXT": "Эта функция доступна на платном тарифном плане. Обновите тарифный план, чтобы включить непрерывность диалога по электронной почте.",
+      "LOCK_TO_SINGLE_CONVERSATION": "Если клиент напишет снова",
+      "LOCK_TO_SINGLE_CONVERSATION_SUB_TEXT": "Открыть прежний диалог или начать новый",
+      "INBOX_UPDATE_TITLE": "Настройки канала",
+      "INBOX_UPDATE_SUB_TEXT": "Изменить настройки канала",
+      "AUTO_ASSIGNMENT_SUB_TEXT": "Новые диалоги сами достанутся сотрудникам этого канала.",
       "HMAC_VERIFICATION": "Проверка личности пользователя",
       "HMAC_DESCRIPTION": "С помощью этого ключа вы можете сгенерировать секретный токен, который может быть использован для проверки личности ваших пользователей.",
       "HMAC_LINK_TO_DOCS": "Подробнее читайте здесь.",
       "HMAC_MANDATORY_VERIFICATION": "Принудительная проверка личности пользователя",
       "HMAC_MANDATORY_DESCRIPTION": "Если этот параметр включен, запросы, которые не могут быть проверены, будут отклонены.",
-      "INBOX_IDENTIFIER": "Идентификатор входящего канала",
+      "INBOX_IDENTIFIER": "Номер канала",
       "INBOX_IDENTIFIER_SUB_TEXT": "Используйте токен `inbox_identifier` для аутентификации ваших клиентов API.",
-      "FORWARD_EMAIL_TITLE": "Переслать на Email",
+      "FORWARD_EMAIL_TITLE": "Пересылка писем",
       "FORWARD_EMAIL_SUB_TEXT": "Начните пересылать свои письма на этот email.",
       "FORWARD_EMAIL_NOT_CONFIGURED": "Пересылка писем в этот почтовый ящик в данной установке отключена. Чтобы использовать эту функцию, администратор должен включить её. Пожалуйста, свяжитесь с ним для продолжения.",
-      "ALLOW_MESSAGES_AFTER_RESOLVED": "Разрешить отправлять сообщения после завершения диалога",
-      "ALLOW_MESSAGES_AFTER_RESOLVED_SUB_TEXT": "Разрешить пользователям отправлять сообщения даже после того, как диалог будет завершен.",
+      "ALLOW_MESSAGES_AFTER_RESOLVED": "Можно писать после завершения диалога",
+      "ALLOW_MESSAGES_AFTER_RESOLVED_SUB_TEXT": "Клиент сможет писать в чат, даже если диалог завершён.",
       "WHATSAPP_SECTION_SUBHEADER": "Этот ключ API используется для интеграции с API WhatsApp.",
       "WHATSAPP_SECTION_UPDATE_SUBHEADER": "Введите новый ключ API, используемый для интеграции с WhatsApp API.",
       "WHATSAPP_SECTION_TITLE": "Ключ API",
       "WHATSAPP_SECTION_UPDATE_TITLE": "Обновить ключ API",
       "WHATSAPP_SECTION_UPDATE_PLACEHOLDER": "Введите сюда новый ключ API",
       "WHATSAPP_SECTION_UPDATE_BUTTON": "Обновить",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_ADD_TITLE": "Add Business Management Token",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_TITLE": "Replace Business Management Token",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_CONFIGURED": "Business management token configured",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUBHEADER": "Provide a token with access to this WhatsApp Business Account when Chatwoot cannot retrieve its message templates. Chatwoot uses this token only for template synchronization.",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_PLACEHOLDER": "Enter the business management token",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_ADD_TITLE": "Добавить токен управления",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_TITLE": "Заменить токен управления",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_CONFIGURED": "Токен управления сохранён",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUBHEADER": "Нужен, если шаблоны WhatsApp не загружаются сами. Используем его только для шаблонов.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_PLACEHOLDER": "Вставьте токен управления",
       "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_ADD_BUTTON": "Добавить",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_BUTTON": "Replace",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUCCESS": "WhatsApp business management token updated successfully.",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_ERROR": "Could not update the business management token. Verify its WhatsApp Business Management permission and account access, then try again.",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_GUIDE_LINK": "Learn how to generate a WhatsApp Business Management token",
-      "WHATSAPP_EMBEDDED_SIGNUP_TITLE": "WhatsApp Embedded Signup",
-      "WHATSAPP_EMBEDDED_SIGNUP_SUBHEADER": "Этот почтовый ящик подключён через WhatsApp Embedded Signup.",
-      "WHATSAPP_EMBEDDED_SIGNUP_DESCRIPTION": "Вы можете перенастроить этот почтовый ящик для обновления параметров WhatsApp Business.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_BUTTON": "Заменить",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUCCESS": "Токен управления сохранён.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_ERROR": "Токен не подошёл. Проверьте его права и попробуйте ещё раз.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_GUIDE_LINK": "Как получить токен управления",
+      "WHATSAPP_EMBEDDED_SIGNUP_TITLE": "Подключение через Meta",
+      "WHATSAPP_EMBEDDED_SIGNUP_SUBHEADER": "Этот канал подключён через вход Meta.",
+      "WHATSAPP_EMBEDDED_SIGNUP_DESCRIPTION": "Можно войти ещё раз и обновить настройки WhatsApp Business.",
       "WHATSAPP_RECONFIGURE_BUTTON": "Изменить настройки",
       "WHATSAPP_MANUAL_TRANSFER_TITLE": "Switch to Manual Setup",
       "WHATSAPP_MANUAL_TRANSFER_SUBHEADER": "This inbox was connected through WhatsApp embedded signup, which is no longer supported. Enter the WhatsApp Cloud API credentials from your own Meta app to switch this inbox to a manual setup. Configure the webhook in your Meta app using the verification token above before switching.",
@@ -924,8 +925,8 @@
       "WHATSAPP_MANUAL_TRANSFER_SUCCESS": "Inbox switched to manual setup successfully.",
       "WHATSAPP_MANUAL_TRANSFER_ERROR": "Could not switch to manual setup. Please verify the credentials and try again.",
       "WHATSAPP_CONNECT_TITLE": "Подключение к WhatsApp Business",
-      "WHATSAPP_CONNECT_SUBHEADER": "Обновитесь до WhatsApp embedded signup, чтобы облегчить управление.",
-      "WHATSAPP_CONNECT_DESCRIPTION": "Подключите этот почтовый ящик к WhatsApp Business для расширения функций и упрощения управления.",
+      "WHATSAPP_CONNECT_SUBHEADER": "Войдите через Meta, так настраивать проще.",
+      "WHATSAPP_CONNECT_DESCRIPTION": "Подключите этот канал к WhatsApp Business.",
       "WHATSAPP_CONNECT_BUTTON": "Подключить",
       "WHATSAPP_CONNECT_SUCCESS": "Успешно подключено к WhatsApp Business!",
       "WHATSAPP_CONNECT_ERROR": "Не удалось подключиться к WhatsApp Business. Пожалуйста, попробуйте еще раз.",
@@ -1005,55 +1006,55 @@
         }
       },
       "WHATSAPP_CALLING_ENABLED": {
-        "LABEL": "Enable voice calling",
-        "DESCRIPTION": "Allow agents to start and receive WhatsApp voice calls on this inbox. Available only on embedded-signup WhatsApp Cloud channels with calling permission granted by Meta."
+        "LABEL": "Включить звонки",
+        "DESCRIPTION": "Сотрудники смогут звонить и отвечать в WhatsApp. Нужно разрешение Meta."
       },
-      "UPDATE_PRE_CHAT_FORM_SETTINGS": "Обновить настройки формы для чата"
+      "UPDATE_PRE_CHAT_FORM_SETTINGS": "Сохранить"
     },
     "HELP_CENTER": {
       "LABEL": "Центр поддержки",
       "PLACEHOLDER": "Выберите справочный центр",
       "SELECT_PLACEHOLDER": "Выберите справочный центр",
-      "NONE": "Ничего",
+      "NONE": "Не выбрано",
       "REMOVE": "Удалить справочный центр",
-      "SUB_TEXT": "Прикрепить справочный центр с помощью папки \"Входящие\""
+      "SUB_TEXT": "Показать статьи справки в чате на сайте"
     },
     "AUTO_ASSIGNMENT": {
-      "MAX_ASSIGNMENT_LIMIT": "Авто распределение лимита",
+      "MAX_ASSIGNMENT_LIMIT": "Сколько диалогов на сотрудника",
       "MAX_ASSIGNMENT_LIMIT_RANGE_ERROR": "Пожалуйста, введите значение больше 0",
-      "MAX_ASSIGNMENT_LIMIT_SUB_TEXT": "Ограничьте максимальное количество диалогов из этого почтового ящика, которые могут быть автоматически назначены агенту"
+      "MAX_ASSIGNMENT_LIMIT_SUB_TEXT": "Больше этого числа сотруднику само не назначится"
     },
     "ASSIGNMENT": {
-      "TITLE": "Назначение диалогов",
-      "DESCRIPTION": "Автоматически назначайте входящие диалоги доступным агентам на основе правил назначения",
+      "TITLE": "Кто отвечает",
+      "DESCRIPTION": "Новые диалоги сами достаются свободным сотрудникам",
       "ENABLE_AUTO_ASSIGNMENT": "Включить автоматическое назначение диалогов",
-      "DEFAULT_RULES_TITLE": "Стандартные правила назначения",
-      "DEFAULT_RULES_DESCRIPTION": "Использовать стандартное поведение назначения для всех диалогов",
+      "DEFAULT_RULES_TITLE": "Обычный порядок",
+      "DEFAULT_RULES_DESCRIPTION": "Диалоги делятся поровну",
       "DEFAULT_RULE_1": "Сначала самые ранние диалоги",
-      "DEFAULT_RULE_2": "Распределение по кругу",
+      "DEFAULT_RULE_2": "Сотрудники по очереди",
       "CUSTOMIZE_WITH_POLICY": "Настроить через политику назначения",
-      "USING_POLICY": "Для этого источника используется пользовательская политика назначения",
+      "USING_POLICY": "Для этого канала используется пользовательская политика назначения",
       "CUSTOMIZE_POLICY": "Настроить через политику назначения",
       "DELETE_POLICY": "Удалить политику",
       "POLICY_LABEL": "Политика назначения",
       "ASSIGNMENT_ORDER_LABEL": "Порядок назначения",
       "ASSIGNMENT_METHOD_LABEL": "Метод назначения",
       "POLICY_STATUS": {
-        "ACTIVE": "Активно",
-        "INACTIVE": "Неактивен"
+        "ACTIVE": "Включено",
+        "INACTIVE": "Выключено"
       },
       "PRIORITY": {
         "EARLIEST_CREATED": "Сначала старые",
         "LONGEST_WAITING": "Сначала ожидающие дольше всех"
       },
       "METHOD": {
-        "ROUND_ROBIN": "По кругу",
+        "ROUND_ROBIN": "По очереди",
         "BALANCED": "Сбалансированное назначение"
       },
-      "UPGRADE_PROMPT": "Пользовательские политики назначения доступны в плане Business",
-      "UPGRADE_TO_BUSINESS": "Перейти на Business",
+      "UPGRADE_PROMPT": "Свои правила доступны на платном тарифе",
+      "UPGRADE_TO_BUSINESS": "Сменить тариф",
       "DEFAULT_POLICY_LINKED": "Стандартная политика привязана",
-      "DEFAULT_POLICY_DESCRIPTION": "Привяжите пользовательскую политику назначения, чтобы настроить, как диалоги назначаются агентам в этом источнике.",
+      "DEFAULT_POLICY_DESCRIPTION": "Привяжите пользовательскую политику назначения, чтобы настроить, как диалоги назначаются сотрудникам в этом канале.",
       "LINK_EXISTING_POLICY": "Привязать существующую политику",
       "CREATE_NEW_POLICY": "Создать новую политику",
       "NO_POLICIES": "Не найдены связанные политики",
@@ -1064,7 +1065,7 @@
     },
     "ASSIGNMENT_POLICY": {
       "DELETE_CONFIRM_TITLE": "Удалить политику назначения?",
-      "DELETE_CONFIRM_MESSAGE": "Вы уверены, что хотите удалить эту политику назначения из этого источника? После этого источник вернётся к стандартным правилам назначения.",
+      "DELETE_CONFIRM_MESSAGE": "Вы уверены, что хотите удалить эту политику назначения из этого канала? После этого канал вернётся к стандартным правилам назначения.",
       "CANCEL": "Отменить",
       "CONFIRM_DELETE": "Удалить",
       "DELETE_SUCCESS": "Политика назначения успешно удалена",
@@ -1077,34 +1078,34 @@
       "MESSAGE_ERROR": "Произошла ошибка, попробуйте еще раз"
     },
     "PRE_CHAT_FORM": {
-      "DESCRIPTION": "Предварительные формы позволяют получить информацию о пользователе, прежде чем они начнут разговор.",
-      "SET_FIELDS": "Поля отображаемые перед началом диалога",
+      "DESCRIPTION": "Чат спросит клиента об этом перед первым сообщением.",
+      "SET_FIELDS": "Что спросить",
       "SET_FIELDS_HEADER": {
         "FIELDS": "Поля",
-        "LABEL": "Метка",
-        "PLACE_HOLDER": "Вариант ввода в поле",
+        "LABEL": "Подпись",
+        "PLACE_HOLDER": "Подсказка в поле",
         "KEY": "Ключ",
         "TYPE": "Тип",
         "REQUIRED": "Обязательно"
       },
       "ENABLE": {
-        "LABEL": "Включить форму сбора предварительной информации",
+        "LABEL": "Спрашивать перед диалогом",
         "OPTIONS": {
           "ENABLED": "Да",
           "DISABLED": "Нет"
         }
       },
       "PRE_CHAT_MESSAGE": {
-        "LABEL": "Сообщение отображаемое перед началом диалога",
-        "PLACEHOLDER": "Это сообщение будет отображаться вместе с формой для пользователя"
+        "LABEL": "Текст над вопросами",
+        "PLACEHOLDER": "Клиент увидит этот текст"
       },
       "REQUIRE_EMAIL": {
         "LABEL": "Посетители должны указать свое имя и адрес электронной почты перед началом общения"
       }
     },
     "CSAT": {
-      "TITLE": "Включить CSAT",
-      "SUBTITLE": "Автоматически отправляйте CSAT-опросы в конце диалога, чтобы оценить уровень удовлетворенности клиентов. Отслеживайте динамику и находите точки роста для улучшения сервиса.",
+      "TITLE": "Просить оценку",
+      "SUBTITLE": "Когда диалог завершён, клиент сможет поставить оценку.",
       "DISPLAY_TYPE": {
         "LABEL": "Тип отображения"
       },
@@ -1158,36 +1159,40 @@
       "SURVEY_RULE": {
         "LABEL": "Условие опроса",
         "DESCRIPTION_PREFIX": "Отправить опрос, если диалог",
-        "DESCRIPTION_SUFFIX": "метки",
+        "DESCRIPTION_SUFFIX": "категории",
         "OPERATOR": {
           "CONTAINS": "содержит",
           "DOES_NOT_CONTAINS": "не содержит"
         },
-        "SELECT_PLACEHOLDER": "Выбрать метки"
+        "SELECT_PLACEHOLDER": "Выбрать категории"
       },
-      "NOTE": "Примечание: опросы CSAT отправляются только один раз для диалога",
+      "NOTE": "За один диалог просим оценку один раз",
       "WHATSAPP_NOTE": "Примечание: при сохранении система создаёт в WhatsApp отдельный CSAT-шаблон, который используется для сбора оценки и обратной связи в отчётах, и отправляет его на одобрение как Utility. В зависимости от содержания Meta всё равно может классифицировать его как Marketing. После одобрения опросы отправляются только один раз для каждого диалога в соответствии с правилом опроса.",
       "API": {
-        "SUCCESS_MESSAGE": "Настройки CSAT успешно обновлены",
-        "ERROR_MESSAGE": "Не удалось обновить CSAT настройки. Повторите попытку позже."
+        "SUCCESS_MESSAGE": "Настройки оценок сохранены",
+        "ERROR_MESSAGE": "Не получилось сохранить настройки оценок. Попробуйте позже."
       }
     },
     "BUSINESS_HOURS": {
       "TITLE": "Настройте ваши рабочие часы",
-      "SUBTITLE": "Настройте ваши рабочие часы для общения через виджет на сайте",
+      "SUBTITLE": "Когда вы отвечаете клиентам",
       "WEEKLY_TITLE": "Укажите ваши рабочие часы",
       "TIMEZONE_LABEL": "Выберите часовой пояс",
-      "UPDATE": "Обновить настройки часов работы",
-      "TOGGLE_AVAILABILITY": "Включить доступность бизнеса для этого входящего канала",
-      "UNAVAILABLE_MESSAGE_LABEL": "Сообщение для посетителей о недоступности",
-      "TOGGLE_HELP": "Включение доступности для бизнеса покажет часы работы в виджете онлайн общения, даже если все менеджеры не в сети. Вне доступных часов работы - посетители могут быть предупреждены сообщением и формой предварительного чата.",
+      "UPDATE": "Сохранить",
+      "TOGGLE_AVAILABILITY": "Включить часы работы для этого канала",
+      "UNAVAILABLE_MESSAGE_LABEL": "Что ответить в нерабочее время",
+      "TOGGLE_HELP": "Клиент увидит часы работы в чате. В нерабочее время получит сообщение и сможет оставить вопрос.",
       "DAY": {
+        "AM": "До полудня",
+        "PM": "После полудня",
+        "HOURS_SHORT": "{n} ч",
+        "MINUTES_SHORT": "{n} мин",
         "DAY": "День",
         "AVAILABILITY": "Доступность",
-        "HOURS": "Часов",
-        "ENABLE": "Я работаю в этот день",
-        "UNAVAILABLE": "Я не работаю в этот день",
-        "VALIDATION_ERROR": "Время начала должно предшествовать времени окончания.",
+        "HOURS": "Часы",
+        "ENABLE": "Рабочий день",
+        "UNAVAILABLE": "Выходной",
+        "VALIDATION_ERROR": "Начало должно быть раньше конца.",
         "CHOOSE": "Выбрать"
       },
       "ALL_DAY": "Весь день"
@@ -1197,7 +1202,7 @@
       "SUBTITLE": "Настроить параметры IMAP",
       "NOTE_TEXT": "Для включения SMTP, настройте IMAP.",
       "UPDATE": "Обновить настройки IMAP",
-      "TOGGLE_AVAILABILITY": "Включить конфигурацию IMAP для этого ящика",
+      "TOGGLE_AVAILABILITY": "Получать письма через IMAP",
       "TOGGLE_HELP": "Включение IMAP поможет пользователю получать электронную почту",
       "EDIT": {
         "SUCCESS_MESSAGE": "Настройки IMAP успешно обновлены",
@@ -1224,13 +1229,13 @@
     },
     "MICROSOFT": {
       "TITLE": "Microsoft",
-      "SUBTITLE": "Повторите авторизацию учетной записи MICROSOFT"
+      "SUBTITLE": "Войдите в Microsoft заново"
     },
     "SMTP": {
       "TITLE": "SMTP",
       "SUBTITLE": "Настроить параметры SMTP",
       "UPDATE": "Обновить настройки SMTP",
-      "TOGGLE_AVAILABILITY": "Включить SMTP конфигурацию для этого ящика",
+      "TOGGLE_AVAILABILITY": "Отправлять письма через SMTP",
       "TOGGLE_HELP": "Включение SMTP поможет пользователю отправлять почту",
       "EDIT": {
         "SUCCESS_MESSAGE": "Настройки SMTP успешно обновлены",
@@ -1266,7 +1271,7 @@
     "WIDGET_BUILDER": {
       "WIDGET_OPTIONS": {
         "AVATAR": {
-          "LABEL": "Аватар сайта",
+          "LABEL": "Картинка",
           "DELETE": {
             "API": {
               "SUCCESS_MESSAGE": "Аватар успешно удален",
@@ -1276,7 +1281,7 @@
         },
         "WEBSITE_NAME": {
           "LABEL": "Имя сайта",
-          "PLACE_HOLDER": "Введите имя вашего сайта (например: Acme Inc)",
+          "PLACE_HOLDER": "Например: Кофейня на Абая",
           "ERROR": "Пожалуйста, правильно введите имя веб-сайта"
         },
         "WELCOME_HEADING": {
@@ -1294,16 +1299,16 @@
           "IN_A_DAY": "Через день"
         },
         "WIDGET_COLOR_LABEL": "Цвет виджета",
-        "WIDGET_BUBBLE": "Пузырёк",
+        "WIDGET_BUBBLE": "Кнопка чата",
         "WIDGET_BUBBLE_POSITION_LABEL": "Положение:",
         "WIDGET_BUBBLE_TYPE_LABEL": "Тип:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
-          "DEFAULT": "Пообщайтесь с нами",
-          "LABEL": "Заголовок кнопки запуска",
-          "PLACE_HOLDER": "Пообщайтесь с нами"
+          "DEFAULT": "Напишите нам",
+          "LABEL": "Текст на кнопке",
+          "PLACE_HOLDER": "Напишите нам"
         },
         "UPDATE": {
-          "BUTTON_TEXT": "Обновить настройки виджета",
+          "BUTTON_TEXT": "Сохранить",
           "API": {
             "SUCCESS_MESSAGE": "Настройки виджета успешно обновлены",
             "ERROR_MESSAGE": "Не удается обновить настройки виджета"
@@ -1311,20 +1316,20 @@
         },
         "WIDGET_VIEW_OPTION": {
           "PREVIEW": "Предпросмотр",
-          "SCRIPT": "Скрипт"
+          "SCRIPT": "Код для сайта"
         },
         "WIDGET_BUBBLE_POSITION": {
           "LEFT": "Слева",
           "RIGHT": "Справа"
         },
         "WIDGET_BUBBLE_TYPE": {
-          "STANDARD": "Стандартный",
-          "EXPANDED_BUBBLE": "Расширенная рамка сообщений"
+          "STANDARD": "Круглая",
+          "EXPANDED_BUBBLE": "С текстом"
         }
       },
       "WIDGET_SCREEN": {
-        "DEFAULT": "По умолчанию",
-        "CHAT": "Режим чата"
+        "DEFAULT": "Главная",
+        "CHAT": "Диалог"
       },
       "REPLY_TIME": {
         "IN_A_FEW_MINUTES": "Обычно отвечаем в течение нескольких минут",
@@ -1340,10 +1345,10 @@
           "ONLINE": "Мы в сети",
           "OFFLINE": "В данный момент мы отсутствуем"
         },
-        "USER_MESSAGE": "Хай",
-        "AGENT_MESSAGE": "Привет"
+        "USER_MESSAGE": "Здравствуйте",
+        "AGENT_MESSAGE": "Здравствуйте! Чем помочь?"
       },
-      "BRANDING_TEXT": "Работает на Chatwoot",
+      "BRANDING_TEXT": "Работает на Jeli.kz",
       "SCRIPT_SETTINGS": "\n      window.chatwootSettings = {options};"
     },
     "EMAIL_PROVIDERS": {
@@ -1356,8 +1361,8 @@
         "DESCRIPTION": "Подключить Google"
       },
       "OTHER_PROVIDERS": {
-        "TITLE": "Другие провайдеры",
-        "DESCRIPTION": "Подключить других провайдеров"
+        "TITLE": "Другая почта",
+        "DESCRIPTION": "Подключить другую почту"
       }
     },
     "CHANNELS": {
@@ -1367,13 +1372,13 @@
       "TWILIO_SMS": "Twilio SMS",
       "WHATSAPP": "WhatsApp",
       "SMS": "SMS",
-      "EMAIL": "Email",
+      "EMAIL": "Почта",
       "TELEGRAM": "Telegram",
       "LINE": "Line",
-      "API": "Источник API",
+      "API": "Канал API",
       "INSTAGRAM": "Instagram",
       "TIKTOK": "TikTok",
-      "VOICE": "Голосовая связь"
+      "VOICE": "Телефон"
     }
   }
 }

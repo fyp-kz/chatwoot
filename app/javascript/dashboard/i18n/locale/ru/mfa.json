@@ -1,16 +1,16 @@
 {
   "MFA_SETTINGS": {
     "TITLE": "Двухфакторная аутентификация",
-    "SUBTITLE": "Protect your account from unauthorized access with TOTP-based authentication. This adds an extra layer of security to your account.",
-    "DESCRIPTION": "Добавьте дополнительный уровень безопасности для вашего аккаунта, используя одноразовый пароль (TOTP)",
+    "SUBTITLE": "При входе понадобится ещё и код из приложения на телефоне.",
+    "DESCRIPTION": "Добавьте дополнительный уровень безопасности для вашего кабинета, используя одноразовый пароль (TOTP)",
     "STATUS_TITLE": "Статус аутентификации",
     "STATUS_DESCRIPTION": "Управление настройками двухфакторной аутентификации и резервными кодами",
     "ENABLED": "Включено",
     "DISABLED": "Выключено",
     "STATUS_ENABLED": "Двухфакторная аутентификация активна",
-    "STATUS_ENABLED_DESC": "Ваша учетная запись защищена дополнительным уровнем безопасности",
+    "STATUS_ENABLED_DESC": "Вход защищён вторым кодом",
     "ENABLE_BUTTON": "Включить двухфакторную аутентификацию",
-    "ENHANCE_SECURITY": "Улучшите безопасность аккаунта",
+    "ENHANCE_SECURITY": "Улучшите безопасность кабинета",
     "ENHANCE_SECURITY_DESC": "Двухфакторная аутентификация добавляет дополнительный уровень безопасности, требуя проверочный код от вашего приложения аутентификатора в дополнение к вашему паролю.",
     "SETUP": {
       "STEP_NUMBER_1": "1",
@@ -46,13 +46,13 @@
       "BACKUP_CODES_DESC": "Сгенерировать новые коды, если вы потеряли или использовали существующие",
       "REGENERATE": "Пересоздать резервные коды",
       "DISABLE_MFA": "Отключить 2FA",
-      "DISABLE_MFA_DESC": "Удалить двухфакторную аутентификацию из вашей учетной записи",
+      "DISABLE_MFA_DESC": "Входить без второго кода",
       "DISABLE_BUTTON": "Отключить двухфакторную аутентификацию"
     },
     "LOW_BACKUP_CODES": {
-      "MESSAGE": "You have {n} backup code remaining. Generate new codes to avoid getting locked out if you lose access to your authenticator. | You have {n} backup codes remaining. Generate new codes to avoid getting locked out if you lose access to your authenticator.",
-      "NONE_LEFT": "You have no backup codes remaining. Generate new codes now to avoid getting locked out if you lose access to your authenticator.",
-      "ACTION": "Generate codes"
+      "MESSAGE": "Запасных кодов осталось: {n}. Создайте новые, чтобы не потерять вход.",
+      "NONE_LEFT": "Запасные коды закончились. Создайте новые, чтобы не потерять вход.",
+      "ACTION": "Создать коды"
     },
     "DISABLE": {
       "TITLE": "Отключить двухфакторную аутентификацию",
@@ -103,11 +103,11 @@
     "HELP_MODAL": {
       "TITLE": "Справка по двухфакторной аутентификации",
       "AUTHENTICATOR_TITLE": "Использовать приложение для аутентификации",
-      "AUTHENTICATOR_DESC": "Откройте ваше приложение аутентификатор (Google Authenticator, Authy и т. д.) и введите 6-значный код, показанный для вашей учетной записи.",
+      "AUTHENTICATOR_DESC": "Откройте приложение с кодами (Google Authenticator, Authy) и введите 6 цифр.",
       "BACKUP_TITLE": "Использовать код резервной копии",
       "BACKUP_DESC": "Если у вас нет доступа к приложению для аутентификации, вы можете использовать один из резервных кодов, сохраненных при настройке 2FA. Каждый код может быть использован только один раз.",
       "CONTACT_TITLE": "Нужна помощь?",
-      "CONTACT_DESC_CLOUD": "Если вы потеряли доступ к приложению для аутентификации и резервным кодам, пожалуйста, обратитесь в службу поддержки Chatwoot.",
+      "CONTACT_DESC_CLOUD": "Если нет ни приложения, ни запасных кодов, напишите нам.",
       "CONTACT_DESC_SELF_HOSTED": "Если вы потеряли доступ к приложению для аутентификации и резервным кодам, обратитесь к администратору за помощью."
     },
     "VERIFICATION_FAILED": "Проверка не удалась. Пожалуйста, попробуйте еще раз."

@@ -29,7 +29,7 @@
         "NAME": "Время Завершения",
         "DESC": "(Среднее)",
         "INFO_TEXT": "Общее количество диалогов для расчета:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} диалогах)"
       },
       "RESOLUTION_COUNT": {
         "NAME": "Количество завершенных",
@@ -146,15 +146,15 @@
     }
   },
   "AGENT_REPORTS": {
-    "HEADER": "Обзор агентов",
+    "HEADER": "Обзор сотрудников",
     "DESCRIPTION": "Easily track agent performance with key metrics such as conversations, response times, resolution times, and resolved cases. Click an agent's name to learn more.",
     "LOADING_CHART": "Загрузка данных графика...",
     "NO_ENOUGH_DATA": "Недостаточно данных для создания отчета, пожалуйста, повторите попытку позже.",
-    "DOWNLOAD_AGENT_REPORTS": "Сказать отчёт по агентам",
-    "FILTER_DROPDOWN_LABEL": "Выбрать Агента",
+    "DOWNLOAD_AGENT_REPORTS": "Сказать отчёт по сотрудникам",
+    "FILTER_DROPDOWN_LABEL": "Выбрать Сотрудника",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
-        "AGENTS": "Поиск агентов"
+        "AGENTS": "Поиск сотрудников"
       }
     },
     "METRICS": {
@@ -180,7 +180,7 @@
         "NAME": "Время Завершения",
         "DESC": "(Среднее)",
         "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} диалогах)"
       },
       "RESOLUTION_COUNT": {
         "NAME": "Количество завершенных",
@@ -219,15 +219,15 @@
     }
   },
   "LABEL_REPORTS": {
-    "HEADER": "Обзор меток",
-    "DESCRIPTION": "Отслеживать производительность меток с ключевыми показателями, включая диалоги, время ответа, время разрешения и разрешенные случаи. Нажмите на название метки для детальных выводов.",
+    "HEADER": "Обзор категорий",
+    "DESCRIPTION": "Отслеживать производительность категорий с ключевыми показателями, включая диалоги, время ответа, время разрешения и разрешенные случаи. Нажмите на название категории для детальных выводов.",
     "LOADING_CHART": "Загрузка данных графика...",
     "NO_ENOUGH_DATA": "Недостаточно данных для создания отчета, пожалуйста, повторите попытку позже.",
-    "DOWNLOAD_LABEL_REPORTS": "Скачать отчет по меткам",
-    "FILTER_DROPDOWN_LABEL": "Выбрать метку",
+    "DOWNLOAD_LABEL_REPORTS": "Скачать отчет по категориям",
+    "FILTER_DROPDOWN_LABEL": "Выбрать категорию",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
-        "LABELS": "Поиск меток"
+        "LABELS": "Поиск категорий"
       }
     },
     "METRICS": {
@@ -253,7 +253,7 @@
         "NAME": "Время Завершения",
         "DESC": "(Среднее)",
         "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} диалогах)"
       },
       "RESOLUTION_COUNT": {
         "NAME": "Количество завершенных",
@@ -292,14 +292,14 @@
     }
   },
   "INBOX_REPORTS": {
-    "HEADER": "Обзор входящих",
-    "DESCRIPTION": "Быстро просматривайте эффективность источника входящих с основными метриками — количеством бесед, временем ответа, временем решения проблем и количеством решённых случаев — всё в одном месте. Нажмите на имя источника для получения подробной информации.",
+    "HEADER": "Отчёт по каналам",
+    "DESCRIPTION": "Сколько диалогов в каждом канале и как быстро на них отвечают.",
     "LOADING_CHART": "Загрузка данных графика...",
     "NO_ENOUGH_DATA": "Недостаточно данных для создания отчета, пожалуйста, повторите попытку позже.",
-    "DOWNLOAD_INBOX_REPORTS": "Скачать отчет по входящим",
-    "FILTER_DROPDOWN_LABEL": "Выбрать \"Входящий\" канал",
-    "ALL_INBOXES": "Все входящие",
-    "SEARCH_INBOX": "Поиск входящих",
+    "DOWNLOAD_INBOX_REPORTS": "Скачать отчёт по каналам",
+    "FILTER_DROPDOWN_LABEL": "Выберите канал",
+    "ALL_INBOXES": "Все каналы",
+    "SEARCH_INBOX": "Найти канал",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
         "INBOXES": "Search inboxes"
@@ -328,7 +328,7 @@
         "NAME": "Время Завершения",
         "DESC": "(Среднее)",
         "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} диалогах)"
       },
       "RESOLUTION_COUNT": {
         "NAME": "Количество завершенных",
@@ -404,7 +404,7 @@
         "NAME": "Время Завершения",
         "DESC": "(Среднее)",
         "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} диалогах)"
       },
       "RESOLUTION_COUNT": {
         "NAME": "Количество завершенных",
@@ -453,13 +453,13 @@
       "CLEAR_ALL": "Очистить всё",
       "NO_FILTER": "Нет доступных фильтров",
       "INPUT_PLACEHOLDER": {
-        "AGENTS": "Поиск агентов",
+        "AGENTS": "Поиск сотрудников",
         "INBOXES": "Search inboxes",
         "TEAMS": "Поиск команд",
         "RATINGS": "Search ratings"
       },
       "AGENTS": {
-        "LABEL": "Оператор"
+        "LABEL": "Сотрудник"
       },
       "INBOXES": {
         "LABEL": "Электронная почта"
@@ -474,7 +474,7 @@
     "TABLE": {
       "HEADER": {
         "CONTACT_NAME": "Контакт",
-        "AGENT_NAME": "Оператор",
+        "AGENT_NAME": "Сотрудник",
         "RATING": "Оценка",
         "FEEDBACK_TEXT": "Комментарий отзыва",
         "CONVERSATION": "Диалоги",
@@ -537,7 +537,7 @@
       },
       "HANDOFF_RATE": {
         "LABEL": "Частота передач",
-        "TOOLTIP": "Общее количество диалогов, передаваемых агентам / Общее количество диалогов, обрабатываемых ботом * 100"
+        "TOOLTIP": "Общее количество диалогов, передаваемых сотрудникам / Общее количество диалогов, обрабатываемых ботом * 100"
       }
     }
   },
@@ -555,23 +555,23 @@
     "CONVERSATION_HEATMAP": {
       "HEADER": "Трафик сообщений",
       "NO_CONVERSATIONS": "Нет сообщений",
-      "CONVERSATION": "{count} разговор",
-      "CONVERSATIONS": "{count} разговоров",
+      "CONVERSATION": "{count} диалог",
+      "CONVERSATIONS": "{count} диалогов",
       "DOWNLOAD_REPORT": "Скачать отчет"
     },
     "RESOLUTION_HEATMAP": {
       "HEADER": "Резолюции",
       "NO_CONVERSATIONS": "Нет сообщений",
-      "CONVERSATION": "{count} разговор",
-      "CONVERSATIONS": "{count} разговоров",
+      "CONVERSATION": "{count} диалог",
+      "CONVERSATIONS": "{count} диалогов",
       "DOWNLOAD_REPORT": "Скачать отчет"
     },
     "AGENT_CONVERSATIONS": {
-      "HEADER": "Диалоги по операторам",
-      "LOADING_MESSAGE": "Загрузка метрик оператора...",
-      "NO_AGENTS": "Нет диалогов связанных с операторами",
+      "HEADER": "Диалоги по сотрудникам",
+      "LOADING_MESSAGE": "Загрузка метрик сотрудника...",
+      "NO_AGENTS": "Нет диалогов связанных с сотрудниками",
       "TABLE_HEADER": {
-        "AGENT": "Оператор",
+        "AGENT": "Сотрудник",
         "OPEN": "Открыть",
         "UNATTENDED": "Неотвеченные",
         "STATUS": "Статус"
@@ -590,7 +590,7 @@
       }
     },
     "AGENT_STATUS": {
-      "HEADER": "Статус операторов",
+      "HEADER": "Статус сотрудников",
       "ONLINE": "В сети",
       "BUSY": "Занят",
       "OFFLINE": "Оффлайн"
@@ -607,7 +607,7 @@
   },
   "SLA_REPORTS": {
     "HEADER": "Отчеты по SLA",
-    "NO_RECORDS": "Разговоры с применением SLA недоступны.",
+    "NO_RECORDS": "Диалоги с применением SLA недоступны.",
     "LOADING": "Загрузка данных по SLA...",
     "DOWNLOAD_SLA_REPORTS": "Скачать отчеты по SLA",
     "DOWNLOAD_FAILED": "Не удалось загрузить отчеты по SLA",
@@ -620,15 +620,15 @@
       "SEARCH": "Поиск по фильтру",
       "INPUT_PLACEHOLDER": {
         "SLA": "Название SLA",
-        "AGENTS": "Имя оператора",
-        "INBOXES": "Имя источника",
+        "AGENTS": "Имя сотрудника",
+        "INBOXES": "Имя канала",
         "LABELS": "Название категории",
         "TEAMS": "Название команды"
       },
       "SLA": "Политика SLA",
       "INBOXES": "Входящие",
-      "AGENTS": "Оператор",
-      "LABELS": "Метка",
+      "AGENTS": "Сотрудник",
+      "LABELS": "Категория",
       "TEAMS": "Команда"
     },
     "WITH": "с",
@@ -650,16 +650,16 @@
       "HEADER": {
         "POLICY": "Политика",
         "CONVERSATION": "Диалоги",
-        "AGENT": "Оператор"
+        "AGENT": "Сотрудник"
       },
       "VIEW_DETAILS": "Просмотреть подробности"
     }
   },
   "SUMMARY_REPORTS": {
     "INBOX": "Электронная почта",
-    "AGENT": "Оператор",
+    "AGENT": "Сотрудник",
     "TEAM": "Команда",
-    "LABEL": "Метка",
+    "LABEL": "Категория",
     "AVG_RESOLUTION_TIME": "Среднее время решения",
     "AVG_FIRST_RESPONSE_TIME": "Среднее время первого ответа",
     "AVG_REPLY_TIME": "Среднее время ожидания клиента",

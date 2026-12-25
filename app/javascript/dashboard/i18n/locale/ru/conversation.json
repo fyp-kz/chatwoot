@@ -1,16 +1,16 @@
 {
   "CONVERSATION": {
-    "SELECT_A_CONVERSATION": "Пожалуйста, выберите диалог из левой панели",
+    "SELECT_A_CONVERSATION": "Выберите диалог слева",
     "CSAT_REPLY_MESSAGE": "Пожалуйста, оцените диалог",
     "404": "Мы не можем найти диалог. Пожалуйста, попробуйте еще раз",
     "SWITCH_VIEW_LAYOUT": "Переключить вид",
     "DASHBOARD_APP_TAB_MESSAGES": "Сообщения",
     "UNVERIFIED_SESSION": "Подлинность этого пользователя не подтверждена",
-    "NO_MESSAGE_1": "Ой! Похоже, сообщений от клиентов нет.",
+    "NO_MESSAGE_1": "Сообщений от клиентов пока нет.",
     "NO_MESSAGE_2": " чтобы отправить сообщение на вашу страницу!",
-    "NO_INBOX_1": "Алоха! Похоже, вы еще не добавили ни одного источника.",
+    "NO_INBOX_1": "Вы ещё не подключили ни одного канала.",
     "NO_INBOX_2": " для начала",
-    "NO_INBOX_AGENT": "Ой! Похоже, вы не добавлены ни к одному источнику сообщений. Обратитесь к администратору",
+    "NO_INBOX_AGENT": "Вас ещё не добавили ни в один канал. Попросите владельца кабинета.",
     "SEARCH_MESSAGES": "Поиск по сообщениям в диалогах",
     "VIEW_ORIGINAL": "Оригинал",
     "VIEW_TRANSLATED": "Перевод",
@@ -21,31 +21,31 @@
     "SEARCH": {
       "TITLE": "Поиск сообщений",
       "RESULT_TITLE": "Результаты поиска",
-      "LOADING_MESSAGE": "Сохранение данных...",
+      "LOADING_MESSAGE": "Ищем…",
       "PLACEHOLDER": "Введите любой текст для поиска сообщений",
       "NO_MATCHING_RESULTS": "Результаты не найдены."
     },
-    "UNREAD_MESSAGES": "Непрочитанные сообщения",
-    "UNREAD_MESSAGE": "Непрочитанное сообщение",
+    "UNREAD_MESSAGES": "непрочитанных",
+    "UNREAD_MESSAGE": "непрочитанное",
     "CLICK_HERE": "Нажмите здесь",
-    "LOADING_INBOXES": "Загружаем источники",
+    "LOADING_INBOXES": "Загружаем каналы",
     "LOADING_CONVERSATIONS": "Загрузка диалогов",
     "CANNOT_REPLY": "Вы не можете ответить из-за",
     "24_HOURS_WINDOW": "Ограничение на 24 часа",
-    "48_HOURS_WINDOW": "Ограничение на 48 часа",
+    "48_HOURS_WINDOW": "Ограничение на 48 часов",
     "API_HOURS_WINDOW": "Вы можете ответить на этот диалог только в течение {hours} часов",
-    "NOT_ASSIGNED_TO_YOU": "Этот диалог вам не назначен. Вы хотите назначить этот диалог себе?",
-    "ASSIGN_TO_ME": "Назначить мне",
+    "NOT_ASSIGNED_TO_YOU": "За этот диалог отвечает другой человек. Взять его себе?",
+    "ASSIGN_TO_ME": "Отвечу я",
     "BOT_HANDOFF_MESSAGE": "Сейчас за диалог отвечает {assigneeName}.",
     "BOT_HANDOFF_FALLBACK_ASSIGNEE": "бот",
     "BOT_HANDOFF_ACTION": "Взять диалог",
     "BOT_HANDOFF_REOPEN_ACTION": "Отметить диалог как открытый",
     "BOT_HANDOFF_SUCCESS": "Диалог был передан вам",
     "BOT_HANDOFF_ERROR": "Не удалось принять диалог. Пожалуйста, попробуйте еще раз.",
-    "TWILIO_WHATSAPP_CAN_REPLY": "Вы можете ответить в этой беседе только с помощью шаблона сообщения",
+    "TWILIO_WHATSAPP_CAN_REPLY": "В этом диалоге можно ответить только шаблоном сообщения",
     "TWILIO_WHATSAPP_24_HOURS_WINDOW": "Ограничение на 24 часа",
-    "OLD_INSTAGRAM_INBOX_REPLY_BANNER": "Данный аккаунт Instagram был перенесен в новый канал Instagram. Все новые сообщения будут появляться там. Вы больше не сможете отправлять сообщения из этого диалога.",
-    "INSTAGRAM_RESTRICTION_BANNER": "В работе Instagram произошёл сбой на стороне API Meta. Это не связано с Chatwoot. Некоторые сообщения и действия могут задерживаться или быть недоступны. Мы вместе с Meta работаем над скорейшим решением проблемы.",
+    "OLD_INSTAGRAM_INBOX_REPLY_BANNER": "Этот профиль Instagram перенесён в новый канал. Новые сообщения приходят туда, из этого диалога ответить нельзя.",
+    "INSTAGRAM_RESTRICTION_BANNER": "У Instagram сбой на стороне Meta. Некоторые сообщения могут задерживаться.",
     "INSTAGRAM_RESTRICTION_STATUS_LINK": "Посмотреть обновления статуса",
     "REPLYING_TO": "Вы отвечаете на:",
     "REMOVE_SELECTION": "Удалить выделенное",
@@ -89,9 +89,9 @@
       "CREDITS": "Кредиты: {credits}"
     },
     "CARD": {
-      "SHOW_LABELS": "Показать метки",
-      "HIDE_LABELS": "Скрыть метки",
-      "LABELS_COUNT": "{count} метки"
+      "SHOW_LABELS": "Показать категории",
+      "HIDE_LABELS": "Скрыть категории",
+      "LABELS_COUNT": "Категорий: {count}"
     },
     "VOICE_CALL": {
       "INCOMING_CALL": "Входящий звонок",
@@ -101,8 +101,8 @@
       "NO_ANSWER_OUTBOUND_LABEL": "Нет ответа",
       "NO_ANSWER_OUTBOUND_SUBTEXT": "Контакт не взял трубку",
       "MISSED_CALL": "Пропущенный звонок",
-      "MISSED_CALL_INBOUND_SUBTEXT": "Агенты не взяли трубку",
-      "MISSED_CALL_DECLINED_BY": "Агент {agentName} отменил звонок",
+      "MISSED_CALL_INBOUND_SUBTEXT": "Сотрудники не взяли трубку",
+      "MISSED_CALL_DECLINED_BY": "Сотрудник {agentName} отменил звонок",
       "CALL_ENDED": "Звонок завершен",
       "HANDLED_BY": "Обрабатывает {agentName}",
       "NOT_ANSWERED_YET": "Пока нет ответа",
@@ -121,9 +121,9 @@
       "OPEN_ACTION": "Открыть",
       "MORE_ACTIONS": "Ещё действия",
       "OPEN": "Открыть",
-      "CLOSE": "Закрыть",
+      "CLOSE": "Скрыть",
       "DETAILS": "подробности",
-      "COPY_ID_SUCCESS": "ID разговора скопирован в буфер обмена",
+      "COPY_ID_SUCCESS": "ID диалога скопирован в буфер обмена",
       "SNOOZED_UNTIL": "Отложить до",
       "SNOOZED_UNTIL_TOMORROW": "Отложено до завтра",
       "SNOOZED_UNTIL_NEXT_WEEK": "Отложено до следующей недели",
@@ -143,8 +143,8 @@
       }
     },
     "RESOLVE_DROPDOWN": {
-      "MARK_PENDING": "Отметить как ожидающие",
-      "SNOOZE_UNTIL": "Отложено",
+      "MARK_PENDING": "Отметить как ожидающий",
+      "SNOOZE_UNTIL": "Отложить",
       "SNOOZE": {
         "TITLE": "Отложить до",
         "NEXT_REPLY": "Следующий ответ",
@@ -153,28 +153,28 @@
       }
     },
     "MENTION": {
-      "AGENTS": "Операторы",
+      "AGENTS": "Сотрудники",
       "TEAMS": "Команды"
     },
     "CUSTOM_SNOOZE": {
       "TITLE": "Отложить до",
-      "APPLY": "Отложено",
+      "APPLY": "Отложить",
       "CANCEL": "Отменить"
     },
     "PRIORITY": {
       "TITLE": "Приоритет",
       "OPTIONS": {
-        "NONE": "Ничего",
-        "URGENT": "Срочность",
-        "HIGH": "Высокая",
-        "MEDIUM": "Средняя",
-        "LOW": "Низкая"
+        "NONE": "Не выбран",
+        "URGENT": "Срочный",
+        "HIGH": "Высокий",
+        "MEDIUM": "Средний",
+        "LOW": "Низкий"
       },
       "CHANGE_PRIORITY": {
-        "SELECT_PLACEHOLDER": "Ничего",
+        "SELECT_PLACEHOLDER": "Не выбран",
         "INPUT_PLACEHOLDER": "Выберите приоритет",
         "NO_RESULTS": "Результаты не найдены",
-        "SUCCESSFUL": "Изменен приоритет разговора id {conversationId} на {priority}",
+        "SUCCESSFUL": "Готово: приоритет «{priority}»",
         "FAILED": "Не удалось изменить приоритет. Пожалуйста, попробуйте еще раз."
       }
     },
@@ -184,22 +184,22 @@
       "CONFIRM": "Удалить"
     },
     "CARD_CONTEXT_MENU": {
-      "PENDING": "Отметить как ожидающие",
-      "RESOLVED": "Пометить как разрешено",
-      "MARK_AS_UNREAD": "Отметить как непрочитанное",
-      "MARK_AS_READ": "Отметить как прочитанное",
-      "REOPEN": "Переоткрыть разговор",
+      "PENDING": "Отметить как ожидающий",
+      "RESOLVED": "Завершить диалог",
+      "MARK_AS_UNREAD": "Отметить непрочитанным",
+      "MARK_AS_READ": "Отметить прочитанным",
+      "REOPEN": "Открыть диалог заново",
       "SNOOZE": {
-        "TITLE": "Отложено",
+        "TITLE": "Отложить",
         "NEXT_REPLY": "До следующего ответа",
         "TOMORROW": "До завтра",
         "NEXT_WEEK": "До следующей недели"
       },
-      "ASSIGN_AGENT": "Назначить агента",
-      "ASSIGN_LABEL": "Назначить метки",
-      "SEARCH_LABELS": "Поиск меток",
-      "NO_LABELS_FOUND": "Метки не найдены",
-      "AGENTS_LOADING": "Загрузка агентов...",
+      "ASSIGN_AGENT": "Назначить сотрудника",
+      "ASSIGN_LABEL": "Добавить категорию",
+      "SEARCH_LABELS": "Поиск категорий",
+      "NO_LABELS_FOUND": "Категории не найдены",
+      "AGENTS_LOADING": "Загружаем сотрудников…",
       "ASSIGN_TEAM": "Назначить команду",
       "DELETE": "Удалить диалог",
       "OPEN_IN_NEW_TAB": "Открыть в новой вкладке",
@@ -207,19 +207,19 @@
       "COPY_LINK_SUCCESS": "Ссылка на диалог скопирована в буфер обмена",
       "API": {
         "AGENT_ASSIGNMENT": {
-          "SUCCESFUL": "ID разговора {conversationId} присвоен \"{agentName}\"",
-          "FAILED": "Не удалось назначить агента. Пожалуйста, попробуйте еще раз."
+          "SUCCESFUL": "Диалог {conversationId}: отвечает {agentName}",
+          "FAILED": "Не получилось назначить сотрудника. Попробуйте ещё раз."
         },
         "LABEL_ASSIGNMENT": {
-          "SUCCESFUL": "Назначена метка #{labelName} диалогу {conversationId}",
-          "FAILED": "Не удалось назначить метку. Пожалуйста, попробуйте еще раз."
+          "SUCCESFUL": "Назначена категория #{labelName} диалогу {conversationId}",
+          "FAILED": "Не удалось назначить категорию. Пожалуйста, попробуйте еще раз."
         },
         "LABEL_REMOVAL": {
-          "SUCCESFUL": "Удалена метка #{labelName} из диалога с ID {conversationId}",
-          "FAILED": "Не удалось удалить метку. Пожалуйста, попробуйте еще раз."
+          "SUCCESFUL": "Удалена категория #{labelName} из диалога с ID {conversationId}",
+          "FAILED": "Не удалось удалить категорию. Пожалуйста, попробуйте еще раз."
         },
         "TEAM_ASSIGNMENT": {
-          "SUCCESFUL": "Назначена команда \"{team}\" разговору с ID {conversationId}",
+          "SUCCESFUL": "Назначена команда \"{team}\" диалогу с ID {conversationId}",
           "FAILED": "Не удалось назначить команду. Пожалуйста, попробуйте еще раз."
         }
       }
@@ -228,29 +228,29 @@
       "MESSAGE_SIGN_TOOLTIP": "Подпись сообщения",
       "ENABLE_SIGN_TOOLTIP": "Включить подпись",
       "DISABLE_SIGN_TOOLTIP": "Отключить подпись",
-      "MSG_INPUT": "Shift + enter чтобы начать новую строку. Начните с '/', чтобы выбрать шаблонный ответ.",
-      "PRIVATE_MSG_INPUT": "Shift + enter для новой строки. Это будет видно только Операторам",
+      "MSG_INPUT": "Напишите ответ. «/» покажет быстрые ответы, Shift + Enter начнёт новую строку",
+      "PRIVATE_MSG_INPUT": "Напишите заметку, её увидят только сотрудники. Shift + Enter начнёт новую строку",
       "MESSAGING_RESTRICTED": "Вы не можете отвечать в этот диалог",
       "MESSAGING_RESTRICTED_WHATSAPP": "В течение 24 часов можно отвечать только шаблонным сообщением.",
       "MESSAGING_RESTRICTED_API": "Можно отвечать только шаблонным сообщением, пока действует ограничение на отправку сообщений.",
-      "MESSAGE_SIGNATURE_NOT_CONFIGURED": "Подпись сообщения не настроена, пожалуйста настройте её в настройках профиля.",
+      "MESSAGE_SIGNATURE_NOT_CONFIGURED": "Подписи пока нет. Её можно задать в настройках профиля.",
       "COPILOT_MSG_INPUT": "Задайте Copilot дополнительные промпты или спросите что-нибудь другое... Нажмите Enter, чтобы дополнить информацию",
       "CLICK_HERE": "Нажмите здесь, чтобы обновить",
-      "WHATSAPP_TEMPLATES": "Шаблоны Whatsapp"
+      "WHATSAPP_TEMPLATES": "Шаблоны WhatsApp"
     },
     "REPLYBOX": {
       "REPLY": "Ответить",
-      "PRIVATE_NOTE": "Личная заметка",
+      "PRIVATE_NOTE": "Заметка",
       "SEND": "Отправить",
-      "CREATE": "Добавить заметку",
+      "CREATE": "Добавить",
       "INSERT_READ_MORE": "Читать далее",
       "DISMISS_REPLY": "Удалить ответ",
       "REPLYING_TO": "Ответить:",
-      "TIP_EMOJI_ICON": "Показать emoji панель",
+      "TIP_EMOJI_ICON": "Эмодзи",
       "TIP_ATTACH_ICON": "Прикрепить файлы",
-      "TIP_AUDIORECORDER_ICON": "Записать аудио",
-      "TIP_AUDIORECORDER_PERMISSION": "Разрешить доступ к аудио",
-      "TIP_AUDIORECORDER_ERROR": "Не удалось открыть аудио",
+      "TIP_AUDIORECORDER_ICON": "Записать голосовое",
+      "TIP_AUDIORECORDER_PERMISSION": "Разрешите доступ к микрофону",
+      "TIP_AUDIORECORDER_ERROR": "Не получилось включить микрофон",
       "AUDIO_CONVERSION_FAILED": "Не удалось преобразовать аудио. Попробуйте ещё раз.",
       "DRAG_DROP": "Перетащите сюда, чтобы прикрепить",
       "IMAGE_UPLOAD_SUCCESS": "Изображение успешно загружено",
@@ -258,16 +258,16 @@
       "STOP_AUDIO_RECORDING": "Остановить запись аудио",
       "COPILOT_THINKING": "Copilot думает",
       "EMAIL_HEAD": {
-        "TO": "ДО",
-        "ADD_BCC": "Добавить bcc",
+        "TO": "Кому",
+        "ADD_BCC": "Скрытая копия",
         "CC": {
-          "LABEL": "CC",
-          "PLACEHOLDER": "Письма, разделенные запятыми",
+          "LABEL": "Копия",
+          "PLACEHOLDER": "Адреса через запятую",
           "ERROR": "Пожалуйста, введите действительный адрес электронной почты"
         },
         "BCC": {
-          "LABEL": "BCC",
-          "PLACEHOLDER": "Письма, разделенные запятыми",
+          "LABEL": "Скрытая копия",
+          "PLACEHOLDER": "Адреса через запятую",
           "ERROR": "Пожалуйста, введите действительный адрес электронной почты"
         }
       },
@@ -287,27 +287,27 @@
         "EXPAND": "Развернуть предпросмотр"
       }
     },
-    "VISIBLE_TO_AGENTS": "Приватная заметка: видна только вам и вашей команде",
-    "CHANGE_STATUS": "Статус разговора изменен",
+    "VISIBLE_TO_AGENTS": "Заметка: увидят только сотрудники",
+    "CHANGE_STATUS": "Статус диалога изменен",
     "CHANGE_STATUS_FAILED": "Не удалось изменить статус диалога",
-    "CHANGE_AGENT": "Назначенный оператор изменен",
-    "CHANGE_AGENT_FAILED": "Не удалось изменить назначение",
-    "ASSIGN_LABEL_SUCCESFUL": "Метка успешно назначена",
-    "ASSIGN_LABEL_FAILED": "Назначение метки не удалось",
-    "CHANGE_TEAM": "Команда назначенная в беседу изменена",
+    "CHANGE_AGENT": "Готово: ответственный изменён",
+    "CHANGE_AGENT_FAILED": "Не получилось изменить ответственного",
+    "ASSIGN_LABEL_SUCCESFUL": "Категория добавлена",
+    "ASSIGN_LABEL_FAILED": "Не получилось добавить категорию",
+    "CHANGE_TEAM": "Готово: команда изменена",
     "SUCCESS_DELETE_CONVERSATION": "Диалог удален",
     "FAIL_DELETE_CONVERSATION": "Не удалось удалить диалог! Попробуйте снова",
-    "FILE_SIZE_LIMIT": "Превышен лимит вложений в {MAXIMUM_SUPPORTED_FILE_UPLOAD_SIZE} MB",
+    "FILE_SIZE_LIMIT": "Файл больше {MAXIMUM_SUPPORTED_FILE_UPLOAD_SIZE} МБ",
     "FILE_TYPE_NOT_SUPPORTED": "Тип файла {fileName} не поддерживается в этом диалоге",
     "MESSAGE_ERROR": "Не удается отправить это сообщение, повторите попытку позже",
     "SENT_BY": "Отправитель:",
     "BOT": "Бот",
-    "NATIVE_APP": "Нативное приложение",
-    "NATIVE_APP_ADVISORY": "Это сообщение было отправлено из нативного приложения. Ответьте через ChatWoot, чтобы продолжить диалог.",
-    "SEND_FAILED": "Не удалось удалить сообщение! Попробуйте еще раз",
+    "NATIVE_APP": "Телефон",
+    "NATIVE_APP_ADVISORY": "Это сообщение отправили с телефона, а не из кабинета.",
+    "SEND_FAILED": "Сообщение не отправлено. Попробуйте ещё раз",
     "TRY_AGAIN": "повторить",
     "ASSIGNMENT": {
-      "SELECT_AGENT": "Выбрать Агента",
+      "SELECT_AGENT": "Выберите сотрудника",
       "REMOVE": "Удалить",
       "ASSIGN": "Назначить"
     },
@@ -315,13 +315,13 @@
       "COPY": "Копировать",
       "REPLY_TO": "Ответить на это сообщение",
       "DELETE": "Удалить",
-      "CREATE_A_CANNED_RESPONSE": "Добавить в шаблонные ответы",
+      "CREATE_A_CANNED_RESPONSE": "Добавить в быстрые ответы",
       "TRANSLATE": "Перевести",
       "COPY_PERMALINK": "Скопировать ссылку на сообщение",
       "LINK_COPIED": "Ссылка на сообщение скопирована",
       "DELETE_CONFIRMATION": {
-        "TITLE": "Вы действительно хотите удалить это сообщение?",
-        "MESSAGE": "Вы не можете отменить это действие",
+        "TITLE": "Удалить это сообщение?",
+        "MESSAGE": "Вернуть его будет нельзя",
         "DELETE": "Удалить",
         "CANCEL": "Отменить"
       },
@@ -363,20 +363,58 @@
       "UNMUTE": "Включить микрофон",
       "VIEW_CHAT_HISTORY": "Посмотреть историю чата",
       "GO_TO_CONVERSATION": "Перейти к диалогу"
+    },
+    "REFERRAL": {
+      "AD_LABEL": "Реклама",
+      "POST_LABEL": "Публикация",
+      "VIEW_AD": "Открыть рекламу",
+      "WELCOME_MESSAGE_LABEL": "Готовое сообщение: ",
+      "REPLIED_BELOW": "Клиент ответил ниже"
+    },
+    "WHATSAPP_REFERRAL": {
+      "AD": "Реклама"
+    },
+    "PICKER": {
+      "VARIABLE": {
+        "SEARCH_PLACEHOLDER": "Найти переменную",
+        "DESCRIPTION": "Описание",
+        "VALUE": "Значение",
+        "NO_VALUE": "В этом диалоге значения нет"
+      },
+      "EMOJI": {
+        "SEARCH_PLACEHOLDER": "Найти эмодзи",
+        "EMPTY_STATE": "Напишите, что найти"
+      },
+      "MACRO": {
+        "SEARCH_PLACEHOLDER": "Найти макрос",
+        "ACTION_COUNT": "Действий: {count}"
+      },
+      "MENTION": {
+        "SEARCH_PLACEHOLDER": "Найти сотрудника или команду",
+        "FILTER": {
+          "ALL": "Все"
+        },
+        "AVAILABILITY": "Статус",
+        "ROLE": "Доступ",
+        "AUTO_ASSIGN": "Автоназначение",
+        "ENABLED": "Включено",
+        "DISABLED": "Выключено",
+        "YOU_ARE_A_MEMBER": "Вы в этой команде"
+      }
     }
   },
   "EMAIL_TRANSCRIPT": {
-    "TITLE": "Отправить субтитры разговора",
-    "DESC": "Отправить копию субтитров разговора на указанный адрес электронной почты",
+    "TITLE": "Отправить копию диалога",
+    "DESC": "Отправим копию диалога на почту",
     "SUBMIT": "Отправить",
     "CANCEL": "Отменить",
-    "SEND_EMAIL_SUCCESS": "Субтитры чата успешно отправлены",
+    "SEND_EMAIL_SUCCESS": "Копия диалога отправлена",
     "SEND_EMAIL_ERROR": "Произошла ошибка, попробуйте еще раз",
     "SEND_EMAIL_PAYMENT_REQUIRED": "Отправка транскрипта на электронную почту не поддерживается вашим планом. Пожалуйста, обновите план, чтобы получить доступ к этой функции.",
     "FORM": {
-      "SEND_TO_CONTACT": "Отправить субтитры клиенту",
-      "SEND_TO_AGENT": "Отправить транскрипт назначенному агенту",
-      "SEND_TO_OTHER_EMAIL_ADDRESS": "Отправить субтитры на другой адрес электронной почты",
+      "SEND_TO_CONTACT": "Клиенту",
+      "SEND_TO_AGENT": "Сотруднику, который отвечает",
+      "SEND_TO_OTHER_EMAIL_ADDRESS": "На другую почту",
       "EMAIL": {
         "PLACEHOLDER": "Введите адрес электронной почты",
         "ERROR": "Пожалуйста, введите действительный адрес электронной почты"
@@ -392,39 +430,39 @@
     "READ_LATEST_UPDATES": "Читайте о наших последних обновлениях",
     "ALL_CONVERSATION": {
       "TITLE": "Все ваши диалоги в одном месте",
-      "DESCRIPTION": "Посмотреть все разговоры с клиентами в одной панели управления. Вы можете отфильтровать разговоры по входящему каналу, метке и статусу.",
-      "NEW_LINK": "Нажмите здесь, чтобы создать входящий канал"
+      "DESCRIPTION": "Посмотреть все диалоги с клиентами в одной панели управления. Вы можете отфильтровать диалоги по входящему каналу, категории и статусу.",
+      "NEW_LINK": "Подключить канал"
     },
     "TEAM_MEMBERS": {
       "TITLE": "Пригласить членов вашей команды",
-      "DESCRIPTION": "Так как вы готовы общаться с клиентом, пригласите в команду своих товарищей, чтобы помочь вам. Вы можете пригласить своих коллег по команде, добавив их адреса электронной почты в список агентов.",
+      "DESCRIPTION": "Так как вы готовы общаться с клиентом, пригласите в команду своих товарищей, чтобы помочь вам. Вы можете пригласить своих коллег по команде, добавив их адреса электронной почты в список сотрудников.",
       "NEW_LINK": "Нажмите здесь, чтобы пригласить члена команды"
     },
     "LABELS": {
-      "TITLE": "Сгруппировать беседы с помощью меток",
-      "DESCRIPTION": "Метки дают более простой способ классифицировать разговор. Создайте несколько меток, например #support-enquiry, #billing-question и т.д., чтобы позже использовать их в беседе.",
-      "NEW_LINK": "Нажмите здесь, чтобы создать метки"
+      "TITLE": "Разложите диалоги по категориям",
+      "DESCRIPTION": "Например: доставка, оплата, возврат. Потом нужные диалоги легко найти.",
+      "NEW_LINK": "Нажмите здесь, чтобы создать категории"
     },
     "CANNED_RESPONSES": {
-      "TITLE": "Создать шаблонные ответы",
-      "DESCRIPTION": "Предварительно написанные шаблонные ответы помогут вам быстро отвечать на диалоги. Агенты могут ввести символ '/' и короткое название, чтобы вставить ответ.",
-      "NEW_LINK": "Нажмите здесь, чтобы создать шаблонный ответ"
+      "TITLE": "Создать быстрые ответы",
+      "DESCRIPTION": "Предварительно написанные быстрые ответы помогут вам быстро отвечать на диалоги. Сотрудники могут ввести символ '/' и короткое название, чтобы вставить ответ.",
+      "NEW_LINK": "Нажмите здесь, чтобы создать быстрый ответ"
     }
   },
   "CONVERSATION_SIDEBAR": {
-    "ASSIGNEE_LABEL": "Назначенный агент",
-    "SELF_ASSIGN": "Назначить мне",
-    "TEAM_LABEL": "Назначенная команда",
+    "ASSIGNEE_LABEL": "Кто отвечает",
+    "SELF_ASSIGN": "Отвечу я",
+    "TEAM_LABEL": "Команда",
     "SELECT": {
-      "PLACEHOLDER": "Ничего"
+      "PLACEHOLDER": "Не выбрано"
     },
     "ACCORDION": {
       "CONTACT_DETAILS": "Контактные данные",
-      "CONVERSATION_ACTIONS": "Действия в беседе",
-      "CONVERSATION_LABELS": "Категории Диалога",
-      "CONVERSATION_INFO": "Информация о беседе",
-      "CONTACT_NOTES": "Заметки контактов",
-      "CONTACT_ATTRIBUTES": "Атрибуты контакта",
+      "CONVERSATION_ACTIONS": "Кто отвечает и категории",
+      "CONVERSATION_LABELS": "Категории",
+      "CONVERSATION_INFO": "О диалоге",
+      "CONTACT_NOTES": "Заметки о клиенте",
+      "CONTACT_ATTRIBUTES": "Данные клиента",
       "PREVIOUS_CONVERSATION": "Предыдущие диалоги",
       "MACROS": "Макросы",
       "LINEAR_ISSUES": "Связанные проблемы",
@@ -464,8 +502,8 @@
     }
   },
   "CONVERSATION_CUSTOM_ATTRIBUTES": {
-    "ADD_BUTTON_TEXT": "Создать атрибут",
-    "NO_RECORDS_FOUND": "Атрибуты не найдены",
+    "ADD_BUTTON_TEXT": "Добавить поле",
+    "NO_RECORDS_FOUND": "Полей пока нет",
     "UPDATE": {
       "SUCCESS": "Атрибут успешно обновлен",
       "ERROR": "Не удается обновить атрибут. Повторите попытку позже"
@@ -488,23 +526,23 @@
   "EMAIL_HEADER": {
     "FROM": "От",
     "TO": "Кому",
-    "BCC": "Bcc",
-    "CC": "Cc",
+    "BCC": "Скрытая копия",
+    "CC": "Копия",
     "SUBJECT": "Тема",
-    "EXPAND": "Развернуть email"
+    "EXPAND": "Показать письмо"
   },
   "CONVERSATION_PARTICIPANTS": {
-    "SIDEBAR_MENU_TITLE": "Участвующие",
+    "SIDEBAR_MENU_TITLE": "Участники",
     "SIDEBAR_TITLE": "Участники диалога",
     "NO_RECORDS_FOUND": "Результаты не найдены",
     "ADD_PARTICIPANTS": "Выберите участников",
-    "REMANING_PARTICIPANTS_TEXT": "+{count} другие",
-    "REMANING_PARTICIPANT_TEXT": "+{count} другие",
-    "TOTAL_PARTICIPANTS_TEXT": "{count} человек участвуют.",
-    "TOTAL_PARTICIPANT_TEXT": "{count} человек участвуют.",
-    "NO_PARTICIPANTS_TEXT": "Никто не участвует!.",
-    "WATCH_CONVERSATION": "Присоединиться к диалогу",
-    "YOU_ARE_WATCHING": "Вы участвуете",
+    "REMANING_PARTICIPANTS_TEXT": "и ещё {count}",
+    "REMANING_PARTICIPANT_TEXT": "и ещё {count}",
+    "TOTAL_PARTICIPANTS_TEXT": "Участников: {count}",
+    "TOTAL_PARTICIPANT_TEXT": "Участников: {count}",
+    "NO_PARTICIPANTS_TEXT": "Пока никого",
+    "WATCH_CONVERSATION": "Следить за диалогом",
+    "YOU_ARE_WATCHING": "Вы следите",
     "API": {
       "ERROR_MESSAGE": "Не удалось обновить, попробуйте снова!",
       "SUCCESS_MESSAGE": "Участники обновлены!"
@@ -520,7 +558,7 @@
   "TYPING": {
     "ONE": "{user} печатает",
     "TWO": "{user} и {secondUser} печатают",
-    "MULTIPLE": "{user} и {count} печатают"
+    "MULTIPLE": "{user} и ещё {count} печатают"
   },
   "COPILOT": {
     "TRY_THESE_PROMPTS": "Попробуйте эти запросы"

@@ -1213,6 +1213,10 @@
       "UNAVAILABLE_MESSAGE_LABEL": "Unavailable message for visitors",
       "TOGGLE_HELP": "Enabling business availability will show the available hours on live chat widget even if all the agents are offline. Outside available hours visitors can be warned with a message and a pre-chat form.",
       "DAY": {
+        "AM": "AM",
+        "PM": "PM",
+        "HOURS_SHORT": "{n}h",
+        "MINUTES_SHORT": "{n}m",
         "DAY": "Day",
         "AVAILABILITY": "Availability",
         "HOURS": "Hours",

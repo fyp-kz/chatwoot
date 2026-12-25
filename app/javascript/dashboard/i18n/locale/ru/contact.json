@@ -1,49 +1,49 @@
 {
   "CONTACT_PANEL": {
-    "NOT_AVAILABLE": "Недоступен",
-    "EMAIL_ADDRESS": "Email",
-    "PHONE_NUMBER": "Номер телефона",
-    "IDENTIFIER": "Идентификатор",
+    "NOT_AVAILABLE": "Не указано",
+    "EMAIL_ADDRESS": "Почта",
+    "PHONE_NUMBER": "Телефон",
+    "IDENTIFIER": "Номер клиента",
     "COPY_SUCCESSFUL": "Скопировано в буфер обмена",
     "COMPANY": "Компания",
     "LOCATION": "Местоположение",
     "BROWSER_LANGUAGE": "Язык браузера",
-    "CONVERSATION_TITLE": "Детали диалога",
-    "VIEW_PROFILE": "Просмотр профиля",
+    "CONVERSATION_TITLE": "О диалоге",
+    "VIEW_PROFILE": "Открыть карточку",
     "BROWSER": "Браузер",
     "OS": "Операционная система",
-    "INITIATED_FROM": "Начат из",
-    "INITIATED_AT": "Начат в",
-    "IP_ADDRESS": "IP адрес",
+    "INITIATED_FROM": "С какой страницы",
+    "INITIATED_AT": "Начат",
+    "IP_ADDRESS": "IP-адрес",
     "CREATED_AT_LABEL": "Создан",
     "NEW_MESSAGE": "Новое сообщение",
     "CALL": "Вызов",
     "CALL_INITIATED": "Вызов контакта…",
     "CALL_FAILED": "Не удалось начать вызов. Повторите попытку.",
-    "WHATSAPP_CALL_PERMISSION_REQUESTED": "Sent a call permission request to the contact. Try again once they accept.",
-    "WHATSAPP_CALL_PERMISSION_PENDING": "Call permission request already sent recently. Try again once the contact accepts.",
-    "CLICK_TO_EDIT": "Click to edit",
+    "WHATSAPP_CALL_PERMISSION_REQUESTED": "Отправили клиенту просьбу разрешить звонок. Позвоните, когда он согласится.",
+    "WHATSAPP_CALL_PERMISSION_PENDING": "Просьба о звонке уже отправлена. Позвоните, когда клиент согласится.",
+    "CLICK_TO_EDIT": "Нажмите, чтобы изменить",
     "VOICE_INBOX_PICKER": {
-      "TITLE": "Выберите голосовую почту"
+      "TITLE": "Выберите канал для звонка"
     },
     "CONVERSATIONS": {
-      "NO_RECORDS_FOUND": "Нет предыдущих диалогов, связанных с этим контактом.",
+      "NO_RECORDS_FOUND": "Раньше этот клиент не писал.",
       "TITLE": "Предыдущие диалоги"
     },
     "LABELS": {
       "CONTACT": {
-        "TITLE": "Ярлыки контактов",
-        "ERROR": "Не удалось обновить ярлыки"
+        "TITLE": "Категории клиента",
+        "ERROR": "Не получилось изменить категории"
       },
       "CONVERSATION": {
-        "TITLE": "Категории Диалога",
-        "ADD_BUTTON": "Добавить метки"
+        "TITLE": "Категории диалога",
+        "ADD_BUTTON": "Добавить категорию"
       },
       "LABEL_SELECT": {
-        "TITLE": "Добавить метки",
-        "PLACEHOLDER": "Поиск меток",
-        "NO_RESULT": "Метки не найдены",
-        "CREATE_LABEL": "Создать новую метку"
+        "TITLE": "Добавить категорию",
+        "PLACEHOLDER": "Поиск категорий",
+        "NO_RESULT": "Категории не найдены",
+        "CREATE_LABEL": "Создать новую категорию"
       }
     },
     "MERGE_CONTACT": "Объединить контакты",
@@ -52,13 +52,13 @@
     "UNMUTE_CONTACT": "Разблокировать контакт",
     "MUTED_SUCCESS": "Этот контакт успешно заблокирован. Вы не будете получать уведомления о будущих диалогах.",
     "UNMUTED_SUCCESS": "Этот контакт успешно разблокирован.",
-    "SEND_TRANSCRIPT": "Отправить субтитры",
+    "SEND_TRANSCRIPT": "Отправить копию диалога",
     "EDIT_LABEL": "Редактировать",
     "SIDEBAR_SECTIONS": {
-      "CUSTOM_ATTRIBUTES": "Пользовательские атрибуты",
-      "CONTACT_LABELS": "Ярлыки контактов",
+      "CUSTOM_ATTRIBUTES": "Данные клиента",
+      "CONTACT_LABELS": "Категории клиента",
       "PREVIOUS_CONVERSATIONS": "Предыдущие диалоги",
-      "NO_RECORDS_FOUND": "Атрибуты не найдены"
+      "NO_RECORDS_FOUND": "Полей пока нет"
     }
   },
   "EDIT_CONTACT": {
@@ -77,13 +77,13 @@
       "NO": "Нет, не удалять"
     },
     "API": {
-      "SUCCESS_MESSAGE": "Кампания успешно удалена",
-      "ERROR_MESSAGE": "Не удалось удалить канал. Пожалуйста, повторите попытку позже."
+      "SUCCESS_MESSAGE": "Контакт удалён",
+      "ERROR_MESSAGE": "Не получилось удалить контакт. Попробуйте позже."
     }
   },
   "CONTACT_FORM": {
     "FORM": {
-      "SUBMIT": "Отправить",
+      "SUBMIT": "Сохранить",
       "CANCEL": "Отменить",
       "AVATAR": {
         "LABEL": "Аватар контакта"
@@ -97,16 +97,16 @@
         "LABEL": "Описание"
       },
       "EMAIL_ADDRESS": {
-        "PLACEHOLDER": "Введите email контакта",
-        "LABEL": "Email",
+        "PLACEHOLDER": "Введите почту клиента",
+        "LABEL": "Почта",
         "DUPLICATE": "Этот адрес электронной почты используется для другого контакта.",
         "ERROR": "Пожалуйста, введите действительный адрес электронной почты."
       },
       "PHONE_NUMBER": {
         "PLACEHOLDER": "Введите номер телефона контакта",
         "LABEL": "Номер телефона",
-        "HELP": "Номер телефона должен быть в формате E.164, например: +1415555555 [+] [код страны][код города][локальный номер телефона]. Вы можете выбрать код набора из выпадающего списка.",
-        "ERROR": "Номер телефона должен быть пустым или в формате E.164",
+        "HELP": "Телефон с кодом страны, например +77011234567",
+        "ERROR": "Введите телефон с кодом страны, например +77011234567",
         "DIAL_CODE_ERROR": "Пожалуйста, выберите код набора из списка",
         "DUPLICATE": "Этот номер телефона используется для другого контакта."
       },
@@ -160,16 +160,16 @@
   "NEW_CONVERSATION": {
     "BUTTON_LABEL": "Начать диалог",
     "TITLE": "Новый диалог",
-    "DESC": "Начните новую беседу, отправив новое сообщение.",
-    "NO_INBOX": "Не удалось найти электронную почту для начала нового разговора с этим контактом.",
+    "DESC": "Напишите клиенту первым.",
+    "NO_INBOX": "Нет канала, через который можно написать этому клиенту.",
     "FORM": {
       "TO": {
         "LABEL": "Кому"
       },
       "INBOX": {
-        "LABEL": "Через «Входящие»",
-        "PLACEHOLDER": "Выберите источник входящих",
-        "ERROR": "Выберите электронную почту"
+        "LABEL": "Через канал",
+        "PLACEHOLDER": "Выберите канал",
+        "ERROR": "Выберите канал"
       },
       "SUBJECT": {
         "LABEL": "Тема",
@@ -223,7 +223,7 @@
       },
       "VALUE": {
         "LABEL": "Значение параметра",
-        "PLACEHOLDER": "Eg: 11901 "
+        "PLACEHOLDER": "Например: 11901"
       },
       "ADD": {
         "TITLE": "Создать новый атрибут ",
@@ -341,7 +341,7 @@
           "LABEL": "Сортировать по",
           "OPTIONS": {
             "NAME": "Имя",
-            "EMAIL": "Email",
+            "EMAIL": "Почта",
             "PHONE_NUMBER": "Номер телефона",
             "COMPANY": "Компания",
             "COUNTRY": "Страна",
@@ -372,7 +372,7 @@
             "DESCRIPTION": "Вы уверены, что хотите удалить фильтр?",
             "CONFIRM": "Да, удалить",
             "CANCEL": "Нет, отменить",
-            "SUCCESS_MESSAGE": "Фильтр успешно сохранён",
+            "SUCCESS_MESSAGE": "Фильтр удалён",
             "ERROR_MESSAGE": "Не удалось удалить фильтр. Пожалуйста, повторите попытку позже."
           }
         }
@@ -383,7 +383,7 @@
     },
     "FILTER": {
       "NAME": "Имя",
-      "EMAIL": "Email",
+      "EMAIL": "Почта",
       "PHONE_NUMBER": "Номер телефона",
       "IDENTIFIER": "Идентификатор",
       "COUNTRY": "Страна",
@@ -393,8 +393,8 @@
       "LAST_ACTIVITY": "Последние действия",
       "REFERER_LINK": "Ссылка реферера",
       "BLOCKED": "Заблокирован",
-      "BLOCKED_TRUE": "Истина",
-      "BLOCKED_FALSE": "Ложь",
+      "BLOCKED_TRUE": "Да",
+      "BLOCKED_FALSE": "Нет",
       "BUTTONS": {
         "CLEAR_FILTERS": "Очистить фильтры",
         "UPDATE_SEGMENT": "Обновить сегмент",
@@ -490,8 +490,8 @@
         "DESCRIPTION": "Вы уверены, что хотите удалить этот контакт?",
         "CONFIRM": "Да, удалить",
         "API": {
-          "SUCCESS_MESSAGE": "Кампания успешно удалена",
-          "ERROR_MESSAGE": "Не удалось удалить канал. Пожалуйста, повторите попытку позже."
+          "SUCCESS_MESSAGE": "Контакт удалён",
+          "ERROR_MESSAGE": "Не получилось удалить контакт. Попробуйте позже."
         }
       },
       "AVATAR": {
@@ -518,8 +518,8 @@
       },
       "ATTRIBUTES": {
         "SEARCH_PLACEHOLDER": "Поиск по атрибутам",
-        "UNUSED_ATTRIBUTES": "{count} Используемый атрибут | {count} Неиспользуемые атрибуты",
-        "EMPTY_STATE": "В этой учетной записи нет доступных пользовательских атрибутов контактов. Вы можете создать пользовательский атрибут в настройках.",
+        "UNUSED_ATTRIBUTES": "Не заполнено полей: {count}",
+        "EMPTY_STATE": "Своих полей для клиентов пока нет. Их можно создать в настройках.",
         "YES": "Да",
         "NO": "Нет",
         "TRIGGER": {
@@ -575,7 +575,7 @@
       }
     },
     "EMPTY_STATE": {
-      "TITLE": "Контакты не найдены в этом аккаунте",
+      "TITLE": "Контакты не найдены в этом кабинете",
       "SUBTITLE": "Начните добавлять новые контакты, нажав на кнопку ниже",
       "BUTTON_LABEL": "Добавить контакт",
       "SEARCH_EMPTY_STATE_TITLE": "Нет контактов по вашему запросу 🔍",
@@ -585,26 +585,26 @@
     "LOAD_MORE": "Загрузить ещё"
   },
   "CONTACTS_BULK_ACTIONS": {
-    "ASSIGN_LABELS": "Назначить метки",
-    "REMOVE_LABELS": "Remove Labels",
-    "ASSIGN_LABELS_SUCCESS": "Метки успешно назначены.",
-    "ASSIGN_LABELS_FAILED": "Failed to assign labels",
-    "REMOVE_LABELS_SUCCESS": "Labels removed successfully.",
-    "REMOVE_LABELS_FAILED": "Failed to remove labels",
-    "DESCRIPTION": "Select the labels you want to add to the selected contacts.",
-    "NO_LABELS_FOUND": "No labels available yet.",
+    "ASSIGN_LABELS": "Назначить категории",
+    "REMOVE_LABELS": "Убрать категории",
+    "ASSIGN_LABELS_SUCCESS": "Категории успешно назначены.",
+    "ASSIGN_LABELS_FAILED": "Не получилось добавить категории",
+    "REMOVE_LABELS_SUCCESS": "Категории убраны.",
+    "REMOVE_LABELS_FAILED": "Не получилось убрать категории",
+    "DESCRIPTION": "Выберите категории для отмеченных клиентов.",
+    "NO_LABELS_FOUND": "Категорий пока нет.",
     "SELECTED_COUNT": "Выбрано {count}",
-    "CLEAR_SELECTION": "Clear selection",
+    "CLEAR_SELECTION": "Снять выбор",
     "SELECT_ALL": "Выбрать все ({count})",
     "DELETE_CONTACTS": "Удалить",
-    "DELETE_SUCCESS": "Contacts deleted successfully.",
-    "DELETE_FAILED": "Failed to delete contacts.",
+    "DELETE_SUCCESS": "Контакты удалены.",
+    "DELETE_FAILED": "Не получилось удалить контакты.",
     "DELETE_DIALOG": {
-      "TITLE": "Delete selected contacts",
-      "SINGULAR_TITLE": "Delete selected contact",
-      "DESCRIPTION": "This will permanently delete {count} selected contacts. This action cannot be undone.",
-      "SINGULAR_DESCRIPTION": "This will permanently delete the selected contact. This action cannot be undone.",
-      "CONFIRM_MULTIPLE": "Delete contacts",
+      "TITLE": "Удалить выбранные контакты",
+      "SINGULAR_TITLE": "Удалить выбранный контакт",
+      "DESCRIPTION": "Контактов будет удалено: {count}. Вернуть их нельзя.",
+      "SINGULAR_DESCRIPTION": "Контакт будет удалён. Вернуть его нельзя.",
+      "CONFIRM_MULTIPLE": "Удалить контакты",
       "CONFIRM_SINGLE": "Удалить контакт"
     }
   },
@@ -613,13 +613,13 @@
       "ERROR_MESSAGE": "Поиск не удался. Пожалуйста, попробуйте еще раз."
     },
     "CONTACT_CREATE": {
-      "ERROR_MESSAGE": "We couldn’t create the contact. Please try again."
+      "ERROR_MESSAGE": "Не получилось создать контакт. Попробуйте ещё раз."
     },
     "FORM": {
       "GO_TO_CONVERSATION": "Просмотр",
       "SUCCESS_MESSAGE": "Сообщение успешно отправлено!",
       "ERROR_MESSAGE": "Произошла ошибка при создании диалога. Пожалуйста, повторите попытку позже.",
-      "NO_INBOX_ALERT": "Нет доступных входящих для начала разговора с этим контактом.",
+      "NO_INBOX_ALERT": "Нет канала, через который можно написать этому клиенту.",
       "CONTACT_SELECTOR": {
         "LABEL": "Кому:",
         "TAG_INPUT_PLACEHOLDER": "Введите не менее 2 символов для поиска по имени, электронной почте или номеру телефона",
@@ -627,19 +627,19 @@
       },
       "INBOX_SELECTOR": {
         "LABEL": "Через:",
-        "BUTTON": "Показать входящие"
+        "BUTTON": "Выбрать канал"
       },
       "EMAIL_OPTIONS": {
-        "SUBJECT_LABEL": "Тема :",
-        "SUBJECT_PLACEHOLDER": "Введите тему email",
-        "CC_LABEL": "Cc:",
+        "SUBJECT_LABEL": "Тема:",
+        "SUBJECT_PLACEHOLDER": "Введите тему письма",
+        "CC_LABEL": "Копия:",
         "CC_PLACEHOLDER": "Введите не менее 2 символов для поиска по электронной почте",
-        "BCC_LABEL": "Bcc:",
+        "BCC_LABEL": "Скрытая копия:",
         "BCC_PLACEHOLDER": "Введите не менее 2 символов для поиска по электронной почте",
-        "BCC_BUTTON": "Bcc"
+        "BCC_BUTTON": "Скрытая копия"
       },
       "MESSAGE_EDITOR": {
-        "PLACEHOLDER": "Напишите здесь ваше сообщение..."
+        "PLACEHOLDER": "Напишите сообщение"
       },
       "WHATSAPP_OPTIONS": {
         "LABEL": "Выбрать шаблон",

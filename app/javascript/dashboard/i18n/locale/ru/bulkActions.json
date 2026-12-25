@@ -1,24 +1,24 @@
 {
   "BULK_ACTION": {
-    "CONVERSATIONS_SELECTED": "{conversationCount} бесед выбрано",
-    "NONE": "Ничего",
+    "CONVERSATIONS_SELECTED": "Выбрано: {conversationCount}",
+    "NONE": "Не выбрано",
     "CLEAR_SELECTION": "Сбросить",
-    "ASSIGN_AGENT_CONFIRMATION_LABEL": "Вы уверены, что вы хотите назначить разговор {n} для {agentName}? | Вы уверены, что хотите назначить {n} разговоры {agentName}?",
-    "UNASSIGN_AGENT_CONFIRMATION_LABEL": "Вы уверены, что хотите отменить назначение разговора {n}? | Вы уверены, что хотите отменить назначение разговоров {n}?",
+    "ASSIGN_AGENT_CONFIRMATION_LABEL": "Передать выбранные диалоги ({n}) сотруднику {agentName}?",
+    "UNASSIGN_AGENT_CONFIRMATION_LABEL": "Оставить выбранные диалоги ({n}) без ответственного?",
     "YES": "Да",
     "CANCEL": "Отменить",
     "SEARCH_INPUT_PLACEHOLDER": "Поиск",
-    "ASSIGN_AGENT_TOOLTIP": "Назначить агента",
+    "ASSIGN_AGENT_TOOLTIP": "Назначить сотрудника",
     "ASSIGN_TEAM_TOOLTIP": "Назначить команду",
-    "ASSIGN_SUCCESFUL": "Беседы успешно назначены.",
+    "ASSIGN_SUCCESFUL": "Диалоги переданы.",
     "ASSIGN_FAILED": "Не удалось назначить диалоги, попробуйте еще раз.",
-    "RESOLVE_SUCCESFUL": "Беседы успешно завершены.",
+    "RESOLVE_SUCCESFUL": "Диалоги завершены.",
     "RESOLVE_FAILED": "Не удалось завершить диалоги, попробуйте еще раз.",
-    "ALL_CONVERSATIONS_SELECTED_ALERT": "Выбраны только беседы, видимые на этой странице.",
+    "ALL_CONVERSATIONS_SELECTED_ALERT": "Выбраны только диалоги на этой странице.",
     "UPDATE": {
       "CHANGE_STATUS": "Изменить статус",
-      "SNOOZE_UNTIL": "Отложено",
-      "UPDATE_SUCCESFUL": "Статус беседы успешно обновлен.",
+      "SNOOZE_UNTIL": "Отложить",
+      "UPDATE_SUCCESFUL": "Статус диалогов изменён.",
       "UPDATE_FAILED": "Не удалось обновить диалоги, попробуйте еще раз."
     },
     "RESOLVE": {
@@ -26,19 +26,19 @@
       "PARTIAL_SUCCESS": "Некоторые диалоги были пропущены: перед завершением необходимо заполнить обязательные атрибуты"
     },
     "LABELS": {
-      "ASSIGN_LABELS": "Назначить метки",
-      "REMOVE_LABELS": "Удалить метки",
-      "ASSIGN_SELECTED_LABELS": "Назначить выбранные метки",
-      "REMOVE_SELECTED_LABELS": "Удалить выбранные метки",
-      "ASSIGN_SUCCESFUL": "Метки успешно назначены.",
-      "ASSIGN_FAILED": "Не удалось назначить метки, пожалуйста, попробуйте снова.",
-      "REMOVE_SUCCESFUL": "Метки удалены.",
-      "REMOVE_FAILED": "Не удалось удалить метки. Попробуйте ещё раз."
+      "ASSIGN_LABELS": "Назначить категории",
+      "REMOVE_LABELS": "Убрать категории",
+      "ASSIGN_SELECTED_LABELS": "Назначить выбранные категории",
+      "REMOVE_SELECTED_LABELS": "Убрать выбранные категории",
+      "ASSIGN_SUCCESFUL": "Категории успешно назначены.",
+      "ASSIGN_FAILED": "Не удалось назначить категории, пожалуйста, попробуйте снова.",
+      "REMOVE_SUCCESFUL": "Категории удалены.",
+      "REMOVE_FAILED": "Не удалось удалить категории. Попробуйте ещё раз."
     },
     "TEAMS": {
-      "NONE": "Ничего",
-      "ASSIGN_TEAM_CONFIRMATION_LABEL": "Вы уверены, что вы хотите назначить разговор {n} для {teamName}? | Вы уверены, что хотите назначить {n} разговоры {teamName}?",
-      "UNASSIGN_TEAM_CONFIRMATION_LABEL": "Вы уверены, что хотите отменить назначение разговора {n}? | Вы уверены, что хотите отменить назначение разговоров {n}?",
+      "NONE": "Не выбрано",
+      "ASSIGN_TEAM_CONFIRMATION_LABEL": "Передать выбранные диалоги ({n}) команде {teamName}?",
+      "UNASSIGN_TEAM_CONFIRMATION_LABEL": "Убрать команду из выбранных диалогов ({n})?",
       "ASSIGN_SUCCESFUL": "Команды успешно назначены.",
       "ASSIGN_FAILED": "Не удалось назначить команду, попробуйте еще раз."
     }

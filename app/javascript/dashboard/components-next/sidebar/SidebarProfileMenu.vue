@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 import Avatar from 'next/avatar/Avatar.vue';
 import SidebarProfileMenuStatus from './SidebarProfileMenuStatus.vue';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { isTouchScreen } from 'shared/helpers/KeyboardHelpers';
 
 import {
   DropdownContainer,
@@ -60,7 +61,7 @@ const menuItems = computed(() => {
       click: toggleChatSupport,
     },
     {
-      show: true,
+      show: !isTouchScreen(),
       showOnCustomBrandedInstance: true,
       label: t('SIDEBAR_ITEMS.KEYBOARD_SHORTCUTS'),
       icon: 'i-lucide-keyboard',

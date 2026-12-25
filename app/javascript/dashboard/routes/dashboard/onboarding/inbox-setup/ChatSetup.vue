@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useShare } from '@vueuse/core';
+import { until, useShare } from '@vueuse/core';
 import { useStore } from 'dashboard/composables/store';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -42,7 +42,9 @@ const create = async () => {
     createError.value = errorCode ? message : t('START.CONNECTION_ERROR');
   }
 };
-onMounted(() => {
+onMounted(async () => {
+  // «Назад» и снова сюда: прошлый запрос ещё идёт, второй создал бы второй чат.
+  await until(() => store.getters['inboxes/getUIFlags'].isCreating).toBe(false);
   if (!props.inbox) create();
 });
 

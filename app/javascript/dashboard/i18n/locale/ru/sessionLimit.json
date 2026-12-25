@@ -1,12 +1,12 @@
 {
   "SESSION_LIMIT": {
-    "TITLE": "Active session limit reached",
-    "DESCRIPTION": "You have reached your limit of active sessions. Please end a session before logging in.",
+    "TITLE": "Кабинет открыт на многих устройствах",
+    "DESCRIPTION": "Выйдите на одном из них, чтобы войти здесь.",
     "END": "End",
-    "END_ALL": "End all sessions",
+    "END_ALL": "Выйти везде",
     "LOG_IN": "Log in",
-    "CANCEL": "Back to login",
-    "UNKNOWN_DEVICE": "Unknown device",
-    "STARTED": "Started"
+    "CANCEL": "Назад ко входу",
+    "UNKNOWN_DEVICE": "Неизвестное устройство",
+    "STARTED": "Вход:"
   }
 }

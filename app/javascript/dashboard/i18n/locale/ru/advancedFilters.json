@@ -1,6 +1,6 @@
 {
   "FILTER": {
-    "TITLE": "Фильтровать беседы",
+    "TITLE": "Фильтр диалогов",
     "SUBTITLE": "Добавьте фильтры ниже и нажмите «Применить фильтры» для фильтрации диалогов.",
     "EDIT_CUSTOM_FILTER": "Изменить папку",
     "CUSTOM_VIEWS_SUBTITLE": "Добавить или удалить фильтры и обновить свою папку.",
@@ -13,14 +13,14 @@
     "FOLDER_LABEL": "Название папки",
     "FOLDER_QUERY_LABEL": "Запрос к папке",
     "EMPTY_VALUE_ERROR": "Необходимо указать значение.",
-    "TOOLTIP_LABEL": "Фильтровать беседы",
+    "TOOLTIP_LABEL": "Фильтр диалогов",
     "QUERY_DROPDOWN_LABELS": {
       "AND": "И",
       "OR": "ИЛИ"
     },
     "INPUT_PLACEHOLDER": "Введите значение",
     "CONTACT_SEARCH_PLACEHOLDER": "Поиск контактов",
-    "CONTACT_FALLBACK": "Contact #{id}",
+    "CONTACT_FALLBACK": "Контакт #{id}",
     "OPERATOR_LABELS": {
       "equal_to": "Равно",
       "not_equal_to": "Не равно",
@@ -43,16 +43,16 @@
       "startsWith": "Начинается с"
     },
     "ATTRIBUTE_LABELS": {
-      "TRUE": "Истина",
-      "FALSE": "Ложь"
+      "TRUE": "Да",
+      "FALSE": "Нет"
     },
     "ATTRIBUTES": {
       "STATUS": "Статус",
-      "ASSIGNEE_NAME": "Имя назначенного",
-      "INBOX_NAME": "Имя источника",
+      "ASSIGNEE_NAME": "Кто отвечает",
+      "INBOX_NAME": "Имя канала",
       "TEAM_NAME": "Название команды",
       "CONTACT": "Контакт",
-      "CONVERSATION_IDENTIFIER": "Идентификатор беседы",
+      "CONVERSATION_IDENTIFIER": "Номер диалога",
       "CAMPAIGN_NAME": "Название кампании",
       "LABELS": "Категории",
       "BROWSER_LANGUAGE": "Язык браузера",
@@ -70,7 +70,7 @@
     "ERRORS": {
       "VALUE_REQUIRED": "Необходимо указать значение",
       "ATTRIBUTE_KEY_REQUIRED": "Необходимо ввести ключ атрибута",
-      "FILTER_OPERATOR_REQUIRED": "Требуется оператор фильтра",
+      "FILTER_OPERATOR_REQUIRED": "Выберите условие",
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "Значение должно быть между 1 и 998"
     },
     "GROUPS": {
@@ -117,6 +117,8 @@
           "ERROR_MESSAGE": "При удалении сегмента произошла ошибка."
         }
       }
-    }
+    },
+    "MULTI_VALUE_INPUT_PLACEHOLDER": "Введите значение и нажмите Enter, чтобы добавить ещё",
+    "MULTI_VALUE_INPUT_PLACEHOLDER_SHORT": "Введите значение"
   }
 }

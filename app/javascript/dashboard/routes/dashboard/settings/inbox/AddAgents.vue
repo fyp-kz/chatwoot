@@ -52,8 +52,10 @@ export default {
         }));
     },
   },
-  mounted() {
-    this.$store.dispatch('agents/get');
+  async mounted() {
+    // Anyone left out here stops seeing the channel, so everyone is in by default.
+    await this.$store.dispatch('agents/get');
+    this.selectedAgentIds = this.agentList.map(({ id }) => id);
   },
   methods: {
     handleAgentAdd({ value }) {
