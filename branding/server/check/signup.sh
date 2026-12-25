@@ -78,7 +78,8 @@ fails=$((fails + $(grep -c '^FAIL ' "$tmp/inner")))
 grep -q '^done$' "$tmp/inner" || { echo 'FAIL  проверка внутри приложения не дошла до конца'; tail -5 "$tmp/err"; fails=$((fails + 1)); }
 
 echo "— Приглашение сотрудника"
-ok 'письмо-приглашение' "$(letter "$tag-invited@gmail.com" 'Айгуль зовёт вас отвечать клиентам в Цветы у дома')" да
-ok 'кнопка приглашения ведёт к паролю' "$(grep -c 'Задать пароль и войти' "$tmp/html") $(grep -o 'href="[^"]*password/edit[^"]*"' "$tmp/html" | sort -u | wc -l | tr -d ' ')" '1 1'
+# Кабинет пришёл с lang=kk, поэтому приглашение казахское.
+ok 'письмо-приглашение' "$(letter "$tag-invited@gmail.com" 'кабинетіне қосты')" да
+ok 'в приглашении название кабинета, кто позвал и одна кнопка' "$(grep -c '<h1.*«Цветы у дома»' "$tmp/html") $(grep -c 'Шақырған: Айгуль' "$tmp/html") $(grep -o 'href="[^"]*invitation_token=[^"]*"' "$tmp/html" | sort -u | wc -l | tr -d ' ')" '1 1 1'
 
 [ "$fails" = 0 ] && echo "ВСЁ ПРОШЛО за $SECONDS с" || { echo "НЕ ПРОШЛО: $fails"; exit 1; }

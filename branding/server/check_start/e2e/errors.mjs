@@ -56,6 +56,7 @@ await part('временная почта: понятный отказ, обыч
 });
 
 await part('письмо ещё раз, закрытая вкладка и вход без подтверждения', async page => {
+  const first = await letter(owner);
   await login(page, owner);
   await page.waitForURL('**/verify-email');
   await see(page, owner);
@@ -63,9 +64,8 @@ await part('письмо ещё раз, закрытая вкладка и вх�
   await page.click('[data-testid=resend_email_button]');
   await see(page, 'Отправили ещё раз');
   await shot(page, 'resent');
-  const first = await letter(owner);
   const { link } = await letter(owner, undefined, 2);
-  check('повторное письмо не ломает ссылку из первого', first.link === link || !first.link, 'ссылки разные');
+  check('повторное письмо не ломает ссылку из первого', link && first.link === link, [first.link, link].map(value => value?.length));
   await page.click('text=Ошиблись в адресе?');
   await page.waitForURL('**/auth/signup');
   check('назад к регистрации: почта на месте', (await page.inputValue('#email')) === owner);
@@ -107,6 +107,15 @@ await part('слишком много попыток: сказано, когда
   await page.click('[data-testid=submit_button]');
   await page.waitForURL('**/verify-email');
   reached[third] = [];
+});
+
+await part('капча: с ключом форма её просит', async page => {
+  const key = value => rails(`InstallationConfig.find_or_initialize_by(name: 'HCAPTCHA_SITE_KEY').update!(value: '${value}'); puts '=> 1'`);
+  await page.route(/hcaptcha\.com/, route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  try {
+    key('test');
+    await Promise.all([page.waitForRequest(/hcaptcha\.com\/1\/api\.js/), page.goto(`${BASE}/app/auth/signup`)]);
+  } finally { key(''); }
 });
 
 await part('старая ссылка: новое письмо прямо отсюда', async page => {
@@ -318,8 +327,8 @@ await part('чужой кабинет закрыт по прямым адрес�
   await page.waitForTimeout(1800);
   check('чужой канал по адресу своего кабинета пуст', !/Есть запись|Dana/.test(await page.innerText('body')));
   await page.goto(`${BASE}/app/accounts/${mine}/dashboard`);
-  const reads = ['', '/inboxes', '/conversations', '/conversations/1/messages', '/contacts', '/labels', '/canned_responses', '/automation_rules', '/agents', '/jeli/widget_status?inbox_id=1'].map(path => ['GET', path]);
-  const own = await call(page, mine, reads.filter(([, path]) => !/conversations\/1|jeli/.test(path)));
+  const reads = ['', '/inboxes', '/conversations', '/conversations/1/messages', '/contacts', '/labels', '/canned_responses', '/automation_rules', '/agents'].map(path => ['GET', path]);
+  const own = await call(page, mine, reads.filter(([, path]) => !path.includes('conversations/1')));
   check('в свой кабинет те же запросы проходят', Object.values(own).every(code => code === 200), own);
   const alien = await call(page, other, [...reads,
     ['PATCH', '', { name: 'чужой' }], ['PATCH', '/onboarding', { onboarding_step: 'account_details', name: 'чужой', business_type: 'shop' }],
@@ -329,6 +338,9 @@ await part('чужой кабинет закрыт по прямым адрес�
   // Чужие номера через свой кабинет
   const [ids] = sql(`SELECT (SELECT max(id) FROM inboxes WHERE account_id = ${other}) AS inbox, (SELECT max(id) FROM contacts WHERE account_id = ${other}) AS contact`);
   const chat = chatOf(accountOf(offline).id);
+  // Кабинет, где этот чат есть и своему владельцу отвечает 200
+  const status = await call(page, accountOf(offline).id, [['GET', `/jeli/widget_status?inbox_id=${chat}`]]);
+  check('чужой чат в его кабинете закрыт', Object.values(status)[0] === 404, status);
   const items = [
     ['GET', `/inboxes/${ids.inbox}`], ['GET', `/contacts/${ids.contact}`], ['GET', `/jeli/widget_status?inbox_id=${chat}`],
     ['PATCH', `/inboxes/${ids.inbox}`, { name: 'чужой' }], ['PATCH', `/contacts/${ids.contact}`, { name: 'чужой' }],

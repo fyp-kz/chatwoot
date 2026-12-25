@@ -1,5 +1,5 @@
 // То же через чат по ссылке: клиент пишет на странице /chat/<код>, там же видит ответ.
-import { shot } from './lib.mjs';
+import { check, RUN, shot } from './lib.mjs';
 import { QUESTION, run } from './path.mjs';
 
 await run({
@@ -19,6 +19,8 @@ await run({
   },
   received: async (_channel, chat, text) => {
     await chat.getByText(text).first().waitFor();
+    await chat.getByText(RUN === 3 ? 'поштаңызды қалдырыңыз' : 'Оставьте почту').first().waitFor();
+    check('клиент не видит имени из почты', !/Aigul/i.test(await chat.innerText('body')));
     await chat.bringToFront();
     await shot(chat, 'customer-answered');
     return true;

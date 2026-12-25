@@ -26,6 +26,25 @@ module JeliAccountLocale
     end
   end
 
+  # Кабинет с казахской рекламы получает казахские автоответы, поэтому и почту просим по-казахски.
+  module EmailCollect
+    private
+
+    def ways_to_reach_you_message_params
+      kazakh(super, :ways_to_reach_you)
+    end
+
+    def email_input_box_template_message_params
+      kazakh(super, :email_input_box)
+    end
+
+    def kazakh(message, key)
+      return message unless Jeli::DailySummary.kazakh?(account)
+
+      message.merge(content: I18n.t("jeli_cabinet.kk.#{key}", locale: :ru))
+    end
+  end
+
   # Меню и редактор показывают разделы по этому списку. Кнопка ИИ без ключа OpenAI отвечает ошибкой,
   # а «Справка» новому владельцу не нужна: она появится, когда в кабинете есть хотя бы один сайт справки.
   module VisibleFeatures
@@ -44,5 +63,6 @@ Rails.application.config.to_prepare do
   Account.prepend(JeliAccountLocale::VisibleFeatures)
   Notification.prepend(JeliAccountLocale.wrap(:push_message_title, :push_message_body))
   MessageTemplates::Template::CsatSurvey.prepend(JeliAccountLocale.wrap(:message_content))
+  MessageTemplates::Template::EmailCollect.prepend(JeliAccountLocale::EmailCollect)
   ContactInboxWithContactBuilder.prepend(JeliAccountLocale::Visitor)
 end
