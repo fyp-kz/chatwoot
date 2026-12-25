@@ -20,6 +20,8 @@
       "ACTIONS": "Actions",
       "VERIFIED": "Verified",
       "VERIFICATION_PENDING": "Verification Pending",
+      "RESEND_INVITE": "Send the email again",
+      "RESEND_INVITE_SUCCESS": "Email sent again",
       "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions"
     },
     "ADD": {

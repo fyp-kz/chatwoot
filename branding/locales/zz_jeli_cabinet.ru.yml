@@ -39,8 +39,9 @@ ru:
         auto_resolved_minutes: 'Диалог завершён: %{count} мин без сообщений'
         system_auto_open: 'Клиент написал снова, диалог открыт.'
       priority:
-        added: '%{user_name}: приоритет %{new_priority}'
-        updated: '%{user_name}: приоритет %{new_priority} вместо %{old_priority}'
+        # Без самого значения: сервер подставляет его по-английски (urgent, low).
+        added: '%{user_name}: приоритет изменён'
+        updated: '%{user_name}: приоритет изменён'
         removed: '%{user_name}: приоритет убран'
       assignee:
         self_assigned: 'Теперь отвечает %{user_name}'

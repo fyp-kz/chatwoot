@@ -23,7 +23,7 @@ export default {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2 mt-9">
+  <div class="hidden md:flex flex-col gap-2 mt-9">
     <div
       v-for="keyShortcut in keyShortcuts"
       :key="keyShortcut.key"

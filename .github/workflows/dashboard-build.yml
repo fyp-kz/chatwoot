@@ -1,4 +1,4 @@
-# Сборка кабинета для оверлея branding/public/vite. Запускает branding/build_frontend.sh веткой auto/*-build.
+# Сборка кабинета для оверлея branding/public/vite на GitHub: отправить ветку auto/*-build. Обычный путь: branding/build_frontend.sh.
 name: dashboard-build
 on:
   push:

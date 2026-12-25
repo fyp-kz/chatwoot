@@ -21,6 +21,7 @@ import {
 } from './helper/pushHelper';
 import ReconnectService from 'dashboard/helper/ReconnectService';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { setTimeLocale } from 'shared/helpers/timeHelper';
 
 export default {
   name: 'App',
@@ -70,6 +71,11 @@ export default {
   },
 
   watch: {
+    // The language is also changed from the account and profile settings.
+    '$i18n.locale': {
+      immediate: true,
+      handler: setTimeLocale,
+    },
     currentAccountId: {
       immediate: true,
       handler() {

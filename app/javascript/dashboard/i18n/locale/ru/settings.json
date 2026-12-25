@@ -37,10 +37,10 @@
       },
       "INTERFACE_SECTION": {
         "TITLE": "Интерфейс",
-        "NOTE": "Настройте внешний вид и оформление вашей панели Chatwoot.",
+        "NOTE": "Настройте, как выглядит ваш кабинет.",
         "FONT_SIZE": {
           "TITLE": "Размер шрифта",
-          "NOTE": "Измените размер текста на всей панели в соответствии с вашими предпочтениями.",
+          "NOTE": "Размер текста во всём кабинете.",
           "UPDATE_SUCCESS": "Настройки шрифта успешно обновлены",
           "UPDATE_ERROR": "Произошла ошибка при обновлении настроек шрифта, пожалуйста, попробуйте ещё раз",
           "OPTIONS": {
@@ -53,54 +53,54 @@
           }
         },
         "LANGUAGE": {
-          "TITLE": "Предпочитаемый язык",
-          "NOTE": "Выберите язык, который вы хотите использовать.",
+          "TITLE": "Язык",
+          "NOTE": "На каком языке показывать кабинет.",
           "UPDATE_SUCCESS": "Ваши языковые настройки успешно обновлены",
           "UPDATE_ERROR": "Произошла ошибка при обновлении языковых настроек, пожалуйста, попробуйте снова",
-          "USE_ACCOUNT_DEFAULT": "Использовать учетную запись по умолчанию"
+          "USE_ACCOUNT_DEFAULT": "Как в кабинете"
         }
       },
       "MESSAGE_SIGNATURE_SECTION": {
-        "TITLE": "Личная подпись сообщения",
-        "NOTE": "Создайте уникальную подпись, которая будет отображаться в конце каждого сообщения, отправляемого из любого почтового ящика. Вы также можете добавить встроенное изображение, которое поддерживается в чате, электронной почте и API-почтовых ящиках.",
-        "BTN_TEXT": "Сохранить подпись сообщения",
+        "TITLE": "Подпись",
+        "NOTE": "Этот текст добавится в конец каждого вашего сообщения.",
+        "BTN_TEXT": "Сохранить подпись",
         "API_ERROR": "Не удалось сохранить подпись! Попробуйте снова",
         "API_SUCCESS": "Подпись успешно сохранена",
         "IMAGE_UPLOAD_ERROR": "Не удалось загрузить изображение! Попробуйте снова",
         "IMAGE_UPLOAD_SUCCESS": "Изображение успешно добавлено. Пожалуйста, нажмите сохранить, чтобы сохранить подпись",
         "IMAGE_UPLOAD_SIZE_ERROR": "Размер изображения должен быть меньше {size}МБ",
-        "INLINE_IMAGE_WARNING": "Pasted inline images were removed. Please use the image upload button to add images to your signature."
+        "INLINE_IMAGE_WARNING": "Вставленные картинки убрали. Добавьте их кнопкой загрузки."
       },
       "MESSAGE_SIGNATURE": {
         "LABEL": "Подпись сообщения",
         "ERROR": "Подпись сообщения не может быть пустой",
-        "PLACEHOLDER": "Вставьте вашу личную подпись сообщения здесь."
+        "PLACEHOLDER": "Например: Айгуль, магазин «Гүлзар»"
       },
       "PASSWORD_SECTION": {
         "TITLE": "Пароль",
-        "NOTE": "Обновление пароля сбросит вашу авторизацию на всех устройствах.",
+        "NOTE": "После смены пароля войдите заново на всех устройствах.",
         "BTN_TEXT": "Изменить пароль"
       },
       "SECURITY_SECTION": {
         "TITLE": "Безопасность",
-        "NOTE": "Управление дополнительными функциями безопасности для вашей учетной записи.",
-        "MFA_BUTTON": "Управление двухфакторной аутентификацией"
+        "NOTE": "Дополнительная защита входа.",
+        "MFA_BUTTON": "Настроить вход с кодом"
       },
       "SESSIONS_SECTION": {
-        "TITLE": "Active Sessions",
-        "NOTE": "These are the devices currently logged in to your account.",
-        "CURRENT": "Current session",
-        "REVOKE": "Revoke",
-        "REVOKE_SUCCESS": "Session revoked successfully",
-        "REVOKE_ERROR": "Unable to revoke session. Please try again.",
-        "FETCH_ERROR": "Unable to fetch sessions. Please try again.",
-        "LAST_ACTIVE": "Last active",
-        "UNKNOWN_DEVICE": "Unknown device"
+        "TITLE": "Где вы вошли",
+        "NOTE": "Устройства, на которых открыт ваш кабинет.",
+        "CURRENT": "Это устройство",
+        "REVOKE": "Выйти",
+        "REVOKE_SUCCESS": "Вход на этом устройстве закрыт",
+        "REVOKE_ERROR": "Не получилось. Попробуйте ещё раз.",
+        "FETCH_ERROR": "Не получилось загрузить список. Попробуйте ещё раз.",
+        "LAST_ACTIVE": "Последний раз:",
+        "UNKNOWN_DEVICE": "Неизвестное устройство"
       },
       "ACCESS_TOKEN": {
         "TITLE": "Токен доступа",
-        "NOTE": "Этот токен может быть использован, если вы настраиваете интеграцию на основе API",
-        "PAID_PLAN_NOTE": "API access tokens are available on paid plans.",
+        "NOTE": "Нужен программисту, чтобы связать кабинет с другой программой",
+        "PAID_PLAN_NOTE": "Токены доступны на платных тарифах.",
         "COPY": "Копировать",
         "RESET": "Сброс",
         "CONFIRM_RESET": "Вы уверены?",
@@ -109,19 +109,19 @@
         "RESET_ERROR": "Не удалось сгенерировать токен доступа. Попробуйте ещё раз"
       },
       "AUDIO_NOTIFICATIONS_SECTION": {
-        "TITLE": "Аудио уведомления",
-        "NOTE": "Включите аудио уведомления на панели управления для новых сообщений и диалогов.",
+        "TITLE": "Звук уведомлений",
+        "NOTE": "Кабинет подаст звук, когда придёт сообщение.",
         "PLAY": "Воспроизвести звук",
         "ALERT_TYPES": {
           "NONE": "Нет",
-          "MINE": "Назначено",
+          "MINE": "Мои",
           "ALL": "Все",
-          "ASSIGNED": "Назначенные диалоги",
-          "UNASSIGNED": "Назначенные диалоги",
-          "NOTME": "Открытые диалоги, назначенные другим"
+          "ASSIGNED": "Мои диалоги",
+          "UNASSIGNED": "Диалоги без ответственного",
+          "NOTME": "Диалоги других сотрудников"
         },
         "ALERT_COMBINATIONS": {
-          "NONE": "Вы не выбрали никаких опций и не будете получать аудио уведомления.",
+          "NONE": "Ничего не выбрано, звука не будет.",
           "ASSIGNED": "Вы будете получать уведомления о диалогах, назначенных вам.",
           "UNASSIGNED": "Вы будете получать уведомления о любых не назначенных диалогах.",
           "NOTME": "Вы будете получать уведомления о диалогах, назначенных другим.",
@@ -131,25 +131,25 @@
           "ASSIGNED+NOTME+UNASSIGNED": "Вы будете получать уведомления о всех диалогах."
         },
         "ALERT_TYPE": {
-          "TITLE": "События уведомлений для диалогов",
+          "TITLE": "Когда подавать звук",
           "NONE": "Нет",
-          "ASSIGNED": "Назначенные беседы",
+          "ASSIGNED": "Мои диалоги",
           "ALL_CONVERSATIONS": "Диалоги"
         },
         "DEFAULT_TONE": {
           "TITLE": "Звук уведомления:"
         },
         "CONDITIONS": {
-          "TITLE": "Условия уведомления:",
-          "CONDITION_ONE": "Отправлять звуковые оповещения только в том случае, если окно браузера не активно",
-          "CONDITION_TWO": "Отправлять уведомления каждые 30 сек., пока все назначенные диалоги не будут прочитаны"
+          "TITLE": "Дополнительно:",
+          "CONDITION_ONE": "Только когда кабинет свёрнут",
+          "CONDITION_TWO": "Повторять каждые 30 секунд, пока вы не прочитаете"
         },
         "SOUND_PERMISSION_ERROR": "Автоматическое воспроизведение отключено в вашем браузере. Чтобы автоматически слышать уведомления, включите разрешение на звук в настройках браузера или взаимодействуйте со страницей.",
         "READ_MORE": "Читать далее"
       },
       "EMAIL_NOTIFICATIONS_SECTION": {
-        "TITLE": "Email Уведомления",
-        "NOTE": "Настраивайте email уведомления здесь",
+        "TITLE": "Уведомления на почту",
+        "NOTE": "Выберите, о чём писать вам на почту",
         "CONVERSATION_ASSIGNMENT": "Отправлять email уведомление, когда мне назначен диалог",
         "CONVERSATION_CREATION": "Отправлять email уведомление, когда новый диалог создан",
         "CONVERSATION_MENTION": "Отправлять email уведомление, когда вас упоминают в диалоге",
@@ -162,19 +162,19 @@
       "NOTIFICATIONS": {
         "TITLE": "Настройки уведомлений",
         "TYPE_TITLE": "Тип уведомления",
-        "EMAIL": "Email",
-        "PUSH": "Push-уведомления",
+        "EMAIL": "Почта",
+        "PUSH": "На экран",
         "TYPES": {
-          "CONVERSATION_CREATED": "Новый диалог создан",
-          "CONVERSATION_ASSIGNED": "Вам назначен диалог",
+          "CONVERSATION_CREATED": "Новый диалог",
+          "CONVERSATION_ASSIGNED": "Вам передали диалог",
           "CONVERSATION_MENTION": "Вас упомянули в диалоге",
-          "ASSIGNED_CONVERSATION_NEW_MESSAGE": "Новое сообщение создано в назначенном диалоге",
-          "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "В назначенном диалоге создано новое сообщение",
-          "SLA_MISSED_FIRST_RESPONSE": "Разговор не соответствует SLA по первому ответу",
+          "ASSIGNED_CONVERSATION_NEW_MESSAGE": "Новое сообщение в вашем диалоге",
+          "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "Новое сообщение в диалоге, за которым вы следите",
+          "SLA_MISSED_FIRST_RESPONSE": "Диалог не соответствует SLA по первому ответу",
           "SLA_MISSED_NEXT_RESPONSE": "Диалог не соответствует SLA по следующему ответу",
           "SLA_MISSED_RESOLUTION": "Диалог не соответствует SLA по разрешению"
         },
-        "BROWSER_PERMISSION": "Включите push-уведомления для вашего браузера, чтобы вы могли их получать"
+        "BROWSER_PERMISSION": "Разрешите уведомления в браузере"
       },
       "API": {
         "UPDATE_SUCCESS": "Настройки уведомлений сохранены",
@@ -185,7 +185,7 @@
         "NOTE": "Редактируйте настройки push-уведомлений здесь",
         "CONVERSATION_ASSIGNMENT": "Отправлять push уведомление при назначении мне диалога",
         "CONVERSATION_CREATION": "Отправлять push уведомление, когда новый диалог создан",
-        "CONVERSATION_MENTION": "Отправлять уведомления при упоминании в разговоре",
+        "CONVERSATION_MENTION": "Отправлять уведомления при упоминании в диалоге",
         "ASSIGNED_CONVERSATION_NEW_MESSAGE": "Отправлять push уведомления при создании нового сообщения в назначенном диалоге",
         "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "Отправлять push-уведомления при создании нового сообщения в участвующем диалоге",
         "HAS_ENABLED_PUSH": "Вы включили push уведомления для этого браузера.",
@@ -200,28 +200,28 @@
       "NAME": {
         "LABEL": "Ваше имя",
         "ERROR": "Пожалуйста, введите правильное имя",
-        "PLACEHOLDER": "Пожалуйста, введите ваше ФИО"
+        "PLACEHOLDER": "Введите имя"
       },
       "DISPLAY_NAME": {
-        "LABEL": "Имя, которое будет отображаться",
+        "LABEL": "Имя в диалогах",
         "ERROR": "Пожалуйста, введите правильное имя",
-        "PLACEHOLDER": "Пожалуйста, введите имя, которое будет отображаться в диалогах"
+        "PLACEHOLDER": "Так вас увидят клиенты"
       },
       "AVAILABILITY": {
-        "LABEL": "Доступность",
+        "LABEL": "Статус",
         "STATUS": {
           "ONLINE": "В сети",
           "BUSY": "Занят",
-          "OFFLINE": "Оффлайн"
+          "OFFLINE": "Не в сети"
         },
         "SET_AVAILABILITY_SUCCESS": "Доступность успешно установлена",
         "SET_AVAILABILITY_ERROR": "Не удалось установить доступность, попробуйте снова",
         "IMPERSONATING_ERROR": "Невозможно изменить доступность выдавая себя за пользователя"
       },
       "EMAIL": {
-        "LABEL": "Ваш адрес электронной почты",
+        "LABEL": "Почта",
         "ERROR": "Пожалуйста, введите действительный адрес электронной почты",
-        "PLACEHOLDER": "Введите email, который будет отображаться в диалогах"
+        "PLACEHOLDER": "Введите почту"
       },
       "CURRENT_PASSWORD": {
         "LABEL": "Текущий пароль",
@@ -242,18 +242,18 @@
   },
   "SIDEBAR_ITEMS": {
     "CHANGE_AVAILABILITY_STATUS": "Изменить",
-    "CHANGE_ACCOUNTS": "Сменить аккаунт",
-    "SWITCH_ACCOUNT": "Сменить аккаунт",
+    "CHANGE_ACCOUNTS": "Сменить кабинет",
+    "SWITCH_ACCOUNT": "Сменить кабинет",
     "CONTACT_SUPPORT": "Связаться с поддержкой",
-    "SELECTOR_SUBTITLE": "Выберите аккаунт из списка",
+    "SELECTOR_SUBTITLE": "Выберите кабинет из списка",
     "PROFILE_SETTINGS": "Настройки профиля",
-    "YEAR_IN_REVIEW": "Year in Review",
+    "YEAR_IN_REVIEW": "Итоги года",
     "KEYBOARD_SHORTCUTS": "Горячие клавиши",
-    "APPEARANCE": "Изменить внешний вид",
+    "APPEARANCE": "Внешний вид",
     "SUPER_ADMIN_CONSOLE": "Консоль супер администратора",
     "DOCS": "Открыть документацию",
     "CHANGELOG": "Журнал изменений",
-    "LOGOUT": "Выйти из системы"
+    "LOGOUT": "Выйти"
   },
   "APP_GLOBAL": {
     "TRIAL_MESSAGE": "дней до окончания бесплатного периода.",
@@ -263,15 +263,15 @@
     "RESEND_VERIFICATION_MAIL": "Повторно отправить письмо с подтверждением",
     "EMAIL_VERIFICATION_SENT": "Письмо с подтверждением отправлено. Пожалуйста, проверьте свой почтовый ящик.",
     "ACCOUNT_SUSPENDED": {
-      "TITLE": "Аккаунт заблокирован",
-      "MESSAGE": "Ваша учетная запись приостановлена. Пожалуйста, обратитесь в службу поддержки для получения дополнительной информации.",
-      "MANAGE_BILLING": "Manage billing"
+      "TITLE": "Кабинет заблокирован",
+      "MESSAGE": "Кабинет приостановлен. Напишите нам, поможем разобраться.",
+      "MANAGE_BILLING": "Оплата"
     },
     "NO_ACCOUNTS": {
-      "TITLE": "No account found",
-      "MESSAGE_CLOUD": "You are not part of any accounts right now. If you think this is a mistake, please reach out to our support team.",
-      "MESSAGE_SELF_HOSTED": "You are not part of any accounts right now. Please reach out to your administrator.",
-      "LOGOUT": "Выйти из системы"
+      "TITLE": "Кабинета пока нет",
+      "MESSAGE_CLOUD": "Вас пока не добавили ни в один кабинет. Если это ошибка, напишите нам.",
+      "MESSAGE_SELF_HOSTED": "Вас пока не добавили ни в один кабинет. Попросите владельца добавить вас.",
+      "LOGOUT": "Выйти"
     }
   },
   "COMPONENTS": {
@@ -304,19 +304,19 @@
   "CONFIRM_EMAIL": "Проверка...",
   "SETTINGS": {
     "INBOXES": {
-      "NEW_INBOX": "Добавить источник"
+      "NEW_INBOX": "Добавить канал"
     }
   },
   "SIDEBAR": {
     "NO_ITEMS": "Нет элементов",
     "CURRENTLY_VIEWING_ACCOUNT": "Сейчас просматривается:",
     "SWITCH": "Переключить",
-    "INBOX_VIEW": "Просмотр входящих сообщений",
+    "INBOX_VIEW": "Уведомления",
     "CONVERSATIONS": "Диалоги",
-    "INBOX": "Мои Входящие",
-    "ALL_CONVERSATIONS": "Диалоги",
+    "INBOX": "Уведомления",
+    "ALL_CONVERSATIONS": "Все диалоги",
     "MENTIONED_CONVERSATIONS": "Упоминания",
-    "PARTICIPATING_CONVERSATIONS": "Участвующие",
+    "PARTICIPATING_CONVERSATIONS": "Слежу",
     "UNATTENDED_CONVERSATIONS": "Неотвеченные",
     "REPORTS": "Отчёты",
     "SETTINGS": "Настройки",
@@ -325,7 +325,7 @@
     "COMPANIES": "Компании",
     "ALL_COMPANIES": "Все компании",
     "CAPTAIN": "Капитан",
-    "CALLS": "Calls",
+    "CALLS": "Звонки",
     "CAPTAIN_ASSISTANTS": "Ассистенты",
     "CAPTAIN_OVERVIEW": "Обзор",
     "CAPTAIN_DOCUMENTS": "Документы",
@@ -333,36 +333,36 @@
     "CAPTAIN_TOOLS": "Инструменты",
     "CAPTAIN_SCENARIOS": "Сценарии",
     "CAPTAIN_PLAYGROUND": "Площадка",
-    "CAPTAIN_INBOXES": "Источники",
+    "CAPTAIN_INBOXES": "Каналы",
     "CAPTAIN_SETTINGS": "Настройки",
     "HOME": "Главная",
-    "AGENTS": "Операторы",
+    "AGENTS": "Сотрудники",
     "AGENT_BOTS": "Боты",
     "AUDIT_LOGS": "Журнал аудита",
-    "INBOXES": "Источники",
-    "WHATSAPP_TEMPLATES": "Templates",
+    "INBOXES": "Каналы",
+    "WHATSAPP_TEMPLATES": "Шаблоны WhatsApp",
     "NOTIFICATIONS": "Уведомления",
-    "CANNED_RESPONSES": "Шаблонные ответы",
+    "CANNED_RESPONSES": "Быстрые ответы",
     "INTEGRATIONS": "Интеграции",
-    "DATA": "Data",
+    "DATA": "Данные",
     "PROFILE_SETTINGS": "Настройки профиля",
-    "ACCOUNT_SETTINGS": "Настройки аккаунта",
+    "ACCOUNT_SETTINGS": "Настройки кабинета",
     "APPLICATIONS": "Приложения",
     "LABELS": "Категории",
-    "CUSTOM_ATTRIBUTES": "Пользовательские атрибуты",
+    "CUSTOM_ATTRIBUTES": "Свои поля",
     "AUTOMATION": "Автоматизация",
-    "MACROS": "Макрос",
+    "MACROS": "Макросы",
     "TEAMS": "Команды",
-    "BILLING": "Платёж",
+    "BILLING": "Оплата",
     "CUSTOM_VIEWS_FOLDER": "Папки",
     "CUSTOM_VIEWS_SEGMENTS": "Сегменты",
     "ALL_CONTACTS": "Все контакты",
-    "TAGGED_WITH": "С метками",
-    "NEW_LABEL": "Новая метка",
+    "TAGGED_WITH": "С категориями",
+    "NEW_LABEL": "Новая категория",
     "NEW_TEAM": "Новая команда",
-    "NEW_INBOX": "Новые канал",
+    "NEW_INBOX": "Новый канал",
     "REPORTS_CONVERSATION": "Диалоги",
-    "CSAT": "CSAT",
+    "CSAT": "Оценки",
     "LIVE_CHAT": "Онлайн чат",
     "SMS": "SMS",
     "WHATSAPP": "WhatsApp",
@@ -370,51 +370,51 @@
     "ONGOING": "Повторяющиеся",
     "ONE_OFF": "Единоразовые",
     "REPORTS_SLA": "SLA",
-    "REPORTS_BOT": "Бот",
-    "REPORTS_AGENT": "Операторы",
+    "REPORTS_BOT": "Боты",
+    "REPORTS_AGENT": "Сотрудники",
     "REPORTS_LABEL": "Категории",
-    "REPORTS_INBOX": "Электронная почта",
-    "REPORTS_TEAM": "Команда",
-    "AGENT_ASSIGNMENT": "Назначение агента",
-    "SET_AVAILABILITY_TITLE": "Установить себя",
+    "REPORTS_INBOX": "Каналы",
+    "REPORTS_TEAM": "Команды",
+    "AGENT_ASSIGNMENT": "Кто отвечает",
+    "SET_AVAILABILITY_TITLE": "Ваш статус",
     "SET_YOUR_AVAILABILITY": "Настройте ваши рабочие часы",
     "SLA": "SLA",
-    "CUSTOM_ROLES": "Пользовательские роли",
+    "CUSTOM_ROLES": "Роли",
     "BETA": "Бета",
     "REPORTS_OVERVIEW": "Обзор",
-    "REAUTHORIZE": "Срок действия вашего источника истек, пожалуйста, переподключите\n чтобы снова получать и отправлять сообщения",
+    "REAUTHORIZE": "Канал отключился. Подключите его заново, чтобы получать сообщения",
     "HELP_CENTER": {
       "TITLE": "Центр поддержки",
       "ARTICLES": "Статьи",
       "CATEGORIES": "Категории",
-      "LOCALES": "Locales",
+      "LOCALES": "Языки",
       "SETTINGS": "Настройки"
     },
-    "CHANNELS": "Источники",
+    "CHANNELS": "Каналы",
     "SET_AUTO_OFFLINE": {
-      "TEXT": "Отметить автоматически",
-      "INFO_TEXT": "Позволить системе автоматически отмечать вас в автономном режиме, если вы не используете приложение или приборную панель.",
-      "INFO_SHORT": "Автоматически отмечать оффлайн, когда вы не используете приложение."
+      "TEXT": "Менять статус автоматически",
+      "INFO_TEXT": "Когда кабинет закрыт, вы будете «Не в сети».",
+      "INFO_SHORT": "Когда кабинет закрыт, вы будете «Не в сети»."
     },
     "SORT_TOOLTIP": "Сортировка",
     "SORT_BY": "Сортировать по",
     "SORT_GROUPS": {
-      "CREATED": "Sort by date of creation",
-      "ALPHABETICAL": "Sort in alphabetical order",
-      "UNREAD_COUNT": "Sort by unread count"
+      "CREATED": "По дате создания",
+      "ALPHABETICAL": "По алфавиту",
+      "UNREAD_COUNT": "По непрочитанным"
     },
     "SORT_OPTIONS": {
-      "CREATED_DESC": "Newest first",
-      "CREATED_ASC": "Oldest first",
-      "ALPHABETICAL_ASC": "Ascending (A - Z)",
-      "ALPHABETICAL_DESC": "Descending (Z - A)",
-      "UNREAD_COUNT_DESC": "Highest first",
-      "UNREAD_COUNT_ASC": "Lowest first"
+      "CREATED_DESC": "Сначала новые",
+      "CREATED_ASC": "Сначала старые",
+      "ALPHABETICAL_ASC": "От А до Я",
+      "ALPHABETICAL_DESC": "От Я до А",
+      "UNREAD_COUNT_DESC": "Сначала больше",
+      "UNREAD_COUNT_ASC": "Сначала меньше"
     },
     "DOCS": "Открыть документацию",
     "SECURITY": "Безопасность",
     "CAPTAIN_AI": "Капитан",
-    "CONVERSATION_WORKFLOW": "Conversation Workflow"
+    "CONVERSATION_WORKFLOW": "Порядок в диалогах"
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",
@@ -645,9 +645,9 @@
   },
   "SECURITY_SETTINGS": {
     "TITLE": "Безопасность",
-    "DESCRIPTION": "Управление настройками безопасности вашего аккаунта.",
+    "DESCRIPTION": "Управление настройками безопасности вашего кабинета.",
     "LINK_TEXT": "Узнать больше о SAML SSO",
-    "SAML_DISABLED_MESSAGE": "SAML SSO is currently disabled. Please contact your administrator to enable this feature.",
+    "SAML_DISABLED_MESSAGE": "Вход через SAML выключен.",
     "SAML": {
       "TITLE": "SAML SSO",
       "NOTE": "Настройка единого SAML входа для вашей учетной записи. Пользователи будут аутентифицироваться через вашего провайдера идентификации вместо использования электронной почты/пароля.",
@@ -673,7 +673,7 @@
       "SP_ENTITY_ID": {
         "LABEL": "ID сущности SP",
         "HELP": "Уникальный идентификатор для этого приложения как поставщика услуг (автосгенерированный).",
-        "TOOLTIP": "Уникальный идентификатор для Chatwoot как поставщик услуг - Настройте это в настройках IdP"
+        "TOOLTIP": "Номер Jeli.kz для вашей системы входа. Укажите его в её настройках"
       },
       "IDP_ENTITY_ID": {
         "LABEL": "ID сущности провайдера идентификации",
@@ -718,34 +718,34 @@
   "CONVERSATION_WORKFLOW": {
     "INDEX": {
       "HEADER": {
-        "TITLE": "Conversation Workflows",
-        "DESCRIPTION": "Configure rules and required fields for conversation resolution."
+        "TITLE": "Порядок в диалогах",
+        "DESCRIPTION": "Когда диалог завершается сам и что нужно заполнить."
       }
     },
     "REQUIRED_ATTRIBUTES": {
-      "TITLE": "Attributes required on resolution",
-      "DESCRIPTION": "When resolving a conversation, agents will be prompted to fill these attributes if they haven't yet.",
-      "NO_ATTRIBUTES": "No attributes added yet",
+      "TITLE": "Что заполнить перед завершением",
+      "DESCRIPTION": "Сотрудник не завершит диалог, пока не заполнит эти поля.",
+      "NO_ATTRIBUTES": "Полей пока нет",
       "ADD": {
-        "TITLE": "Add Attributes",
+        "TITLE": "Добавить поле",
         "SEARCH_PLACEHOLDER": "Поиск по атрибутам"
       },
       "SAVE": {
-        "SUCCESS": "Required attributes updated",
-        "ERROR": "Could not update required attributes, please try again"
+        "SUCCESS": "Сохранено",
+        "ERROR": "Не получилось сохранить, попробуйте ещё раз"
       },
       "MODAL": {
-        "TITLE": "Решить разговор",
-        "DESCRIPTION": "Please fill in the following custom attributes before resolving this conversation",
+        "TITLE": "Завершить диалог",
+        "DESCRIPTION": "Заполните эти поля, чтобы завершить диалог",
         "ACTIONS": {
-          "RESOLVE": "Решить разговор",
+          "RESOLVE": "Завершить",
           "CANCEL": "Отменить"
         },
         "PLACEHOLDERS": {
-          "TEXT": "Write a note...",
-          "NUMBER": "Enter a number",
-          "LINK": "Add a link",
-          "DATE": "Pick a date",
+          "TEXT": "Напишите текст",
+          "NUMBER": "Введите число",
+          "LINK": "Вставьте ссылку",
+          "DATE": "Выберите дату",
           "LIST": "Выберите параметр"
         },
         "CHECKBOX": {
@@ -754,32 +754,32 @@
         }
       },
       "PAYWALL": {
-        "TITLE": "Upgrade to use required attributes",
-        "AVAILABLE_ON": "The required conversation attributes feature is available on the Business and Enterprise plans.",
-        "UPGRADE_PROMPT": "Upgrade your plan to prompt agents to fill required attributes before conversation resolution.",
+        "TITLE": "Обязательные поля пока недоступны",
+        "AVAILABLE_ON": "Эта возможность есть на платном тарифе.",
+        "UPGRADE_PROMPT": "Смените тариф, чтобы включить её.",
         "UPGRADE_NOW": "Обновить сейчас",
         "CANCEL_ANYTIME": "Вы можете изменить или отменить ваш тарифный план в любое время"
       },
       "ENTERPRISE_PAYWALL": {
-        "AVAILABLE_ON": "The required conversation attributes feature is available on the paid plans.",
-        "UPGRADE_PROMPT": "Upgrade to a paid plan to enforce required attributes before conversation resolution.",
+        "AVAILABLE_ON": "Эта возможность есть на платном тарифе.",
+        "UPGRADE_PROMPT": "Смените тариф, чтобы включить её.",
         "ASK_ADMIN": "Пожалуйста, обратитесь к вашему администратору для обновления."
       }
     }
   },
   "CREATE_ACCOUNT": {
-    "NO_ACCOUNT_WARNING": "Ой! Мы не смогли найти ни одного аккаунта в Chatwoot. Пожалуйста, создайте новый аккаунт, чтобы продолжить.",
-    "NEW_ACCOUNT": "Новый аккаунт",
-    "SELECTOR_SUBTITLE": "Создать новый аккаунт",
+    "NO_ACCOUNT_WARNING": "Кабинета пока нет. Создайте новый, чтобы продолжить.",
+    "NEW_ACCOUNT": "Новый кабинет",
+    "SELECTOR_SUBTITLE": "Создать новый кабинет",
     "API": {
-      "SUCCESS_MESSAGE": "Аккаунт создан",
-      "EXIST_MESSAGE": "Аккаунт уже существует",
-      "ERROR_MESSAGE": "Не удается соединиться с сервером Woot, попробуйте позже"
+      "SUCCESS_MESSAGE": "Кабинет создан",
+      "EXIST_MESSAGE": "Кабинет уже существует",
+      "ERROR_MESSAGE": "Не получилось связаться с сервером. Проверьте интернет и попробуйте ещё раз."
     },
     "FORM": {
       "NAME": {
         "LABEL": "Название компании",
-        "PLACEHOLDER": "Wayne Enterprises"
+        "PLACEHOLDER": "Например, Кофейня на Абая"
       },
       "SUBMIT": "Отправить",
       "CANCEL": "Отменить"
@@ -788,10 +788,10 @@
   "KEYBOARD_SHORTCUTS": {
     "TOGGLE_MODAL": "Показать все ярлыки",
     "TITLE": {
-      "OPEN_CONVERSATION": "Открыть беседу",
-      "RESOLVE_AND_NEXT": "Решить и перейти к следующему",
+      "OPEN_CONVERSATION": "Открыть диалог",
+      "RESOLVE_AND_NEXT": "Завершить и перейти к следующему",
       "NAVIGATE_DROPDOWN": "Навигация в выпадающем списке",
-      "RESOLVE_CONVERSATION": "Решить диалог",
+      "RESOLVE_CONVERSATION": "Завершить диалог",
       "GO_TO_CONVERSATION_DASHBOARD": "Перейти к панели диалогов",
       "ADD_ATTACHMENT": "Добавить вложение",
       "GO_TO_CONTACTS_DASHBOARD": "Перейти к панели контактов",
@@ -807,25 +807,25 @@
   "ASSIGNMENT_POLICY": {
     "INDEX": {
       "HEADER": {
-        "TITLE": "Назначение агента",
-        "DESCRIPTION": "Определите политики для эффективного управления нагрузкой и маршрутами диалогов в зависимости от потребностей входящих сообщений и агентов. Узнайте больше здесь"
+        "TITLE": "Назначение сотрудника",
+        "DESCRIPTION": "Как новые диалоги делятся между сотрудниками."
       },
       "ASSIGNMENT_POLICY": {
         "TITLE": "Назначение политики",
-        "DESCRIPTION": "Управление тем, как диалоги назначаются во входящих.",
+        "DESCRIPTION": "Кому и в каком порядке достаются диалоги из каналов.",
         "FEATURES": [
           "Назначать диалоги равномерно или по доступному объему",
-          "Добавить правила справедливого распределения во избежание перегрузки любого агента",
+          "Добавить правила справедливого распределения во избежание перегрузки сотрудника",
           "Добавить ящики в политику - по одной политике на ящик"
         ]
       },
       "AGENT_CAPACITY_POLICY": {
-        "TITLE": "Политика нагрузки агента",
-        "DESCRIPTION": "Управление загрузкой агентов.",
+        "TITLE": "Политика нагрузки сотрудника",
+        "DESCRIPTION": "Управление загрузкой сотрудников.",
         "FEATURES": [
           "Определить максимальное количество диалогов во входящих",
           "Создавать исключения, основанные на метках и времени",
-          "Добавить агента в политику - по одной политике на агента"
+          "Добавить сотрудника в политику: по одной политике на сотрудника"
         ]
       }
     },
@@ -853,7 +853,7 @@
         "API": {
           "SUCCESS_MESSAGE": "Связанная политика успешно создана",
           "ERROR_MESSAGE": "Не удалось создать связанную политику",
-          "INBOX_LINKED": "Inbox has been linked to the policy"
+          "INBOX_LINKED": "Канал подключён к правилу"
         }
       },
       "EDIT": {
@@ -868,10 +868,10 @@
           "CANCEL_BUTTON_LABEL": "Отменить"
         },
         "INBOX_LINK_PROMPT": {
-          "TITLE": "Link inbox to policy",
-          "DESCRIPTION": "Would you like to link this inbox to the assignment policy?",
-          "LINK_BUTTON": "Link inbox",
-          "CANCEL_BUTTON": "Skip"
+          "TITLE": "Подключить канал к правилу",
+          "DESCRIPTION": "Подключить этот канал к правилу?",
+          "LINK_BUTTON": "Подключить",
+          "CANCEL_BUTTON": "Пропустить"
         },
         "API": {
           "SUCCESS_MESSAGE": "Связанная политика успешно обновлена",
@@ -906,14 +906,14 @@
         "ASSIGNMENT_ORDER": {
           "LABEL": "Порядок назначения",
           "ROUND_ROBIN": {
-            "LABEL": "Round robin",
-            "DESCRIPTION": "Назначить разговоры равномерно между агентами."
+            "LABEL": "По очереди",
+            "DESCRIPTION": "Назначить диалоги равномерно между сотрудниками."
           },
           "BALANCED": {
             "LABEL": "Сбалансированный",
             "DESCRIPTION": "Назначить диалоги на основе доступной пропускной способности.",
-            "PREMIUM_MESSAGE": "Upgrade to access balanced assignment and agent capacity management.",
-            "PREMIUM_BADGE": "Premium"
+            "PREMIUM_MESSAGE": "Доступно на платном тарифе.",
+            "PREMIUM_BADGE": "Платно"
           }
         },
         "ASSIGNMENT_PRIORITY": {
@@ -929,13 +929,13 @@
         },
         "FAIR_DISTRIBUTION": {
           "LABEL": "Политика справедливого распределения",
-          "DESCRIPTION": "Установите максимальное количество писем, которые могут быть назначены каждому агенту в пределах окна времени, чтобы избежать перезагрузки любого одного агента. Это требуемое поле по умолчанию используется для 100 диалогов в час.",
+          "DESCRIPTION": "Установите максимальное количество писем, которые могут быть назначены каждому сотруднику в пределах окна времени, чтобы избежать перезагрузки любого одного сотрудника. Это требуемое поле по умолчанию используется для 100 диалогов в час.",
           "INPUT_MAX": "Назначить макс.",
-          "DURATION": "Диалоги на каждого агента в каждом"
+          "DURATION": "Диалоги на каждого сотрудника в каждом"
         },
         "EXCLUDE_OLDER_THAN": {
-          "LABEL": "Skip stale conversations",
-          "DESCRIPTION": "Skip unassigned conversations older than this. Defaults to 7 days; clear to disable."
+          "LABEL": "Пропускать старые диалоги",
+          "DESCRIPTION": "Не назначать диалоги старше этого срока. Обычно 7 дней; пустое поле выключает."
         },
         "INBOXES": {
           "LABEL": "Добавленные ящики",
@@ -964,44 +964,44 @@
           "CREATE_POLICY": "Новая политика"
         },
         "CARD": {
-          "POPOVER": "Добавленные агенты",
+          "POPOVER": "Добавленные сотрудники",
           "EDIT": "Редактировать"
         },
-        "NO_RECORDS_FOUND": "Политики пропускной способности агентов не найдены"
+        "NO_RECORDS_FOUND": "Политики пропускной способности сотрудников не найдены"
       },
       "CREATE": {
         "HEADER": {
-          "TITLE": "Создать политики нагрузки агента"
+          "TITLE": "Создать политики нагрузки сотрудника"
         },
         "CREATE_BUTTON": "Создать политику",
         "API": {
           "SUCCESS_MESSAGE": "Политика нагрузки сотрудника успешно создана",
-          "ERROR_MESSAGE": "Не удалось создать политику нагрузки агента"
+          "ERROR_MESSAGE": "Не удалось создать политику нагрузки сотрудника"
         }
       },
       "EDIT": {
         "HEADER": {
-          "TITLE": "Изменить политики нагрузки агента"
+          "TITLE": "Изменить политики нагрузки сотрудника"
         },
         "EDIT_BUTTON": "Изменить политику",
         "CONFIRM_ADD_AGENT_DIALOG": {
-          "TITLE": "Добавить оператора",
+          "TITLE": "Добавить сотрудника",
           "DESCRIPTION": "{agentName} уже связан с другой политикой. Вы уверены, что хотите связать его с этой политикой? Он будет удален из другой политики.",
           "CONFIRM_BUTTON_LABEL": "Продолжить",
           "CANCEL_BUTTON_LABEL": "Отменить"
         },
         "API": {
           "SUCCESS_MESSAGE": "Политика нагрузки сотрудника успешно обновлена",
-          "ERROR_MESSAGE": "Не удалось обновить политику нагрузки агента"
+          "ERROR_MESSAGE": "Не удалось обновить политику нагрузки сотрудника"
         },
         "AGENT_API": {
           "ADD": {
-            "SUCCESS_MESSAGE": "Оператор успешно добавлен в политику",
-            "ERROR_MESSAGE": "Не удалось добавить агента в политику"
+            "SUCCESS_MESSAGE": "Сотрудник успешно добавлен в политику",
+            "ERROR_MESSAGE": "Не удалось добавить сотрудника в политику"
           },
           "REMOVE": {
-            "SUCCESS_MESSAGE": "Агент успешно удален из политики",
-            "ERROR_MESSAGE": "Не удалось удалить агента из политики"
+            "SUCCESS_MESSAGE": "Сотрудник успешно удален из политики",
+            "ERROR_MESSAGE": "Не удалось удалить сотрудника из политики"
           }
         },
         "INBOX_LIMIT_API": {
@@ -1040,9 +1040,9 @@
         },
         "EXCLUSION_RULES": {
           "LABEL": "Правила исключения",
-          "DESCRIPTION": "Диалоги, которые удовлетворяют следующим условиям, не будут учитываться в качестве агентских возможностей",
+          "DESCRIPTION": "Диалоги, которые удовлетворяют следующим условиям, не считаются в нагрузке сотрудника",
           "TAGS": {
-            "LABEL": "Исключить диалоги со специальными метками",
+            "LABEL": "Исключить диалоги со специальными категориями",
             "ADD_TAG": "добавить тег",
             "DROPDOWN": {
               "SEARCH_PLACEHOLDER": "Поиск и выбор тегов для добавления"
@@ -1055,23 +1055,23 @@
           }
         },
         "USERS": {
-          "LABEL": "Назначенные агенты",
-          "DESCRIPTION": "Добавьте агентов, для которых будет применяться эта политика.",
-          "ADD_BUTTON": "Добавить агента",
+          "LABEL": "Назначенные сотрудники",
+          "DESCRIPTION": "Добавьте сотрудников, для которых будет применяться эта политика.",
+          "ADD_BUTTON": "Добавить сотрудника",
           "DROPDOWN": {
-            "SEARCH_PLACEHOLDER": "Поиск и выбор агентов для добавления",
+            "SEARCH_PLACEHOLDER": "Поиск и выбор сотрудников для добавления",
             "ADD_BUTTON": "Добавить"
           },
-          "EMPTY_STATE": "Агенты не добавлены",
+          "EMPTY_STATE": "Сотрудники не добавлены",
           "API": {
-            "SUCCESS_MESSAGE": "Агент успешно добавлен в политику",
-            "ERROR_MESSAGE": "Не удалось добавить агента в политику"
+            "SUCCESS_MESSAGE": "Сотрудник успешно добавлен в политику",
+            "ERROR_MESSAGE": "Не удалось добавить сотрудника в политику"
           }
         }
       },
       "DELETE_POLICY": {
         "SUCCESS_MESSAGE": "Политика нагрузки сотрудника успешно удалена",
-        "ERROR_MESSAGE": "Не удалось удалить политику нагрузки агента"
+        "ERROR_MESSAGE": "Не удалось удалить политику нагрузки сотрудника"
       }
     },
     "DELETE_POLICY": {

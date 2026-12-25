@@ -1,24 +1,31 @@
 #!/usr/bin/env bash
-# Сборка кабинета на GitHub (около 5 минут) и перенос в оверлей: bash branding/build_frontend.sh
-# Незакоммиченный код уходит временной веткой auto/1-build; рабочая ветка и индекс не меняются.
+# Сборка кабинета на MacBook Pro и перенос в оверлей: bash branding/build_frontend.sh
+# Берёт рабочую копию как есть, те же шаги, что в .github/workflows/dashboard-build.yml. Там свою папку за собой удаляет.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-repo=fyp-kz/chatwoot; branch=auto/1-build
+# Не вместе с проверками check.sh: памяти и места на двоих не хватает.
+if [ -z "${JELI_LOCKED:-}" ]; then JELI_LOCKED=1 exec lockf -k -t 3000 /tmp/jeli-check1.lock bash branding/build_frontend.sh; fi
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-export GIT_INDEX_FILE="$tmp/index"
-git read-tree HEAD
-git add -A app config .github/workflows/dashboard-build.yml
-sha="$(git commit-tree "$(git write-tree)" -p HEAD -m 'build: кабинет для проверки')"
-unset GIT_INDEX_FILE
-git push -qf origin "$sha:refs/heads/$branch"
-for _ in $(seq 30); do
-  run="$(gh run list -R $repo -b $branch -c "$sha" --json databaseId -q '.[0].databaseId')"
-  [ -n "$run" ] && break; sleep 4
-done
-echo "https://github.com/$repo/actions/runs/$run"
-until [ "$(gh run view "$run" -R $repo --json status -q .status)" = completed ]; do sleep 10; done
-gh run view "$run" -R $repo --json conclusion -q .conclusion | grep -qx success || { gh run view "$run" -R $repo --log-failed | tail -40; exit 1; }
-gh run download "$run" -R $repo -n vite -D "$tmp/vite"
+# В stdout только архив, журнал сборки идёт в stderr.
+"${JELI_MBP:-$HOME/Projects/fyp.kz/jeli-48h/bin/mbp}" -- bash -c '
+  set -euo pipefail
+  dir=$PWD; [ "$(dirname "$dir")" = "$HOME/runs" ]
+  trap "cd /; rm -rf \"$dir\"" EXIT
+  exec 3>&1 1>&2
+  export PATH=/opt/homebrew/bin:$HOME/.orbstack/bin:$PATH
+  room=$(df -g /System/Volumes/Data | awk "END{print \$4}")
+  [ "$room" -ge 5 ] || { echo "Свободно только $room ГБ, повторите позже"; exit 75; }
+  docker run --rm --entrypoint ls chatwoot/chatwoot:v4.17.1 /app/public/vite/assets > stock.txt
+  # shamefully_hoist нужен postcss.config.js: он берёт postcss-import, которого нет в package.json.
+  npm_config_manage_package_manager_versions=false npm_config_shamefully_hoist=true \
+    pnpm install --frozen-lockfile --ignore-scripts --prefer-offline --reporter=append-only
+  RAILS_ENV=production NODE_ENV=production NODE_OPTIONS=--max-old-space-size=4096 node_modules/.bin/vite build
+  # Только файлы, которых нет в стоковом образе; карты исходников не публикуем.
+  (cd public/vite/assets && xargs rm -f < "$dir/stock.txt")
+  find public/vite -name "*.map" -delete
+  tar -cf - -C public vite >&3
+' > "$tmp/vite.tar"
+tar -xf "$tmp/vite.tar" -C "$tmp"
 test -s "$tmp/vite/.vite/manifest.json"
 rsync -a --delete "$tmp/vite/" branding/public/vite/
 du -sh branding/public/vite
