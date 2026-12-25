@@ -1,0 +1,19 @@
+# Поверх check_delivery/compose.yaml: маленький сервер на двух ядрах, как в docker-compose.coolify.yaml.
+# Память сверяет load.py. Ядра рабочего сервера нам неизвестны, два взяты как скромный случай.
+services:
+  rails:
+    cpuset: ${SERVER_CPUS:?}
+    environment: {WEB_CONCURRENCY: "1", RAILS_MAX_THREADS: "5"}
+  sidekiq:
+    cpuset: ${SERVER_CPUS:?}
+  postgres:
+    cpuset: ${SERVER_CPUS:?}
+    command: [postgres] # здесь скорость диска важна: fsync включён, как на рабочем
+    mem_limit: 768m
+  redis:
+    cpuset: ${SERVER_CPUS:?}
+    mem_limit: 256m
+  bot:
+    cpuset: ${OTHER_CPUS:?}
+  mailpit:
+    cpuset: ${OTHER_CPUS:?}
