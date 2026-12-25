@@ -289,6 +289,27 @@ begin
         reads[later, signed] == 401 && reads[later, { 'api_access_token' => before[0]}] == 401 && person.pubsub_token != before[1] && person.notification_subscriptions.empty?
   check 'человек видит оба кабинета', [home, later].all? { |cabinet| reads[cabinet, person.create_new_auth_token] == 200 }
 
+  # Пустой пароль: сброс у подтверждённого, сброс и приглашение у неподтверждённого
+  empty = [new_owner(proven: false), new_owner(confirmed: false), new_owner(confirmed: false)].each_with_index.flat_map do |user, index|
+    if index == 2
+      invite(later, inviter, user.email)
+      wait_until { letters(user).any? }
+      form = "/app/#{leads(button(letters(user).first))[0]}"
+    else
+      form = "/app/auth/password/edit?reset_password_token=#{user.send(:set_reset_password_token)}"
+    end
+    kept = -> { User.find(user.id).attributes.slice('confirmed_at', 'encrypted_password', 'custom_attributes', 'pubsub_token') }
+    was = kept.call
+    ['', '      ', nil].map do |blank|
+      page = browser
+      token = Rack::Utils.parse_query(URI(form).query)['reset_password_token']
+      page.put('/auth/password', params: { reset_password_token: token, password: blank, password_confirmation: blank }, as: :json)
+      [page.response.status, JSON.parse(page.response.body)['error_code'], kept.call == was]
+    end
+  end
+  puts "     #{empty.inspect}"
+  check 'пустой пароль: отказ weak_password, ничего не изменилось', empty.uniq == [[422, 'weak_password', true]]
+
   here = ['same-origin', nil].map do |site|
     address = email
     page = browser

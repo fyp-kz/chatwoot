@@ -73,6 +73,12 @@ module Jeli::BusinessPresetTeam
     # Сток подтверждает почту раньше, чем проверяет пароль. Слабый пароль отменяет и подтверждение, иначе заработал бы
     # старый пароль того, кто записал эту почту на себя до приглашения.
     def reset_password_and_confirmation(person)
+      # Пустой пароль Devise не меняет, но сток после этого сохраняет человека как ни в чём не бывало
+      if params[:password].blank?
+        person.errors.add(:password, :blank)
+        raise ActiveRecord::RecordInvalid, person
+      end
+
       User.transaction do
         Jeli::MailboxProof.forget_login(person) unless Jeli::MailboxProof.proven?(person)
         super
