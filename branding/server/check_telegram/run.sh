@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+export PATH="/Applications/OrbStack.app/Contents/MacOS/xbin:$PATH" # в неинтерактивном ssh docker не виден
 mode=${1:-overlay}
 [[ $mode == baseline || $mode == overlay ]] || exit 2
 export COMPOSE_PROJECT_NAME="jeli-tg-$mode"
@@ -29,14 +30,22 @@ docker compose up --wait postgres redis > "$qa/$mode-start.log" 2>&1
 docker compose run --rm rails bundle exec rails db:chatwoot_prepare > "$qa/$mode-prepare.log" 2>&1
 docker compose run --rm -e MODE="$mode" rails sh -ec '
   run_group() {
-    GROUP="$1" bundle exec ruby -r/overlay/check/coverage.rb bin/rails runner /overlay/check_telegram/scenarios.rb
+    GROUP="$1" timeout 300 bundle exec ruby -r/overlay/check/coverage.rb bin/rails runner /overlay/check_telegram/scenarios.rb
   }
   run_group seed
   if [ "$MODE" = overlay ]; then cp -R /overlay/app /overlay/config /app/; fi
-  run_group reconnect &
-  pid=$!
   result=0
-  run_group messages || result=1
-  wait "$pid" || result=1
+  # По две группы сразу: на MBP одновременно живут стенды соседей.
+  pair() {
+    run_group "$1" &
+    pid=$!
+    run_group "$2" || result=1
+    wait "$pid" || result=1
+  }
+  pair reconnect messages
+  pair inbound outbound
+  run_group channel || result=1
+  run_group live || result=1
   exit "$result"
 ' 2>&1 | tee "$qa/$mode.log" | grep -E '^(PASS|FAIL|TOTAL|COVER)'
+if grep "own a lock" "$qa/$mode.log"; then echo "FAIL замок отпущен не тем соединением"; exit 1; fi

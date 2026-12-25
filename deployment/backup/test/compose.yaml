@@ -1,0 +1,14 @@
+# Поверх docker-compose.coolify.yaml: те же имена служб и томов, но без интернета, сборки и автозапуска.
+# Этот же приём (internal: true и без sidekiq) годится для репетиции на настоящей копии.
+networks:
+  default: {internal: true}
+services:
+  rails: &app
+    image: chatwoot/chatwoot:v4.17.1
+    build: !reset null
+    restart: "no"
+    environment: [LOG_LEVEL=fatal]
+    volumes: ["./deployment/backup/test:/test:ro"]
+  sidekiq: *app
+  postgres: {restart: "no"}
+  redis: {restart: "no"}
