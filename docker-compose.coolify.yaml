@@ -29,6 +29,8 @@ services:
       - SERVICE_FQDN_RAILS_3000
       - NODE_ENV=production
       - RAILS_ENV=production
+      # База пропала с сети: отвечаем отказом через 3 секунды, а не держим запрос больше 15.
+      - PGCONNECT_TIMEOUT=3
       - INSTALLATION_ENV=docker
       # Без EE-слоя: на community-плане он ежедневно сбрасывает брендинг на Chatwoot.
       - DISABLE_ENTERPRISE=true
@@ -87,9 +89,13 @@ services:
     build:
       context: ./branding
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    # Sidekiq доделывает начатое 25 секунд, Docker по умолчанию убивает через 10.
+    stop_grace_period: 40s
     environment:
       - NODE_ENV=production
       - RAILS_ENV=production
+      # База пропала с сети: отвечаем отказом через 3 секунды, а не держим запрос больше 15.
+      - PGCONNECT_TIMEOUT=3
       - INSTALLATION_ENV=docker
       # Без EE-слоя: на community-плане он ежедневно сбрасывает брендинг на Chatwoot.
       - DISABLE_ENTERPRISE=true
@@ -127,7 +133,8 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f sidekiq > /dev/null"]
+      # Скобка нужна: без неё pgrep находит сам себя и проверка всегда зелёная.
+      test: ["CMD-SHELL", "pgrep -f '[s]idekiq' > /dev/null"]
       interval: 30s
       timeout: 10s
       retries: 5
