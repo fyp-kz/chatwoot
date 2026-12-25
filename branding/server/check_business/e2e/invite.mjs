@@ -8,7 +8,8 @@ import { chromium } from 'playwright';
 const { FRONTEND_URL, MAIL_URL, TG_URL, STAND_PASSWORD, OUT } = process.env;
 const out = `${OUT}/invite`;
 const bot = '777000222:invite';
-const people = { employee: 'aigul@example.com', neighbour: 'other@example.com', unconfirmed: 'saule@example.com', kazakh: 'erlan@example.com' };
+const people = { employee: 'aigul@example.com', neighbour: 'other@example.com', unconfirmed: 'saule@example.com', kazakh: 'erlan@example.com',
+  fresh: 'fresh@example.com', newbie: 'newbie@example.com', kazakhNewbie: 'aizhan@example.com' };
 const password = `Aa1!${randomBytes(12).toString('hex')}`;
 mkdirSync(out, { recursive: true });
 
@@ -40,7 +41,7 @@ const sentTo = async chat =>
 const letters = async to =>
   (await (await fetch(`${MAIL_URL}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json()).messages;
 
-// Последнее письмо человеку: тема и куда ведёт кнопка. Снимки прямо из Mailpit, светлый и тёмный.
+// Последнее письмо человеку: тема и куда ведёт кнопка (у приглашения она одна). Снимки прямо из Mailpit, светлый и тёмный.
 const letterTo = async (to, name) => {
   const { ID, Subject } = await until(async () => (await letters(to))[0], 20);
   const page = await open();
@@ -151,16 +152,10 @@ try {
     await shot(owner, 'agents-form');
     await invite(owner, 'Айгуль', people.employee);
     await shot(owner, 'agents-added');
-    const letter = await until(async () => (await letters(people.employee))[0]);
-    const { HTML, Subject, From } = await (await fetch(`${MAIL_URL}/api/v1/message/${letter.ID}`)).json();
-    invitation = Subject;
-    link = HTML.match(/href="([^"]*auth\/password\/edit[^"]*)"/)[1].replaceAll('&amp;', '&');
-    const mail = await open();
-    await mail.setContent(HTML);
-    await shot(mail, `letter`);
-    appendFileSync(`${out}/texts.md`, `Тема: ${Subject} · От: ${From.Name} <${From.Address}>\n`);
-    await mail.context().close();
-    return link.startsWith(FRONTEND_URL);
+    const letter = await letterTo(people.employee, 'letter-new');
+    invitation = letter.subject;
+    link = letter.href;
+    return invitation === 'Вас добавили в кабинет «Магазин Дана»' && letter.fits && link.startsWith(FRONTEND_URL);
   });
   await step('сотрудник задаёт пароль и попадает в кабинет', employee, async () => {
     await employee.goto(link);
@@ -258,7 +253,7 @@ try {
       link.startsWith(FRONTEND_URL) && (await letters(people.neighbour)).length === 1;
   });
   const own = `${FRONTEND_URL}/app/accounts/2/dashboard`;
-  await step('кнопка письма открывает этот кабинет: вход уже выполнен', owner, async () => {
+  await step('кнопка письма открывает этот кабинет: вход уже выполнен и вход протух', owner, async () => {
     const page = await open();
     await login(page, people.neighbour, STAND_PASSWORD);
     await page.goto(own);
@@ -271,8 +266,21 @@ try {
     // Снова в своём кабинете: он станет последним открытым, и обычный вход ведёт в него.
     await page.goto(own);
     await page.waitForTimeout(3000);
+    // Кука в браузере осталась, а сервер вход уже не признаёт. Стоковый предел «5 входов за 5 минут» к делу не относится.
+    rails(`Rack::Attack.cache.store.delete_matched('rack::attack:*login/ip*'); User.find_by!(email: '${people.neighbour}').update!(tokens: {})`);
+    await page.goto(link);
+    await page.waitForURL(/\/app\/login/);
+    await shot(page, 'button-dead-session');
+    await page.fill('input[name=email_address]', people.neighbour);
+    await page.fill('input[name=password]', STAND_PASSWORD);
+    await page.click('[data-testid=submit_button]');
+    await page.waitForURL(/\/app\/accounts\/\d+/);
+    await page.locator('#mobile-sidebar-launcher button').waitFor();
+    const revived = /\/accounts\/1\//.test(page.url());
+    await page.goto(own);
+    await page.waitForTimeout(3000);
     await page.context().close();
-    return opened;
+    return opened && revived;
   });
   await step('кнопка письма открывает этот кабинет: после ввода пароля', owner, async () => {
     const page = await open();
@@ -304,13 +312,57 @@ try {
     await page.context().close();
     return opened && letter.fits;
   });
+  await step('зарегистрировался сам, позвали до подтверждения: своя ссылка открывает свой кабинет', owner, async () => {
+    const mine = rails(`
+      user = User.create!(name: 'Новый', email: '${people.fresh}', password: ENV.fetch('STAND_PASSWORD'))
+      account = Account.create!(name: 'Кабинет нового', locale: 'ru')
+      AccountUser.create!(account: account, user: user, role: :administrator)
+      puts "=> #{account.id}"
+    `);
+    const [{ ID }] = await until(async () => { const list = await letters(people.fresh); return list.length && list; });
+    const { HTML } = await (await fetch(`${MAIL_URL}/api/v1/message/${ID}`)).json();
+    await invite(owner, 'Новый', people.fresh);
+    await until(async () => (await letters(people.fresh)).length === 2);
+    const page = await open();
+    await page.goto(HTML.match(/href="([^"]*confirmation_token[^"]*)"/)[1].replaceAll('&amp;', '&'));
+    await page.waitForURL(/\/app\/accounts\/\d+/);
+    const opened = new RegExp(`/accounts/${mine}(/|$)`).test(page.url());
+    await shot(page, 'fresh-own-confirm');
+    await page.context().close();
+    return opened;
+  });
+  await step('нового человека позвали два кабинета: первое письмо работает и ведёт в свой', owner, async () => {
+    await invite(owner, 'Новенький', people.newbie);
+    const { href } = await letterTo(people.newbie, 'letter-newbie');
+    rails(`AgentBuilder.new(email: '${people.newbie}', inviter: User.find_by!(email: '${people.neighbour}'), account: Account.find(2)).perform`);
+    await until(async () => (await letters(people.newbie)).length === 2);
+    const page = await open();
+    await page.goto(href);
+    await page.fill('input[name=password]', password);
+    await page.fill('input[name=confirm_password]', password);
+    await page.click('[data-testid=submit_button]');
+    await page.waitForURL(/\/app\/accounts\/\d+/);
+    const opened = /\/accounts\/1(\/|$)/.test(page.url());
+    await shot(page, 'newbie-first-letter');
+    await page.context().close();
+    return opened;
+  });
   await step('казахский кабинет: письмо на казахском', owner, async () => {
     rails(`
       Account.first.update!(custom_attributes: Account.first.custom_attributes.merge('signup_attribution' => { 'lang' => 'kk' }))
     `);
     await invite(owner, 'Ерлан', people.kazakh);
     const letter = await letterTo(people.kazakh, 'letter-kk');
-    return letter.subject === 'Сізді «Магазин Дана» кабинетіне қосты' && letter.fits;
+    await invite(owner, 'Айжан', people.kazakhNewbie);
+    const fresh = await letterTo(people.kazakhNewbie, 'letter-kk-new');
+    return [letter, fresh].every(({ subject, fits }) => subject === 'Сізді «Магазин Дана» кабинетіне қосты' && fits);
+  });
+  await step('дневной предел: владелец читает понятный отказ, человек не добавлен', owner, async () => {
+    rails(`30.times { Rack::Attack.cache.count("jeli:invite:from:#{User.find_by!(email: 'owner@jeli.test').id}", 1.day) }`);
+    await invite(owner, 'Лишний', 'extra@example.com');
+    await owner.getByText('Сегодня больше нельзя отправить приглашение. Попробуйте завтра', { exact: true }).waitFor();
+    await shot(owner, 'invite-limit');
+    return rails(`puts "=> #{User.exists?(email: 'extra@example.com')}"`) === 'false';
   });
   await step('удалённый сотрудник теряет доступ', owner, async () => {
     await agentsPage(owner);

@@ -2,6 +2,73 @@ module Jeli::BusinessPresetTeam
   # Писем-приглашений в день: от одного человека во всех его кабинетах и одному адресу от всех.
   LETTERS_FROM = 30
   LETTERS_TO = 5
+  COOKIE = 'cw_d_session_info'.freeze
+
+  class << self
+    def within?(key, limit)
+      Rack::Attack.cache.count("jeli:invite:#{key}", 1.day).to_i <= limit
+    end
+
+    # Ссылка ещё может задать пароль: приглашение человека без подтверждённой почты или обычный сброс пароля.
+    def sets_password?(token)
+      token.present? && (AccountUser.find_by_token_for(:jeli_invitation, token) || User.with_reset_password_token(token)).present?
+    end
+
+    # Куда ведёт кнопка письма. Форма входа сама не помнит, куда человек шёл, и открывает его прошлый кабинет;
+    # нужный она узнаёт только из sso_account_id.
+    def door(id, request)
+      token = request.query_parameters['invitation_token'].to_s
+      return "auth/password/edit?#{{ reset_password_token: token }.to_query}" if sets_password?(token)
+      return "accounts/#{id}/dashboard" if signed_in?(request.cookies[COOKIE])
+
+      # С мёртвой кукой форма входа не показалась бы, а sso_account_id потерялся
+      request.cookie_jar.delete(COOKIE)
+      "login?sso_account_id=#{id}"
+    end
+
+    private
+
+    def signed_in?(cookie)
+      session = JSON.parse(cookie.to_s)
+      return false unless session.is_a?(Hash)
+
+      # Плюс в почте браузер не кодирует, и Rack читает его пробелом
+      user = User.find_by(uid: session['uid'].to_s.tr(' ', '+'))
+      user.present? && user.valid_token?(session['access-token'].to_s, session['client'].to_s)
+    rescue JSON::ParserError
+      false
+    end
+  end
+
+  # Сток зовёт нового человека письмом с неочищенными именами, и то же письмо уходит по «отправить ещё раз».
+  # Приглашённому всегда пишем своё, повторов не больше LETTERS_TO в день.
+  module Letter
+    def send_confirmation_instructions(*)
+      member = account_users.first unless confirmed? || unconfirmed_email.present?
+      return super unless member&.inviter
+
+      Jeli::BusinessPresetTeamMailer.invite(member) if Jeli::BusinessPresetTeam.within?("again:#{email}", LETTERS_TO)
+    end
+  end
+
+  # Пароль задают по письму: годится любое из писем, и откроется кабинет именно из него.
+  # before_action, а не update: область регистрации проверяет ссылку раньше стока.
+  module Password
+    def self.prepended(base)
+      base.before_action :accept_jeli_invitation, only: :update
+    end
+
+    private
+
+    def accept_jeli_invitation
+      token = params[:reset_password_token].to_s
+      member = AccountUser.find_by_token_for(:jeli_invitation, token)
+      return unless member
+
+      member.user.update_columns(reset_password_token: Devise.token_generator.digest(User, :reset_password_token, token))
+      member.update_columns(active_at: Time.current)
+    end
+  end
 
   # Сток собирает текст отказа, уже вернувшись к английскому. Отвечаем на языке владельца.
   module Answers
@@ -29,21 +96,17 @@ module Jeli::BusinessPresetTeam
     end
   end
 
-  # Сток пишет только новым людям. У кого вход уже есть, тот о приглашении не узнавал.
+  # Сток пишет только новым людям (Letter). У кого вход уже есть, тот о приглашении не узнавал.
   def send_invitation_letter(member)
     reserve_invitation_email_capacity
-    # Ещё ни разу не входил: после выбора пароля сток откроет последний активный кабинет, пусть это будет этот.
-    member.update_columns(active_at: Time.current) unless @user.confirmed?
-    ActiveRecord.after_all_transactions_commit do
-      Jeli::BusinessPresetTeamMailer.with(account: account).letter(member.id).deliver_later
-    end
+    Jeli::BusinessPresetTeamMailer.invite(member)
   end
 
   # Стоковый предел работает только в облаке Chatwoot, у нас он всегда пропускает.
   def reserve_invitation_email_capacity
     super
     counts = { "from:#{inviter.id}" => LETTERS_FROM, "to:#{@user.email}" => LETTERS_TO }
-    return if counts.all? { |key, limit| Rack::Attack.cache.count("jeli:invite:#{key}", 1.day).to_i <= limit }
+    return if counts.all? { |key, limit| Jeli::BusinessPresetTeam.within?(key, limit) }
 
     raise CustomExceptions::Account::EmailLimitExceeded.new({})
   end

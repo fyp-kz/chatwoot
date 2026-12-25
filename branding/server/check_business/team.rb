@@ -17,8 +17,8 @@ def email
   "team-#{RUN}-#{SecureRandom.hex(3)}@example.com"
 end
 
-def new_owner(name: 'Team check', confirmed: true)
-  user = User.new(name: name, email: email, password: "Aa1!#{SecureRandom.hex(12)}")
+def new_owner(name: 'Team check', confirmed: true, address: email)
+  user = User.new(name: name, email: address, password: "Aa1!#{SecureRandom.hex(12)}")
   confirmed ? user.skip_confirmation! : user.skip_confirmation_notification!
   user.save!
   $users << user
@@ -102,6 +102,33 @@ def letter_from(cabinet, inviter_name = 'Дана', attrs: {}, confirmed: true)
   [letters(guest).first || Hash.new(''), account, guest]
 end
 
+def browser
+  ActionDispatch::Integration::Session.new(Rails.application).tap { |session| session.host! URI(ENV.fetch('FRONTEND_URL')).authority }
+end
+
+def button(letter)
+  Nokogiri::HTML(letter['HTML']).at_css('a')&.[]('href').to_s
+end
+
+# Куда ведёт ссылка: путь внутри /app/ и гасит ли она куку входа
+def leads(url, cookie = nil)
+  session = browser
+  session.get(url.delete_prefix(ENV.fetch('FRONTEND_URL')), headers: cookie ? { 'Cookie' => "cw_d_session_info=#{cookie}" } : {})
+  [session.response.location.to_s.delete_prefix("#{ENV.fetch('FRONTEND_URL')}/app/"), session.response.headers['Set-Cookie'].to_s.include?('cw_d_session_info=;')]
+end
+
+# Кука входа, как её пишет js-cookie: плюс остаётся плюсом
+def cookie_of(user)
+  ERB::Util.url_encode(user.create_new_auth_token.to_json).gsub('%2B', '+')
+end
+
+def set_password(form, password)
+  browser.tap do |session|
+    token = Rack::Utils.parse_query(URI(form).query)['reset_password_token']
+    session.put('/auth/password', params: { reset_password_token: token, password: password, password_confirmation: password }, as: :json)
+  end.response.status
+end
+
 def refused?
   yield
   false
@@ -173,31 +200,86 @@ begin
   check 'письмо: кабинет в теме, пригласивший в тексте, одна ссылка',
         letter['Subject'] == 'Вас добавили в кабинет «Магазин Дана»' && page.text.include?('Дана') &&
         page.css('a').pluck('href') == ["#{ENV.fetch('FRONTEND_URL')}/jeli/cabinets/#{shop.id}"]
-  target = ->(cookie) do
-    session = ActionDispatch::Integration::Session.new(Rails.application)
-    session.host! URI(ENV.fetch('FRONTEND_URL')).authority
-    session.get("/jeli/cabinets/#{shop.id}", headers: cookie ? { 'Cookie' => 'cw_d_session_info=1' } : {})
-    [session.response.status, session.response.location]
-  end
+  here = button(letter)
+  inside = "accounts/#{shop.id}/dashboard"
+  form = "login?sso_account_id=#{shop.id}"
   check 'кнопка: со входом сразу кабинет, без входа форма входа с этим кабинетом',
-        [target[true], target[false]] == ["accounts/#{shop.id}/dashboard", "login?sso_account_id=#{shop.id}"]
-          .map { |path| [302, "#{ENV.fetch('FRONTEND_URL')}/app/#{path}"] }
+        [leads(here, cookie_of(guest)), leads(here)[0]] == [[inside, false], form]
+  plus = new_owner(address: "team+#{email}")
+  check 'кнопка: плюс в почте вход не ломает', leads(here, cookie_of(plus)) == [inside, false]
+  dead = cookie_of(guest)
+  guest.reload.update!(tokens: {})
+  check 'кнопка: мёртвый вход и мусор в куке ведут на форму с этим кабинетом, кука погашена',
+        [dead, '1', '%7B', '%5B1%5D', '%7B%7D'].map { |cookie| leads(here, cookie) } == [[form, true]] * 5
   letter, = letter_from('Дана дүкені', attrs: { 'signup_attribution' => { 'lang' => 'kk' } })
   check 'письмо на казахском', letter['Subject'] == 'Сізді «Дана дүкені» кабинетіне қосты' && letter['HTML'].include?('lang="kk"')
-  letter, = letter_from('Магазин', confirmed: false)
-  href = Nokogiri::HTML(letter['HTML']).css('a').pluck('href')
-  check 'почта не подтверждена: одна ссылка, задать пароль', href.size == 1 && href[0].include?('/app/auth/password/edit?reset_password_token=')
+
+  # Почта не подтверждена: письма не мешают друг другу и своему кабинету человека
+  letter, shop, guest = letter_from('Магазин', confirmed: false)
+  first = button(letter)
+  own = new_account(guest, preset: false)
+  check 'почта не подтверждена: кнопка ведёт к паролю', leads(first)[0].start_with?('auth/password/edit?reset_password_token=')
+  check 'приглашение не меняет, какой кабинет откроется', guest.reload.account_users.where.not(active_at: nil).none?
+  inviter = new_owner
+  later = new_account(inviter, preset: false)
+  invite(later, inviter, guest.email)
+  wait_until { letters(guest).size == 2 }
+  second = letters(guest).map { |row| button(row) }.find { |url| url != first }
+  forms = [first, second].map { |url| "/app/#{leads(url)[0]}" }
+  check 'второе приглашение не гасит первое письмо', forms.uniq.size == 2 && forms.all? { |url| url.include?('password/edit') }
+  weak = set_password(forms[0], 'abcdefg1')
+  strong = "Aa1!#{SecureRandom.hex(12)}"
+  check 'слабый пароль: отказ, и можно ещё раз', weak == 422 && leads(first)[0].include?('password/edit') && set_password(forms[0], strong) == 200
+  guest.reload
+  check 'пароль задан, открывается кабинет из этого письма',
+        guest.confirmed? && guest.valid_password?(strong) && guest.active_account_user.account_id == shop.id && own.account_users.exists?(user: guest)
+  check 'сработавшие ссылки пароль больше не меняют',
+        forms.map { |url| [set_password(url, 'Zz9!zzzzzzzz'), leads(url)[0]] } == [[422, 'login']] * 2 && guest.reload.valid_password?(strong)
+  check 'сработавшие письма ведут каждое в свой кабинет',
+        [first, second].map { |url| leads(url)[0] } == [shop, later].map { |row| "login?sso_account_id=#{row.id}" }
+
+  fresh = User.create!(name: 'Новый владелец', email: email, password: strong)
+  $users << fresh
+  own = new_account(fresh, preset: false)
+  invite(later, inviter, fresh.email)
+  session = browser
+  session.post('/auth/confirmation', params: { confirmation_token: fresh.reload.confirmation_token }, as: :json)
+  check 'подтвердил свою регистрацию: открывается свой кабинет, а не пригласивший',
+        session.response.status == 200 && fresh.reload.confirmed? && fresh.active_account_user.account_id == own.id
 
   ['Приз http://evil.com', 'Приз evil.com', 'Приз www.evil.com/x', '<a href="http://evil.com">Приз</a>', "Приз\r\nBcc: spam@evil.com",
-   'Приз <img src=x onerror=alert(1)>', 'Звони +7 701 123 45 67', 'http://evil.com'].each do |name|
+   'Приз <img src=x onerror=alert(1)>', 'Звони +7 701 123 45 67', 'http://evil.com', 'Пиши @evilbot приз 500000 тг', 't.me/evilbot',
+   'Приз evil .com', 'Приз evil[.]com', "Приз evil\u200b.com", 'Приз ｅｖｉｌ．ｃｏｍ', 'Приз злой.рф', 'Приз 500 000 тг'].each do |name|
     letter, = letter_from(name, name)
     page = Nokogiri::HTML(letter['HTML'])
     text = "#{letter['Subject']} #{page.at_css('body')&.text}"
     puts "     #{text.squish}"
     check "чужое имя безопасно: #{name.inspect}", letter['Subject'].present? && page.css('a').size == 1 && page.css('img, script').empty? &&
                                                   page.at_css('a')['href'].start_with?(ENV.fetch('FRONTEND_URL')) && letter['Bcc'].blank? &&
-                                                  !text.match?(%r{evil\.com|://|www\.\w|@|701})
+                                                  !text.match?(%r{evil ?\[?\.|evilbot|t\. ?me|\. ?(com|рф)|://|www\.\w|@|701|500|<})
   end
+  { 'Dana.kz' => 'Dana', 'Dr.Smile' => 'Dr. Smile', 'Ремонт 24/7' => 'Ремонт 24/7', '10 000 мелочей' => '10 000 мелочей', 'И.П. Сейтов' => 'И. П. Сейтов',
+    '@evilbot' => nil }.each do |name, text|
+    letter, = letter_from(name)
+    check "имя кабинета в письме: #{name}", letter['Subject'] == "Вас добавили в кабинет #{text ? "«#{text}»" : 'Jeli'}"
+  end
+
+  # Новому человеку то же письмо, и по «отправить ещё раз» тоже
+  boss = new_owner(name: 'Приз http://evil.com t.me/x')
+  bad = new_account(boss, preset: false)
+  bad.update!(name: '<b>Приз</b> www.evil.com')
+  newbie = invite(bad, boss)
+  7.times { browser.post('/resend_confirmation', params: { email: newbie.email }, as: :json) }
+  6.times { newbie.reload.send_confirmation_instructions }
+  wait_until { letters(newbie).size >= 5 }
+  sleep 3
+  mail = letters(newbie)
+  check 'новому человеку: чистое письмо по-русски, повторов не больше пяти в день',
+        mail.size == 5 && mail.all? { |row| row['Subject'] == 'Вас добавили в кабинет Jeli' && !row['HTML'].match?(/evil|Chatwoot|Приз/) } &&
+        leads(button(mail.last))[0].include?('password/edit')
+
+  api(boss).call(:delete, "#{bad.id}/agents/#{newbie.id}")
+  check 'убранный без других кабинетов удаляется, как в стоке', wait_until { !User.exists?(newbie.id) }
 
   # Откат: ни сотрудника, ни письма. Приглашение списком идёт внутри общей транзакции.
   guest = new_owner
@@ -207,7 +289,7 @@ begin
   end
   sleep 3
   check 'откат приглашения: письма нет', letters(guest).empty?
-  check 'новому человеку одно письмо, стоковое', wait_until { letters(stranger).any? } && letters(stranger).size == 1
+  check 'новому человеку одно письмо', wait_until { letters(stranger).any? } && letters(stranger).size == 1
 
   # Пределы: одному человеку 5 писем в день, от одного владельца 30
   spammer = new_owner
