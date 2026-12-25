@@ -310,9 +310,12 @@ await part('чужой кабинет закрыт по прямым адрес�
     (SELECT count(*) FROM conversations WHERE account_id = ${other}) AS conversations,
     (SELECT count(*) FROM messages WHERE account_id = ${other}) AS messages FROM accounts WHERE id = ${other}`));
   const before = state();
+  // Первый вход закончен сам, когда подключился канал: иначе охранник увёл бы на мастер с любого адреса
+  // и проверка ничего бы не значила.
   await login(page, second);
+  await page.waitForURL(`**/accounts/${mine}/dashboard`);
+  await page.goto(`${BASE}/app/accounts/${mine}/onboarding/inbox-setup`);
   await channels(page);
-  // Мастер закончен: иначе охранник увёл бы на него с любого адреса и проверка ничего бы не значила.
   await page.click('button:has-text("Перейти в кабинет")');
   await page.waitForURL(`**/accounts/${mine}/dashboard`);
   for (const path of ['dashboard', 'conversations/1', 'onboarding', 'onboarding/inbox-setup?channel=telegram', 'settings/inboxes/list', 'settings/agents/list', 'settings/general', 'contacts']) {

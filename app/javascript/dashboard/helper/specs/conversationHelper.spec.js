@@ -88,6 +88,19 @@ describe('conversationHelper', () => {
       );
     });
 
+    it('should skip automatic replies while there is a message by a person', () => {
+      const question = { id: 1, message_type: 0, created_at: 1 };
+      const greeting = { id: 2, message_type: 3, created_at: 2 };
+      expect(getLastMessage({ messages: [question, greeting] })).toBe(question);
+      expect(
+        getLastMessage({
+          messages: [greeting],
+          last_non_activity_message: question,
+        })
+      ).toBe(question);
+      expect(getLastMessage({ messages: [greeting] })).toBe(greeting);
+    });
+
     it("should return last non activity message from store if store doesn't have any messages", () => {
       const testConversation = {
         messages: [conversationData.messages[1], conversationData.messages[2]],

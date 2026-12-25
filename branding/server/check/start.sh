@@ -68,10 +68,12 @@ Done! Congratulations on your new bot. You will find it at t.me/shop_bot.
 Use this token to access the HTTP API:
 $token
 Keep your token secure and store it safely."
+req "$owner" GET "$A"; ok "канала нет, первый вход не закончен" "$(get .custom_attributes.onboarding_step)" inbox_setup
 tg "$owner" "$a" "$text"; ok "всё сообщение BotFather" "$code $(get .bot_name)" "200 jeli_${bot}_bot"
 tg "$owner" "$a" "$token"; ok "тот же бот ещё раз" "$code $(get .error_code)" "422 token_taken"; has "сказано, что он уже здесь" "$(get .message)" "в вашем кабинете"
 tg "$other" "$b" "$token"; ok "бот занят другим" "$code $(get .error_code)" "422 token_taken"; has "чужой кабинет не назван" "$(get .message)" "к другому кабинету. Отключите"
 req "$owner" GET "$A/inboxes"; ok "канал один" "$(get '.payload|length')" 1
+req "$owner" GET "$A"; ok "канал есть, первый вход закончен сам" "$(get .custom_attributes.onboarding_step)" null
 
 echo "Чат без сайта"
 req "$owner" POST "$A/inboxes" '{"name":"Чат","channel":{"type":"web_widget"}}'; inbox="$(get .id)"; site="$(get .website_token)"

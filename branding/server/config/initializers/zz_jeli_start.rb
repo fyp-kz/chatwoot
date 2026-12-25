@@ -12,7 +12,12 @@ Rails.application.config.to_prepare do
 
   # Магазину без сайта адрес взять негде, а сток без него не создаёт чат.
   Channel::WebWidget.before_validation(on: :create) { self.website_url = 'https://jeli.kz' if website_url.blank? }
-  Inbox.after_create_commit { Jeli::Onboarding.fill(account, inbox: self) }
+  Inbox.after_create_commit do
+    Jeli::Onboarding.finish(account)
+    Jeli::Onboarding.fill(account, inbox: self)
+  end
+  # Поле last_non_activity_message у списка диалогов: слова людей важнее автоответа. Больше этот отбор нигде не используется.
+  Message.scope :non_activity_messages, -> { where.not(message_type: %i[activity template]).reorder('created_at desc') }
 end
 
 # Каждое открытие без своей переписки создаёт контакт, поэтому предел тот же, что у стокового /widget.

@@ -14,6 +14,16 @@ module Jeli::Onboarding
     Rails.logger.error("Наполнение кабинета #{account.id}: #{e.class} #{e.message}")
   end
 
+  # Канал подключён: первый вход закончен, даже если человек закрыл страницу, не нажав «Перейти в кабинет».
+  # Иначе ссылки из писем снова ведут его на выбор канала. Экран успеха от этого шага не зависит.
+  def self.finish(account)
+    account.with_lock do
+      account.update!(custom_attributes: account.custom_attributes.except('onboarding_step')) if account.custom_attributes['onboarding_step'] == 'inbox_setup'
+    end
+  rescue StandardError => e
+    Rails.logger.error("Первый вход кабинета #{account.id}: #{e.class} #{e.message}")
+  end
+
   # Кабинеты старше первого входа: простой экран подключения не спрашивает сотрудников, без этого канал не увидел бы никто.
   # Старый список каналов спрашивает сам и заменяет этот состав выбранным.
   def self.show_to_everyone(account, inbox)
@@ -42,7 +52,7 @@ module Jeli::Onboarding
     attributes['business_type'] = params[:business_type]
     # +05 как в Казахстане: у Asia/Almaty в образе ещё +06.
     attributes['timezone'] = 'Asia/Tashkent' if attributes['timezone'].blank?
-    move_to_step('inbox_setup')
+    @account.inboxes.exists? ? finish_onboarding : move_to_step('inbox_setup')
     hide_email_name
     Jeli::Onboarding.fill(@account)
   end
