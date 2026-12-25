@@ -43,7 +43,8 @@ destruction cleans its settings, inbox/team memberships and other associations.
 This is the only core-method override. In 4.17.1 the connection has no user
 identifiers and RoomChannel caches its user, so the usual remote disconnect by
 user cannot work. Before sending any event, this guard checks the persisted
-pubsub credential. A revoked/deleted user gets no event; its streams stop and
+pubsub credential and the account membership. A revoked/deleted user, or one removed
+from the account, gets no event; its streams stop and
 the socket closes with reconnect disabled. It covers account and private
 streams, across server processes through the shared DB. Contact streams and
 other users retain existing behavior. No core file or Enterprise code changes.
