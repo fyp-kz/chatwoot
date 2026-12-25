@@ -1,14 +1,20 @@
 <script setup>
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useStore } from 'dashboard/composables/store';
 import Input from 'dashboard/components-next/input/Input.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import jeliApi from '../shared/jeliApi';
 
-const { t } = useI18n();
+const props = defineProps({
+  requestedPhone: { type: String, default: '' },
+});
 
-const phone = ref('');
-const sentPhone = ref('');
+const { t } = useI18n();
+const store = useStore();
+
+const phone = ref(props.requestedPhone);
+const sentPhone = ref(props.requestedPhone);
 const error = ref('');
 const isSending = ref(false);
 
@@ -24,6 +30,7 @@ const send = async () => {
   try {
     const { data } = await jeliApi.requestWhatsapp(phone.value);
     sentPhone.value = data.phone || phone.value;
+    store.dispatch('accounts/get', { silent: true });
   } catch ({ response }) {
     error.value = response?.data?.message || t('START.CONNECTION_ERROR');
   } finally {

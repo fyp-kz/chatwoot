@@ -60,6 +60,8 @@ export default {
       this.selectedAgentIds = this.agentList.map(({ id }) => id);
     }
     this.v$.$touch();
+    // Выбирать не из кого: добавляем единственного человека и идём дальше.
+    if (this.agentList.length === 1) await this.addAgents();
   },
   methods: {
     handleAgentAdd({ value }) {
@@ -119,6 +121,7 @@ export default {
                 :placeholder="$t('INBOX_MGMT.ADD.AGENTS.PICK_AGENTS')"
                 :menu-items="agentMenuItems"
                 show-dropdown
+                :auto-open-dropdown="false"
                 skip-label-dedup
                 @add="handleAgentAdd"
                 @remove="handleAgentRemove"

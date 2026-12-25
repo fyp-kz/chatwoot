@@ -122,6 +122,8 @@
       "CHAT_TEXT": "No site needed: you get a link where people can write to you.",
       "WHATSAPP": "WhatsApp",
       "WHATSAPP_TEXT": "We will connect it together: leave your number.",
+      "WHATSAPP_SENT": "Request received",
+      "OTHER": "Other channels",
       "INSTAGRAM": "Instagram: coming soon",
       "CONNECTED": "Connected"
     },
@@ -147,6 +149,7 @@
       "CONNECTING": "Checking the bot…",
       "HAVE_BOT": "Already have a bot?",
       "HAVE_BOT_TEXT": "Send /mybots to BotFather, choose your bot and press API Token. Copy the reply and paste it in the field above. If the bot already works in another service, it will stop receiving messages there.",
+      "LINK_TITLE": "Your bot address",
       "CONNECTED_TITLE": "Write to your bot",
       "CONNECTED": "The bot {'@'}{name} is connected. Test it: write to it as a customer and the message will appear here.",
       "WRITE_TO_BOT": "Open the bot in Telegram",

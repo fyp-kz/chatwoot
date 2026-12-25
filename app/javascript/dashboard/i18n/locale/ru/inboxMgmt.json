@@ -101,6 +101,7 @@
           "RESET_ERROR": "Не получилось создать новый секрет. Попробуйте ещё раз"
         },
         "CHANNEL_DOMAIN": {
+          "OPTIONAL_LABEL": "Адрес сайта, если есть",
           "LABEL": "Адрес сайта",
           "PLACEHOLDER": "Например: example.kz"
         },
