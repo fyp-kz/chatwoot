@@ -17,7 +17,7 @@ class Jeli::BusinessPreset
 
   def initialize(account, key, inbox, locale)
     # Файл читается при вызове: ошибка в нём не должна ломать запуск сервера.
-    presets = YAML.safe_load_file(FILE)
+    presets = YAML.safe_load_file(FILE, aliases: true)
     @caller = account
     @inbox = inbox
     @key = presets.key?(key.to_s) ? key.to_s : 'other'

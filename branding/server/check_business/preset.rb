@@ -4,7 +4,7 @@ require 'net/http'
 Rails.logger.level = :fatal
 
 PRESET = Jeli::BusinessPreset
-DATA_FILE = YAML.safe_load_file(PRESET::FILE)
+DATA_FILE = YAML.safe_load_file(PRESET::FILE, aliases: true)
 RUN = SecureRandom.hex(4)
 BOT = "#{SecureRandom.random_number(10**9) + 10**9}:check".freeze
 $failures = 0
