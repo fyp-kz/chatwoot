@@ -29,18 +29,19 @@ end
 check('мусор в CF-Connecting-IP: берём адрес узла', [address.call(PEER, 'abc'), address.call(PEER, nil)], [PEER, PEER])
 check('IPv6 считаем подсетью /64', address.call('2606:4700::1', '2001:db8:1:2:3:4:5:6'), '2001:db8:1:2::')
 
-# 30 человек за полчаса. Минуты не ждём: после каждых десяти стираем только минутный счётчик, получасовой копится.
+# 30 человек за полчаса, не всплеск: больше десяти в минуту получают 429, это проверяет signup.sh.
+# Минуты не ждём: после каждых десяти стираем только минутный счётчик, получасовой копится.
 codes = (1..30).flat_map do |i|
   Rack::Attack.cache.store.delete_matched('rack::attack:*/burst:203.0.113.9') if (i % 10).zero?
   person = { email: "#{tag}-p#{i}@gmail.com", password: pass }
   ['/api/v1/accounts.json', '/auth/sign_in', '/resend_confirmation', '/auth/password'].map { |path| [path, post(path, person, peer: PEER, client: '203.0.113.9')] }
 end
-check('30 человек за одним адресом: регистрация, вход, повтор письма, новый пароль', codes.tally,
+check('30 человек за полчаса с одного адреса: регистрация, вход, повтор письма, новый пароль', codes.tally,
       { ['/api/v1/accounts.json', 200] => 30, ['/auth/sign_in', 401] => 30, ['/resend_confirmation', 200] => 30, ['/auth/password', 200] => 30 })
 check('подбор пароля к одной почте', (1..11).map { |i| post('/auth/sign_in', { email: "#{tag}@gmail.com", password: "bad#{i}" }, peer: "203.0.113.#{20 + i}") }.last, 429)
 check('перебор одной почты в регистрации', (1..11).map { |i| post('/api/v1/accounts', { email: "#{tag}@gmail.com", password: 'x' }, peer: "203.0.113.#{40 + i}") }.last, 429)
 
-# Капча и закрытая регистрация: подмена только в этом процессе, настройки стенда не трогаем.
+# Капча (саму форму смотрит errors.mjs) и закрытая регистрация: подмена только в этом процессе, настройки стенда не трогаем.
 $captcha = $closed = false
 GlobalConfigService.singleton_class.prepend(Module.new do
   def load(key, default) = key == 'HCAPTCHA_SERVER_KEY' && $captcha ? 'test' : super

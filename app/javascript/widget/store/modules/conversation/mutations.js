@@ -1,5 +1,4 @@
 import { MESSAGE_TYPE } from 'widget/helpers/constants';
-import { findUndeliveredMessage } from './helpers';
 
 export const mutations = {
   clearConversations($state) {
@@ -8,30 +7,17 @@ export const mutations = {
     $state.pendingLabels = [];
   },
   pushMessageToConversation($state, message) {
-    const { id, status, message_type: type } = message;
-
+    const { id, status, message_type: type, echo_id: echoId } = message;
     const messagesInbox = $state.conversations;
-    const isMessageIncoming = type === MESSAGE_TYPE.INCOMING;
-    const isTemporaryMessage = status === 'in_progress';
 
-    if (!isMessageIncoming || isTemporaryMessage) {
-      messagesInbox[id] = message;
-      return;
-    }
+    // The request failed but its message already arrived over the websocket
+    const isUndelivered = type === MESSAGE_TYPE.INCOMING && status === 'failed';
+    if (isUndelivered && !messagesInbox[id]) return;
 
-    const [messageInConversation] = findUndeliveredMessage(
-      messagesInbox,
-      message
-    );
-    if (!messageInConversation) {
-      messagesInbox[id] = message;
-    } else {
-      // [VITE] instead of leaving undefined behind, we remove it completely
-      // remove the temporary message and replace it with the new message
-      // messagesInbox[messageInConversation.id] = undefined;
-      delete messagesInbox[messageInConversation.id];
-      messagesInbox[id] = message;
-    }
+    // [VITE] instead of leaving undefined behind, we remove it completely
+    // echo_id is the id of the temporary message this one replaces
+    if (echoId) delete messagesInbox[echoId];
+    messagesInbox[id] = message;
   },
 
   updateAttachmentMessageStatus($state, { message, tempId }) {

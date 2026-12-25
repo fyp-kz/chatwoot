@@ -1,6 +1,6 @@
 // Главный путь целиком. Канал приносит connect, остальное у Telegram и чата общее.
 import {
-  accountOf, change, check, confirm, describe, finish, letter, mail, mark, phone, rails, reply, RUN, seconds, shot, signup, sql, step, until, BUSINESS,
+  accountOf, change, check, confirm, describe, finish, letter, letters, mail, mark, phone, rails, reply, RUN, seconds, shot, signup, sql, step, until, BUSINESS,
 } from './lib.mjs';
 
 // 1: часы работы как есть, 2: сейчас открыто, 3: сейчас закрыто, а кабинет пришёл с казахской рекламы.
@@ -49,6 +49,8 @@ export const run = async ({ connect, ask, received }) => {
     account = accountOf(email);
     const { id } = account;
     check('кабинет русский, название и вид бизнеса сохранены', account.locale === 10 && account.name === BUSINESS && account.custom_attributes.business_type === 'shop', account);
+    const [owner] = sql(`SELECT name, display_name FROM users WHERE email = '${email}'`);
+    check('клиентам видно название бизнеса, а не имя из почты', owner.display_name === BUSINESS, owner);
     const [filled] = sql(`SELECT (SELECT count(*) FROM labels WHERE account_id = ${id}) AS labels,
       (SELECT count(*) FROM canned_responses WHERE account_id = ${id}) AS canned, (SELECT count(*) FROM automation_rules WHERE account_id = ${id}) AS rules`);
     check('наполнение есть сразу после вида бизнеса', filled.labels >= 5 && filled.canned >= 8 && filled.rules >= 3, filled);
@@ -94,7 +96,8 @@ export const run = async ({ connect, ask, received }) => {
   await step('главная кабинета', async () => {
     await page.goto(`${process.env.FRONTEND_URL}/app`);
     await page.waitForURL('**/dashboard');
-    await page.waitForTimeout(2500);
+    const [{ name }] = sql(`SELECT name FROM contacts WHERE account_id = ${account.id}`);
+    await page.getByText(name.trim()).filter({ visible: true }).first().waitFor();
     await shot(page, 'home');
   });
 
@@ -107,10 +110,14 @@ export const run = async ({ connect, ask, received }) => {
     check('воронка: метки рекламы дошли', JSON.stringify(Object.entries(report.accounts[0].labels).sort()) === JSON.stringify(Object.entries(labels).sort()), report.accounts[0].labels);
     const source = { utm_source: labels.utm_source, utm_medium: labels.utm_medium, utm_campaign: labels.utm_campaign, ...report.totals };
     check('воронка: по рекламе та же одна строка', report.by_source.length === 1 && Object.entries(source).every(([name, value]) => report.by_source[0][name] === value), report.by_source);
+    // Кнопка «Старт» приходит раньше и сообщением клиента не считается
+    const [asked] = sql(`SELECT created_at FROM messages WHERE account_id = ${account.id} AND content = '${QUESTION}'`);
+    check('воронка: первым сообщением взят вопрос клиента', Math.abs(Date.parse(`${asked.created_at}Z`) - Date.parse(report.accounts[0].first_message_in)) < 2, [asked, report.accounts[0]]);
     steps.forEach(name => {
       const at = Date.parse(report.accounts[0][name]);
       check(`воронка: ${name} совпал с прогоном`, times[name] && at >= times[name][0] && at <= times[name][1], [report.accounts[0][name], times[name]]);
     });
   }
+  await step('письма без английского', letters);
   await finish();
 };

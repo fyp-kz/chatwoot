@@ -1,5 +1,6 @@
 # Воронка новых кабинетов: берём созданные в период, шаги считаем до сегодня. Всё из базы, отдельной таблицы нет.
-# Шаг засчитан только по своему событию. Имён, телефонов и текста в ответе нет.
+# Шаг засчитан только по своему событию. Кнопка «Старт» в Telegram присылает /start: это ещё не сообщение клиента.
+# Имён, телефонов и текста в ответе нет.
 #   Jeli::Funnel.report(from: 7.days.ago, to: Time.current)
 module Jeli::Funnel
   STEPS = {
@@ -11,7 +12,8 @@ module Jeli::Funnel
     channel_connected: 'SELECT MIN(inboxes.created_at) FROM inboxes WHERE inboxes.account_id = accounts.id',
     first_message_in: <<~SQL.squish,
       SELECT messages.created_at FROM messages
-      WHERE messages.account_id = accounts.id AND messages.message_type = 0 ORDER BY messages.created_at LIMIT 1
+      WHERE messages.account_id = accounts.id AND messages.message_type = 0
+        AND messages.content IS DISTINCT FROM '/start' ORDER BY messages.created_at LIMIT 1
     SQL
     first_reply_out: <<~SQL.squish
       SELECT messages.created_at FROM messages

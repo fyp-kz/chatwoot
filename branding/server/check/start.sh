@@ -121,6 +121,8 @@ req "$agent" POST "$W" '{"phone":"87011234567"}'; ok "сотрудник не п
 req "$other" POST "$W" '{"phone":"87011234567"}'; ok "чужой человек" "$code" 404
 for _ in 1 2 3 4; do req "$owner" POST "$W" '{"phone":"8701"}'; done; ok "десятая заявка за день ещё проходит" "$code $(get .error_code)" "422 phone_invalid"
 req "$owner" POST "/api/v1/accounts/${a}x/jeli/whatsapp_request" '{"phone":"87011234567"}'; ok "одиннадцатая нет, другая запись номера кабинета не помогает" "$code $(get .error_code)" "429 rate_limited"
+req "$owner" GET "$A"; ok "кабинет помнит заявку и остальное" "$(get '.custom_attributes | [.whatsapp_request.phone, (keys | length > 1)] | @csv')" '"+77011234569",true'
+req "$owner" PATCH "$A" "{}"; ok "и после сохранения настроек" "$(get '.custom_attributes | [.whatsapp_request.phone, (keys | length > 1)] | @csv')" '"+77011234569",true'
 
 echo "Внутри приложения"
 "$stand" "$n" rails "$cleanup"'
@@ -134,6 +136,7 @@ begin
 
   c = cabinet.call("В", run)
   owner = person.call("c", c, :administrator)
+  owner.update!(name: owner.email.split("@").first.tr("-", " ").capitalize)
   web = ActionDispatch::Integration::Session.new(Rails.application)
   web.host! URI(ENV["FRONTEND_URL"]).host
   call = lambda do |verb, path, body|
@@ -147,12 +150,21 @@ begin
   Jeli::BusinessPreset.define_singleton_method(:apply) { |account:, key:, inbox: nil, locale: "ru"| calls << [account.id, key, inbox&.id, locale]; raise "сбой наполнения" }
   status, = call.(:patch, "#{c.id}/onboarding", { onboarding_step: "account_details", name: c.name, business_type: "beauty" })
   check.("сбой наполнения не мешает первому входу", [status, c.reload.custom_attributes["onboarding_step"]], [200, "inbox_setup"])
+  check.("имя из почты: клиентам видно название бизнеса", owner.reload.available_name, c.name)
+  check.("настоящее имя не тронуто", a.administrators.first.display_name, nil)
   status, body = call.(:post, "#{c.id}/inboxes", { name: "Чат", channel: { type: "web_widget" } })
   check.("сбой наполнения не мешает каналу", [status, c.inboxes.count], [200, 1])
   check.("наполнение вызвано без канала, потом с ним", calls, [[c.id, "beauty", nil, "kk"], [c.id, "beauty", body["id"], "kk"]])
   d = cabinet.call("Г")
   Channel::WebWidget.create!(account: d).then { |w| Inbox.create!(account: d, channel: w, name: "Чат") }
   check.("без вида бизнеса наполнения нет", calls.size, 2)
+  # Кабинет старше первого входа: вида бизнеса нет, но новый канал виден всем сотрудникам
+  person.call("c2", c, :agent)
+  c.reload.update!(custom_attributes: c.custom_attributes.except("business_type"))
+  status, body = call.(:post, "#{c.id}/inboxes", { name: "Чат 2", channel: { type: "web_widget" } })
+  check.("старый кабинет: канал видят все", [status, Inbox.find_by(id: body["id"])&.members&.count], [200, 2])
+  Inbox.find_by(id: body["id"])&.destroy! # дальше считаем каналы этого кабинета
+  c.update!(custom_attributes: c.custom_attributes.merge("business_type" => "beauty"))
 
   # setWebhook: отказ и обрыв, getMe: испорченный ответ
   real = HTTParty.method(:post)
@@ -180,10 +192,11 @@ begin
   ENV["JELI_TEAM_EMAIL"] = "#{run}@jeli.test"
   2.times { call.(:post, "#{c.id}/jeli/whatsapp_request", { phone: "+7 705 000 00 01" }) }
 
-  # Воронка. А прошёл всё; В: вход и канал, ответ только заметкой и роботом; Д: лишь регистрация, но с каналом; Г без меток.
+  # Воронка. А прошёл всё; В: вход и канал, от клиента только «Старт», ответ только заметкой и роботом; Д: лишь регистрация, но с каналом; Г без меток.
   contact = ContactInboxWithContactBuilder.new(inbox: c.inboxes.first, contact_attributes: { name: "Гость" }).perform
   talk = Conversation.create!(account: c, inbox: c.inboxes.first, contact: contact.contact, contact_inbox: contact)
   talk.messages.create!(account: c, inbox: talk.inbox, message_type: :outgoing, private: true, sender: owner, content: "заметка")
+  talk.messages.create!(account: c, inbox: talk.inbox, message_type: :incoming, sender: contact.contact, content: "/start")
   talk.messages.create!(account: c, inbox: talk.inbox, message_type: :outgoing, content: "робот")
   e = cabinet.call("Д", "#{run}-2")
   person.call("e", e, :administrator, false)

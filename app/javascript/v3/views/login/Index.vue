@@ -221,6 +221,7 @@ export default {
         });
     },
     submitFormLogin() {
+      this.v$.credentials.email.$touch();
       if (this.v$.credentials.email.$invalid && !this.email) {
         this.showAlertMessage(this.$t('LOGIN.EMAIL.ERROR'));
         return;
@@ -371,7 +372,7 @@ export default {
         </div>
         <form class="space-y-5" @submit.prevent="submitFormLogin">
           <FormInput
-            v-model="credentials.email"
+            v-model.trim="credentials.email"
             name="email_address"
             type="text"
             data-testid="email_input"
@@ -380,7 +381,8 @@ export default {
             :label="$t('LOGIN.EMAIL.LABEL')"
             :placeholder="$t('LOGIN.EMAIL.PLACEHOLDER')"
             :has-error="v$.credentials.email.$error"
-            @input="v$.credentials.email.$touch"
+            :error-message="$t('LOGIN.EMAIL.ERROR')"
+            @blur="credentials.email && v$.credentials.email.$touch()"
           />
           <FormInput
             v-model="credentials.password"

@@ -25,6 +25,9 @@ const loadState = ref('loading'); // loading | ready | failed
 const isFinishing = ref(false);
 
 const businessName = computed(() => currentAccount.value?.name || '');
+const whatsappPhone = computed(
+  () => currentAccount.value?.custom_attributes?.whatsapp_request?.phone || ''
+);
 const findInbox = type =>
   inboxes.value.find(({ channel_type: channelType }) => channelType === type);
 const telegramInbox = computed(() => findInbox(INBOX_TYPES.TELEGRAM));
@@ -59,10 +62,12 @@ const channels = computed(() => [
     key: 'whatsapp',
     icon: 'i-woot-whatsapp',
     title: t('START.CHANNELS.WHATSAPP'),
-    text: t('START.CHANNELS.WHATSAPP_TEXT'),
+    text: whatsappPhone.value
+      ? t('START.CHANNELS.WHATSAPP_SENT')
+      : t('START.CHANNELS.WHATSAPP_TEXT'),
     isConnected: false,
     heading: t('START.WHATSAPP.TITLE'),
-    subtitle: t('START.WHATSAPP.SUBTITLE'),
+    subtitle: whatsappPhone.value ? '' : t('START.WHATSAPP.SUBTITLE'),
   },
 ]);
 
@@ -76,8 +81,12 @@ const isConnected = computed(() =>
 
 const load = async () => {
   loadState.value = 'loading';
-  const isLoaded = await store.dispatch('inboxes/get');
-  loadState.value = isLoaded ? 'ready' : 'failed';
+  const [isLoaded] = await Promise.all([
+    store.dispatch('inboxes/get'),
+    // При открытии по прямому адресу кабинет ещё не загружен, а шагам нужно его название.
+    businessName.value || store.dispatch('accounts/get', { silent: true }),
+  ]);
+  loadState.value = isLoaded && businessName.value ? 'ready' : 'failed';
 };
 onMounted(load);
 
@@ -91,22 +100,14 @@ watch(
 
 const open = channel => router.push({ query: channel ? { channel } : {} });
 
-const finish = async conversationId => {
+const finish = async (name, params) => {
   if (isFinishing.value) return;
   isFinishing.value = true;
   try {
     await finishOnboarding({ onboarding_step: 'inbox_setup' });
     // Охранник маршрутов смотрит на шаг в профиле, поэтому обновляем его до перехода.
     await store.dispatch('setUser');
-    const params = { accountId: accountId.value };
-    router.push(
-      conversationId
-        ? {
-            name: 'inbox_conversation',
-            params: { ...params, conversation_id: conversationId },
-          }
-        : { name: 'home', params }
-    );
+    router.push({ name, params: { accountId: accountId.value, ...params } });
   } catch {
     useAlert(t('START.CONNECTION_ERROR'));
   } finally {
@@ -159,16 +160,19 @@ const finish = async conversationId => {
       :business-name="businessName"
       :account-id="accountId"
       :is-finishing="isFinishing"
-      @reply="finish"
+      @reply="finish('inbox_conversation', { conversation_id: $event })"
     />
     <ChatSetup
       v-else-if="current?.key === 'chat'"
       :inbox="chatInbox"
       :business-name="businessName"
       :is-finishing="isFinishing"
-      @reply="finish"
+      @reply="finish('inbox_conversation', { conversation_id: $event })"
     />
-    <WhatsappRequest v-else-if="current?.key === 'whatsapp'" />
+    <WhatsappRequest
+      v-else-if="current?.key === 'whatsapp'"
+      :requested-phone="whatsappPhone"
+    />
 
     <div v-else class="mt-6 space-y-3">
       <button
@@ -206,6 +210,15 @@ const finish = async conversationId => {
       <p class="px-4 text-sm text-n-slate-11">
         {{ t('START.CHANNELS.INSTAGRAM') }}
       </p>
+      <NextButton
+        type="button"
+        slate
+        ghost
+        class="!h-11"
+        :label="t('START.CHANNELS.OTHER')"
+        :disabled="isFinishing"
+        @click="finish('settings_inbox_new')"
+      />
     </div>
 
     <NextButton
@@ -217,7 +230,7 @@ const finish = async conversationId => {
       class="w-full mt-8"
       :label="isConnected ? t('START.TO_DASHBOARD') : t('START.LATER')"
       :disabled="isFinishing"
-      @click="finish()"
+      @click="finish('home')"
     />
   </OnboardingLayout>
 </template>

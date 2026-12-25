@@ -48,6 +48,7 @@ import ColorPicker from 'dashboard/components-next/colorpicker/ColorPicker.vue';
 import SelectInput from 'dashboard/components-next/select/Select.vue';
 import Widget from 'dashboard/modules/widget-preview/components/Widget.vue';
 import AccessToken from 'dashboard/routes/dashboard/settings/profile/AccessToken.vue';
+import CopyButton from 'dashboard/routes/dashboard/onboarding/inbox-setup/CopyButton.vue';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { META_RESTRICTION_STATUS_URL } from 'dashboard/constants/globals';
 
@@ -57,6 +58,7 @@ export default {
     BotConfiguration,
     CollaboratorsPage,
     ConfigurationPage,
+    CopyButton,
     VoiceConfigurationPage,
     WhatsappCallingPage,
     CustomerSatisfactionPage,
@@ -423,6 +425,23 @@ export default {
           FEATURE_FLAGS.WHATSAPP_MANUAL_TRANSFER
         )
       );
+    },
+    customerLink() {
+      if (this.isAWebWidgetInbox && this.inbox.website_token) {
+        return {
+          title: this.$t('START.CHAT.LINK_TITLE'),
+          text: this.$t('START.CHAT.LINK_TEXT'),
+          url: `${window.location.origin}/chat/${this.inbox.website_token}`,
+        };
+      }
+      if (this.isATelegramChannel && this.inbox.bot_name) {
+        return {
+          title: this.$t('START.TELEGRAM.LINK_TITLE'),
+          text: this.$t('START.TELEGRAM.SHARE'),
+          url: `https://t.me/${this.inbox.bot_name}`,
+        };
+      }
+      return null;
     },
     widgetBuilderStorageKey() {
       return `${LOCAL_STORAGE_KEYS.WIDGET_BUILDER}${this.inbox.id}`;
@@ -874,6 +893,20 @@ export default {
               'max-w-4xl': !isAWebWidgetInbox,
             }"
           >
+            <div v-if="customerLink" class="mb-6" data-testid="customer-link">
+              <h2 class="text-heading-3 text-n-slate-12">
+                {{ customerLink.title }}
+              </h2>
+              <p class="mt-1 text-sm text-n-slate-11">
+                {{ customerLink.text }}
+              </p>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <span class="min-w-0 text-sm break-all text-n-slate-12">
+                  {{ customerLink.url }}
+                </span>
+                <CopyButton :value="customerLink.url" />
+              </div>
+            </div>
             <div class="flex flex-col gap-1 items-start mb-4">
               <label class="text-heading-3 text-n-slate-12">
                 {{ $t('INBOX_MGMT.ADD.WEBSITE_CHANNEL.CHANNEL_AVATAR.LABEL') }}

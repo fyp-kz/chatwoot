@@ -114,6 +114,21 @@ export const shot = async (page, name) => {
   texts.filter(words).forEach(text => fail(`английский на экране: «${text.slice(0, 120)}» (${file})`));
 };
 
+// Все письма прогона: и тема, и видимый текст.
+export const letters = async () => {
+  const { messages } = await (await fetch(`${MAIL_URL}/api/v1/messages?limit=200`)).json();
+  if (!messages.length) throw new Error('писем нет');
+  const page = await phone();
+  for (const { ID, Subject } of messages) {
+    const { HTML, Text } = await (await fetch(`${MAIL_URL}/api/v1/message/${ID}`)).json();
+    await page.setContent(HTML || `<pre></pre><p>${Text}</p>`);
+    const texts = [Subject, ...(await english(page))];
+    console.log(`     письмо: ${Subject}`);
+    texts.filter(words).forEach(text => fail(`английский в письме «${Subject}»: «${text.slice(0, 120)}»`));
+  }
+  await page.context().close();
+};
+
 let browser;
 // Новый человек или новое устройство. Окна, открытые из страницы, тоже под присмотром.
 export const phone = async (options = {}) => {

@@ -3,6 +3,7 @@ import { ref, computed, reactive, watch, nextTick } from 'vue';
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength, email } from '@vuelidate/validators';
 import { useStore } from 'vuex';
+import { useTimeoutFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import VueHcaptcha from '@hcaptcha/vue3-hcaptcha';
@@ -15,6 +16,7 @@ import { register } from '../../../../../api/auth';
 import { rememberSignupEmail } from '../../../../../helpers/signupHelper';
 
 const MIN_PASSWORD_LENGTH = 6;
+const CAPTCHA_WAIT = 12000;
 // К какому полю относится ошибка сервера; остальные показываем у кнопки.
 const ERROR_FIELDS = {
   email_taken: 'email',
@@ -31,6 +33,7 @@ const hCaptcha = ref(null);
 const form = ref(null);
 const serverError = ref(null); // { code, field, message }
 const isSignupInProgress = ref(false);
+let captchaState = 'loading'; // loading | ready | failed
 
 const credentials = reactive({
   email: window.history.state?.email || '',
@@ -140,6 +143,31 @@ const performRegistration = async () => {
   }
 };
 
+const showCaptchaError = () => {
+  isSignupInProgress.value = false;
+  credentials.hCaptchaClientResponse = '';
+  serverError.value = { field: '', message: t('REGISTER.API.CAPTCHA_ERROR') };
+};
+
+// Ждём только загрузку и ответ hCaptcha: открытое задание человек решает без спешки.
+const { start: startCaptchaWait, stop: stopCaptchaWait } = useTimeoutFn(
+  () => {
+    showCaptchaError();
+    if (captchaState === 'ready') hCaptcha.value.reset();
+  },
+  CAPTCHA_WAIT,
+  { immediate: false }
+);
+
+const runCaptcha = () => {
+  if (captchaState === 'failed') {
+    showCaptchaError();
+    return;
+  }
+  startCaptchaWait();
+  if (captchaState === 'ready') hCaptcha.value.execute();
+};
+
 const submit = () => {
   if (isSignupInProgress.value) return;
   serverError.value = null;
@@ -150,18 +178,40 @@ const submit = () => {
   }
   isSignupInProgress.value = true;
   if (globalConfig.value.hCaptchaSiteKey) {
-    hCaptcha.value.execute();
+    runCaptcha();
   } else {
     performRegistration();
   }
 };
 
+const onCaptchaRendered = () => {
+  captchaState = 'ready';
+  if (isSignupInProgress.value) hCaptcha.value.execute();
+};
+
 const onRecaptchaVerified = token => {
+  stopCaptchaWait();
+  // Ответ пришёл после отказа: без нового нажатия кабинет не создаём.
+  if (!isSignupInProgress.value) return;
   credentials.hCaptchaClientResponse = token;
   performRegistration();
 };
 
-const onCaptchaError = () => {
+// Компонент капчи после ошибки сбрасывает себя сам.
+const onCaptchaError = code => {
+  stopCaptchaWait();
+  if (captchaState === 'loading') captchaState = 'failed';
+  if (!isSignupInProgress.value) return;
+  // Человек сам закрыл задание или не успел: это не сбой загрузки.
+  if (['challenge-closed', 'challenge-expired'].includes(code)) {
+    isSignupInProgress.value = false;
+  } else {
+    showCaptchaError();
+  }
+};
+
+const onCaptchaClosed = () => {
+  stopCaptchaWait();
   isSignupInProgress.value = false;
   credentials.hCaptchaClientResponse = '';
   hCaptcha.value.reset();
@@ -226,10 +276,12 @@ const onCaptchaError = () => {
         size="invisible"
         :sitekey="globalConfig.hCaptchaSiteKey"
         @verify="onRecaptchaVerified"
+        @rendered="onCaptchaRendered"
+        @opened="stopCaptchaWait"
         @error="onCaptchaError"
-        @expired="onCaptchaError"
-        @challenge-expired="onCaptchaError"
-        @closed="onCaptchaError"
+        @expired="onCaptchaClosed"
+        @challenge-expired="onCaptchaClosed"
+        @closed="onCaptchaClosed"
       />
       <div
         v-if="serverError && !serverError.field"
