@@ -1,11 +1,11 @@
 {
   "INTEGRATION_APPS": {
     "FETCHING": "Загрузка интеграций",
-    "NO_HOOK_CONFIGURED": "В этой учетной записи не настроено ни одной {integrationId} интеграции.",
+    "NO_HOOK_CONFIGURED": "{integrationId} пока не подключён.",
     "HEADER": "Приложения",
-    "COUNT": "{n} integration | {n} integrations",
+    "COUNT": "Приложений: {n}",
     "SEARCH_PLACEHOLDER": "Поиск...",
-    "NO_RESULTS": "No results found matching your search",
+    "NO_RESULTS": "Ничего не нашли",
     "STATUS": {
       "ENABLED": "Включено",
       "DISABLED": "Выключено"
@@ -28,7 +28,7 @@
       "CANCEL_BUTTON_TEXT": "Отменить",
       "API": {
         "SUCCESS_MESSAGE": "Вебхук удален",
-        "ERROR_MESSAGE": "Не удается соединиться с сервером Woot, попробуйте позже"
+        "ERROR_MESSAGE": "Не получилось связаться с сервером. Проверьте интернет и попробуйте ещё раз."
       }
     },
     "LIST": {
@@ -42,16 +42,16 @@
     "ADD": {
       "FORM": {
         "INBOX": {
-          "LABEL": "Выбрать \"Входящий\" канал",
-          "PLACEHOLDER": "Выбрать \"Входящий\" канал"
+          "LABEL": "Выберите канал",
+          "PLACEHOLDER": "Выберите канал"
         },
         "SUBMIT": "Создать",
-        "VALIDATING_OPENAI": "Validating with OpenAI...",
+        "VALIDATING_OPENAI": "Проверяем ключ OpenAI…",
         "CANCEL": "Отменить"
       },
       "API": {
         "SUCCESS_MESSAGE": "Вебхук для интеграции успешно добавлен",
-        "ERROR_MESSAGE": "Не удается соединиться с сервером Woot, попробуйте позже"
+        "ERROR_MESSAGE": "Не получилось связаться с сервером. Проверьте интернет и попробуйте ещё раз."
       }
     },
     "CONNECT": {

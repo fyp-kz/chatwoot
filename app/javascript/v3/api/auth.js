@@ -9,6 +9,7 @@ import {
   getLoginRedirectURL,
   getCredentialsFromEmail,
 } from '../helpers/AuthHelper';
+import { getAttribution } from '../helpers/signupHelper';
 
 export const login = async ({
   ssoAccountId,
@@ -66,6 +67,8 @@ export const register = async creds => {
       user_full_name: fullName,
       email: creds.email,
       password: creds.password,
+      locale: 'ru',
+      signup_attribution: getAttribution(),
       h_captcha_client_response: creds.hCaptchaClientResponse,
     });
     return response.data;

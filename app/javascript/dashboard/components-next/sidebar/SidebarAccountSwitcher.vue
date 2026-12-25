@@ -124,7 +124,7 @@ const emitNewAccount = () => {
                 {{
                   account.custom_role_id
                     ? account.custom_role.name
-                    : account.role
+                    : t(`AGENT_MGMT.AGENT_TYPES.${account.role.toUpperCase()}`)
                 }}
               </span>
             </div>

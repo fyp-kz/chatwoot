@@ -112,7 +112,7 @@ onUnmounted(() => {
       <DropdownMenu
         v-if="showActionsDropdown"
         :menu-items="actionMenuItems"
-        class="mt-1 ltr:right-0 rtl:left-0 top-full"
+        class="mt-1 ltr:left-0 rtl:right-0 xl:ltr:left-auto xl:ltr:right-0 xl:rtl:right-auto xl:rtl:left-0 top-full"
         @action="handleActionClick"
       />
     </div>

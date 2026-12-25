@@ -1,5 +1,6 @@
 <script>
 import { formatDate } from 'shared/helpers/DateHelper';
+import { dateFormat } from 'shared/helpers/timeHelper';
 
 export default {
   props: {
@@ -10,11 +11,15 @@ export default {
   },
   computed: {
     formattedDate() {
-      return formatDate({
+      const text = formatDate({
         date: this.date,
         todayText: this.$t('TODAY'),
         yesterdayText: this.$t('YESTERDAY'),
       });
+      // `date` is the English key messages are grouped by, not a display text
+      return text === this.date
+        ? dateFormat(new Date(this.date) / 1000, 'MMM dd, yyyy')
+        : text;
     },
   },
 };

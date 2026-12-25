@@ -8,9 +8,9 @@
     "CLOSE": "Закрыть",
     "BETA": "Бета",
     "BETA_DESCRIPTION": "Эта функция находится в бета-версии и может измениться по мере её улучшения.",
-    "ACCEPT": "Accept",
+    "ACCEPT": "Принять",
     "DISCARD": "Сбросить",
-    "PREFERRED": "Preferred"
+    "PREFERRED": "Предпочтительно"
   },
   "CHOICE_TOGGLE": {
     "YES": "Да",

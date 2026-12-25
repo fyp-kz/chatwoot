@@ -1,5 +1,7 @@
+import { shallowRef } from 'vue';
+import ru from 'date-fns/locale/ru';
 import {
-  format,
+  format as formatInEnglish,
   isSameYear,
   isThisYear,
   isToday,
@@ -8,6 +10,46 @@ import {
   formatDistanceToNow,
   differenceInDays,
 } from 'date-fns';
+
+// Only Russian is localized; every other interface locale keeps English dates.
+const locale = shallowRef();
+
+/**
+ * Sets the interface locale used by all helpers below.
+ * @param {string} name - Interface locale, e.g. 'ru'.
+ */
+export const setTimeLocale = name => {
+  locale.value = name === 'ru' ? ru : undefined;
+};
+
+// 'MMM d, h:mm a' reads as 'd MMM, HH:mm' in Russian.
+export const format = (date, pattern) =>
+  locale.value
+    ? formatInEnglish(
+        date,
+        pattern
+          .replace(
+            /([LM]{3,4}) dd?(?:,? (y+))?/,
+            (_, month, year = '') => `d ${month.replace(/L/g, 'M')} ${year}`
+          )
+          .replace(' ,', ',')
+          .replace(/hh?[:.]mm ?a+/, 'HH:mm')
+          .trim(),
+        { locale: locale.value }
+      )
+    : formatInEnglish(date, pattern);
+
+const shortRussianTimestamp = (time, withAgo) => {
+  if (time === 'меньше минуты назад') return 'сейчас';
+  const short = time
+    .replace(/^(около|больше|почти) /, '')
+    .replace(/ минут[ауы]? назад$/, ' мин назад')
+    .replace(/ час(а|ов)? назад$/, ' ч назад')
+    .replace(/ (день|дня|дней) назад$/, ' дн. назад')
+    .replace(/ месяц(а|ев)? назад$/, ' мес. назад')
+    .replace(/ (год|года|лет) назад$/, ' г. назад');
+  return withAgo ? short : short.replace(/ назад$/, '');
+};
 
 /**
  * Formats a Unix timestamp into a human-readable time format.
@@ -59,7 +101,10 @@ export const relativeDayTimestamp = (time, yesterdayLabel) => {
  */
 export const dynamicTime = time => {
   const unixTime = fromUnixTime(time);
-  return formatDistanceToNow(unixTime, { addSuffix: true });
+  return formatDistanceToNow(unixTime, {
+    addSuffix: true,
+    locale: locale.value,
+  });
 };
 
 /**
@@ -89,6 +134,7 @@ export const dateFormat = (time, df = 'MMM d, yyyy') => {
  * @returns {string} Shortened time description.
  */
 export const shortTimestamp = (time, withAgo = false) => {
+  if (locale.value) return shortRussianTimestamp(time, withAgo);
   // This function takes a time string and converts it to a short time string
   // with the following format: 1m, 1h, 1d, 1mo, 1y
   // The function also takes an optional boolean parameter withAgo

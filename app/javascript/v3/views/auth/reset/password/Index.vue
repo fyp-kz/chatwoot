@@ -15,7 +15,7 @@ export default {
   },
   data() {
     return {
-      credentials: { email: '' },
+      credentials: { email: window.history.state?.email || '' },
       resetPassword: {
         message: '',
         showLoading: false,
@@ -64,10 +64,10 @@ export default {
 
 <template>
   <div
-    class="flex flex-col justify-center w-full min-h-screen py-12 bg-n-brand/5 dark:bg-n-background sm:px-6 lg:px-8"
+    class="flex flex-col justify-center w-full min-h-screen px-4 py-12 bg-n-brand/5 dark:bg-n-background sm:px-6 lg:px-8"
   >
     <form
-      class="bg-white shadow sm:mx-auto sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-11 sm:shadow-lg sm:rounded-lg"
+      class="bg-white shadow sm:mx-auto sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-5 sm:p-11 sm:shadow-lg rounded-lg"
       @submit.prevent="submit"
     >
       <h1
@@ -84,6 +84,9 @@ export default {
         <FormInput
           v-model="credentials.email"
           name="email_address"
+          type="email"
+          autocomplete="email"
+          :label="$t('RESET_PASSWORD.EMAIL.LABEL')"
           :has-error="v$.credentials.email.$error"
           :error-message="$t('RESET_PASSWORD.EMAIL.ERROR')"
           :placeholder="$t('RESET_PASSWORD.EMAIL.PLACEHOLDER')"
@@ -101,8 +104,11 @@ export default {
       </div>
       <p class="mt-4 -mb-1 text-sm text-n-slate-11">
         {{ $t('RESET_PASSWORD.GO_BACK_TO_LOGIN') }}
-        <router-link to="/auth/login" class="text-link text-n-brand">
-          {{ $t('COMMON.CLICK_HERE') }}.
+        <router-link
+          to="/app/login"
+          class="inline-flex items-center min-h-11 px-1 text-link"
+        >
+          {{ $t('LOGIN.SUBMIT') }}
         </router-link>
       </p>
     </form>
