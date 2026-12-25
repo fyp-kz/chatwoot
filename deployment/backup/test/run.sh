@@ -21,14 +21,16 @@ export SMTP_ADDRESS='' SMTP_PORT='' SMTP_USERNAME='' SMTP_PASSWORD='' SMTP_DOMAI
   FIREBASE_PROJECT_ID='' FIREBASE_CREDENTIALS='' ENABLE_ACCOUNT_SIGNUP=false
 
 export MAX_HOURS=0.1   # зависшая копия или восстановление прервётся через 6 минут, а не через 6 часов
-limit=$(command -v timeout > /dev/null && echo 'timeout -k 10 300' || true)   # на Mac такой команды нет, там предела у compose нет
+limit=$(timeout -k 10 300 true > /dev/null 2>&1 && echo 'timeout -k 10 300' || true)   # на Mac команды нет или она другая, там предела у compose нет
 dc() { $limit docker compose --progress quiet --project-directory . -f docker-compose.coolify.yaml -f $here/test/compose.yaml -p "$@"; }
 db() { dc "$1" exec -T postgres psql -qAtX -U postgres -d chatwoot -c "$2"; }
 rails() { dc "$1" run --rm -T --no-deps -e TEST_PASSWORD "${@:3}" rails bundle exec rails runner "$2" 2>> "$tmp/log"; }
 left() { { docker ps -aq --filter name=jeli-backup-3; docker volume ls -q --filter name=jeli-backup-3; docker network ls -q --filter name=jeli-backup-3; } | wc -l | tr -d ' '; }
+exec 3>&1 4>&2
 cleanup() {
   code=$?
   trap - EXIT
+  exec >&3 2>&4   # упали внутри команды с перенаправлением: иначе причина уходит в удаляемый журнал
   [ $code = 0 ] || tail -n 30 "$tmp/log" >&2
   docker rm -f "jeli-backup-$src" "jeli-backup-$dst" > /dev/null 2>&1 || true
   for p in $src $dst; do dc $p down -v --remove-orphans -t 2 > /dev/null 2>&1 || true; done
