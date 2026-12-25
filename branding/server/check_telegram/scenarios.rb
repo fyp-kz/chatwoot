@@ -413,15 +413,17 @@ when 'inbound'
     Message.prepend(Module.new do
       define_method(:update!) { |*args, **opts| down ? raise(ActiveRecord::ConnectionNotEstablished) : super(*args, **opts) }
     end)
-    raised = begin
+    waiting = -> { Sidekiq::ScheduledSet.new.count { |job| job.item['wrapped'] == 'Webhooks::TelegramEventsJob' } }
+    before = waiting.call
+    begin
       deliver(edits.last)
-      false
     rescue ActiveRecord::ConnectionNotEstablished
-      true
+      nil # сток падает: повтор остаётся за Sidekiq
     end
+    retried = waiting.call == before + 1
     down = false
     edits.reverse_each { |edit| deliver(edit) }
-    expect([raised, row.reload.content], [true, 'вторая'])
+    expect([retried, row.reload.content], [true, 'вторая'])
   end
   check('unknown content is named') do
     poll = receive(130, nil, 1, poll: { question: 'Когда?', options: [{ text: 'Утром' }, { text: 'Вечером' }] })
