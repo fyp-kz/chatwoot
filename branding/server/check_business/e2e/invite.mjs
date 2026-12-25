@@ -113,6 +113,7 @@ User.find_by!(email: 'owner@jeli.test').update!(name: 'Дана')
 other = User.new(name: 'Марат', email: '${people.neighbour}', password: ENV.fetch('STAND_PASSWORD'))
 other.skip_confirmation!
 other.save!
+Jeli::MailboxProof.prove(other)
 second = Account.create!(name: 'Другой кабинет', locale: 'ru')
 AccountUser.create!(account: second, user: other, role: :administrator, active_at: Time.current)
 # Завела кабинет и не подтвердила почту
@@ -123,6 +124,7 @@ AccountUser.create!(account: Account.create!(name: 'Кабинет Сауле', 
 erlan = User.new(name: 'Ерлан', email: '${people.kazakh}', password: ENV.fetch('STAND_PASSWORD'))
 erlan.skip_confirmation!
 erlan.save!
+Jeli::MailboxProof.prove(erlan)
 raise 'apply' unless Jeli::BusinessPreset.apply(account: account, key: 'shop')
 channel = Channel::Telegram.create!(account: account, bot_token: '${bot}')
 inbox = Inbox.create!(account: account, channel: channel, name: 'Telegram')
