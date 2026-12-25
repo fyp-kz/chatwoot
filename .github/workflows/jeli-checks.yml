@@ -1,9 +1,8 @@
 # Тяжёлые проверки доставки и копий на машинах GitHub: своя база, свой Redis, ненастоящий Telegram, ключей нет.
 # Итог читать в журнале шага: красный шаг не роняет запуск, чтобы не слать письмо на каждую пробу.
 name: Jeli checks
+# Только вручную: частые запуски по отправке ветки GitHub заблокировал (25.12.2026).
 on:
-  push:
-    branches: ['auto/3-ci*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +26,8 @@ jobs:
           - { name: delivery-2, run: python3 branding/server/check_delivery/run.py }
           - { name: delivery-3, run: python3 branding/server/check_delivery/run.py }
           - { name: delivery-stock, run: python3 branding/server/check_delivery/run.py --stock }
+          - { name: widget, run: bash branding/server/check_widget/run.sh }
+          - { name: load, run: python3 branding/server/check_load/load.py }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -40,5 +41,7 @@ jobs:
         if: always()
         with:
           name: ${{ matrix.name }}
-          path: ~/qa-out/**/*.log
+          path: |
+            ~/qa-out/**/*.log
+            ~/qa-out/check-widget/**/*.png
           if-no-files-found: ignore
