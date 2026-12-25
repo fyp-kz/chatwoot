@@ -33,7 +33,7 @@ docker compose run --rm -e MODE="$mode" rails sh -ec '
     GROUP="$1" timeout 300 bundle exec ruby -r/overlay/check/coverage.rb bin/rails runner /overlay/check_telegram/scenarios.rb
   }
   run_group seed
-  if [ "$MODE" = overlay ]; then cp -R /overlay/app /overlay/config /app/; fi
+  if [ "$MODE" = overlay ]; then cp -R /overlay/app /overlay/config /app/; cp /locales/*.yml /app/config/locales/; fi
   result=0
   # По две группы сразу: на MBP одновременно живут стенды соседей.
   pair() {

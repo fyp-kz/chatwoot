@@ -48,7 +48,7 @@ module BotAPI
       raise "#{method} inside transaction"
     end
 
-    LIMITS << [method, options[:open_timeout], options[:read_timeout]]
+    LIMITS << [method, *%i[open_timeout read_timeout].map { |key| options[key] || options[:timeout] }]
     BotAPI.call(method, options[:query] || options[:body] || {})
   end
 end
@@ -680,12 +680,11 @@ when 'channel'
   rescue StandardError => e
     [e.class.name, nil, Channel::Telegram.exists?(bot_token: token.strip)]
   end
-  busy = 'Telegram сейчас не отвечает, бот не подключён. С токеном всё может быть в порядке: попробуйте через минуту.'
-  wrong = 'Telegram не узнал токен. Скопируйте его в @BotFather целиком и вставьте ещё раз.'
+  busy, wrong, refused = %w[telegram_unreachable token_rejected webhook_failed].map { |code| I18n.t!("jeli_start.#{code}", locale: :ru) }
 
   check('webhook refused: no channel') do
     FAULTS['setWebhook'] = ->(_) { BotAPI.fail(502, 'Bad Gateway') }
-    expect(connect('801:a'), [422, busy, false])
+    expect(connect('801:a'), [422, refused, false])
   end
   check('webhook timed out: no channel') do
     FAULTS['setWebhook'] = ->(_) { raise Net::ReadTimeout }
@@ -714,7 +713,7 @@ when 'channel'
     rescue ActiveRecord::RecordInvalid => e
       e.record.errors.full_messages.first
     end
-    expect([error, channel.reload.bot_token], [busy, TOKEN])
+    expect([error.end_with?(busy), channel.reload.bot_token], [true, TOKEN])
   end
   check('silent Telegram does not hold the request') do
     server = TCPServer.new('127.0.0.1', 0)
@@ -723,7 +722,7 @@ when 'channel'
     start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     Timeout.timeout(9) { silent.valid? }
     server.close
-    expect([(Process.clock_gettime(Process::CLOCK_MONOTONIC) - start) < 7, silent.errors.full_messages], [true, [busy]])
+    expect([(Process.clock_gettime(Process::CLOCK_MONOTONIC) - start) < 7, silent.errors.map(&:message)], [true, [busy]])
   end
   check('every Bot API call has a limit') do
     LIMITS.clear
