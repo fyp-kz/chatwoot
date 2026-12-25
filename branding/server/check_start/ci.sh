@@ -33,7 +33,7 @@ if [ "${1:-}" = --head ]; then
 else
   git -c core.sparseCheckout=false add -A -- branding $flow ':!*.pem' ':!*.key' ':!*.env*'
 fi
-[ $# -gt 0 ] || set -- telegram chat errors signup start
+[ $# -gt 0 ] || set -- telegram chat errors left signup start
 checks=()
 while [ $# -gt 0 ]; do
   case $1 in
@@ -43,7 +43,7 @@ while [ $# -gt 0 ]; do
       git update-index --add --cacheinfo "100644,$(git hash-object -w "$file"),$dir/$check"
       checks+=("$check"); shift ;;
     telegram|chat) checks+=("$1-1" "$1-2" "$1-3") ;;
-    telegram-[123]|chat-[123]|errors|signup|start) checks+=("$1") ;;
+    telegram-[123]|chat-[123]|errors|left|signup|start) checks+=("$1") ;;
     *) echo "Нет такой проверки: $1" >&2; exit 2 ;;
   esac
   shift
