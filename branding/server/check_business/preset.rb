@@ -160,6 +160,8 @@ begin
   account.custom_filters.destroy_all
   Inbox.find(inbox.id).update!(greeting_message: 'Своё приветствие')
   WorkingHour.find_by!(inbox_id: inbox.id, day_of_week: 1).update!(open_hour: 7, open_minutes: 30)
+  # Новое имя категории в правила вносит фоновая задача: на медленной машине снимок успевал раньше неё
+  60.times { break if account.automation_rules.reload.any? { |rule| rule.actions.to_s.include?('прайс-владельца') }; sleep 0.5 }
   before = rows(account)
   apply(account, 'shop', inbox: inbox)
   check 'правки владельца целы после повтора', rows(account) == before
