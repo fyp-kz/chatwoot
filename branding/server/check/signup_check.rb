@@ -57,6 +57,17 @@ inside = lambda do |answer|
   app.post('/api/v1/accounts.json', params: { email: "#{tag}-captcha@gmail.com", password: pass, h_captcha_client_response: answer }, as: :json)
   [app.response.status, app.response.parsed_body['error_code']]
 end
+app.post('/api/v1/accounts.json', params: { email: "#{tag}@romashka.example", password: pass, account_name: 'Romashka' }, as: :json)
+check('название как у домена почты остаётся', User.find_by!(email: "#{tag}@romashka.example").accounts.first.name, 'Romashka')
+
+link = account.administrators.first.send(:set_reset_password_token)
+renew = lambda do |password|
+  app.put('/auth/password', params: { reset_password_token: link, password: password, password_confirmation: password }, as: :json)
+  [app.response.status, *app.response.parsed_body.values_at('error_code', 'message')]
+end
+check('новый пароль слабый: один понятный текст', renew.call('abcdef'), [422, 'weak_password', I18n.t('jeli.signup.weak_password', locale: :ru)])
+check('та же ссылка после отказа работает', renew.call(pass).first, 200)
+
 $captcha = true
 check('капча включена: пусто, неверно, hCaptcha молчит', [nil, 'bad', 'down'].map { |answer| inside.call(answer) }, [[422, 'captcha']] * 3)
 check('капча включена: верный ответ проходит', inside.call('good'), [200, nil])

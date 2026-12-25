@@ -30,11 +30,12 @@ module Jeli::ChannelTelegram
     return telegram_error(:token_format) unless bot_token.to_s.match?(TOKEN)
 
     response = Timeout.timeout(SECONDS) { HTTParty.post("#{telegram_api_url}/#{method}", body: body, timeout: SECONDS) }
-    return response.parsed_response['result'] if response.success?
+    answer = response.parsed_response if response.success?
+    return answer['result'] if answer.is_a?(Hash) && answer['result']
     return telegram_error(:token_rejected) if [401, 403, 404].include?(response.code)
 
     telegram_error(method == 'setWebhook' ? :webhook_failed : :telegram_unreachable)
-  rescue Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError, HTTParty::Error => e
+  rescue Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError, HTTParty::Error, JSON::ParserError => e
     Rails.logger.warn("Telegram #{method}: #{e.class}") # текст ошибки может содержать токен
     telegram_error(:telegram_unreachable)
   end

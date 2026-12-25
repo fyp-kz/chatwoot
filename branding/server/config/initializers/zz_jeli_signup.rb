@@ -70,9 +70,35 @@ Rack::Attack.throttle('login/ip', limit: 30, period: 5.minutes) do |req|
   req.ip if req.path_without_extensions == '/auth/sign_in' && req.post? && req.params['mfa_token'].blank?
 end
 
+JELI_CHAT_BUSY = lambda do |minutes|
+  <<~HTML
+    <!DOCTYPE html>
+    <html lang="ru">
+      <head>
+        <title>#{I18n.t('jeli.signup.chat_busy_title', locale: :ru)}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px; box-sizing: border-box; text-align: center; font: 17px/1.5 system-ui, sans-serif; color: #1c2024; background: #fff }
+          h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25 }
+          p { margin: 0; max-width: 20em }
+        </style>
+      </head>
+      <body>
+        <main>
+          <h1>#{I18n.t('jeli.signup.chat_busy_title', locale: :ru)}</h1>
+          <p>#{I18n.t('jeli.signup.chat_busy', locale: :ru, count: minutes)}</p>
+        </main>
+      </body>
+    </html>
+  HTML
+end
 Rack::Attack.throttled_responder = lambda do |req|
   match = req.env['rack.attack.match_data']
   wait = match[:period] - (match[:epoch_time] % match[:period])
+  if req.path.start_with?('/chat/') # это видит клиент магазина, а не программа
+    next [429, { 'content-type' => 'text/html; charset=utf-8', 'retry-after' => wait.to_s }, [JELI_CHAT_BUSY.call((wait / 60.0).ceil)]]
+  end
+
   body = { message: I18n.t('jeli.signup.rate_limited', locale: :ru, count: (wait / 60.0).ceil), error_code: 'rate_limited', retry_after: wait }
   [429, { 'content-type' => 'application/json; charset=utf-8', 'retry-after' => wait.to_s }, [body.to_json]]
 end

@@ -2,6 +2,7 @@
 # «Добавить кабинет» из уже открытого кабинета идёт стоковым путём.
 module Jeli::Signup
   UTM_KEYS = %w[utm_source utm_medium utm_campaign utm_content utm_term].freeze
+  FREE_MAIL = %w[gmail googlemail mail bk inbox list internet yandex ya rambler icloud me outlook hotmail live yahoo proton protonmail].freeze
 
   def create
     super
@@ -28,9 +29,11 @@ module Jeli::Signup
       permitted[:email] = email
       permitted[:user_full_name] = local if permitted[:user_full_name].blank?
       # Экран регистрации выводит имя из почты, и человек с gmail.com получал кабинет «Gmail».
-      from_domain = domain.to_s.split('.').first.to_s.tr('_-', ' ')
+      # Romashka с почтой на romashka.kz остаётся: в приложении название пишет сам человек.
+      provider = domain.to_s.split('.').first
       name = permitted[:account_name].to_s.strip
-      permitted[:account_name] = I18n.t('jeli.signup.account_name') if name.blank? || name.casecmp?(from_domain)
+      invented = FREE_MAIL.include?(provider) && name.casecmp?(provider)
+      permitted[:account_name] = I18n.t('jeli.signup.account_name') if name.blank? || invented
     end
   end
 

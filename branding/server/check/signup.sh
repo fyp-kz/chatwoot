@@ -16,7 +16,7 @@ api() { # api МЕТОД путь json → $code и $tmp/body
   code="$(curl -sS -m 30 -D "$tmp/head" -o "$tmp/body" -w '%{http_code}' -X "$1" "$url$2" -H 'Content-Type: application/json' -d "$3")"
 }
 field() { jq -r "$1 // empty" "$tmp/body" 2>/dev/null; }
-russian() { field .message | grep -q '[а-яё]' && echo да || echo нет; }
+russian() { field '.message | if test("[а-яё]") then "да" else "нет" end'; }
 signup() { api POST /api/v1/accounts.json "{\"email\":\"$1\",\"password\":\"$2\",\"account_name\":\"Gmail\",\"user_full_name\":\"Test\"${3:-}}"; }
 letter() { # letter почта тема → $tmp/html
   for _ in $(seq 40); do

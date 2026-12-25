@@ -2,7 +2,7 @@
 # Первый вход, каналы, страница чата, заявка и воронка на стенде: bash branding/server/check/start.sh (около минуты).
 # Создаёт свои кабинеты «Проверка старта» и удаляет их в конце.
 set -u
-n="${1:-1}"; stand="${STAND:-$HOME/Projects/fyp.kz/jeli-48h/bin/stand}"
+n="${1:-1}"; stand="${JELI_STAND:-$HOME/Projects/fyp.kz/jeli-48h/bin/stand}"
 url="$("$stand" "$n" url)"; mail="${url/310/810}"; tmp="$(mktemp -d)"; fails=0; run="r$RANDOM$RANDOM"
 trap 'rm -rf "$tmp"' EXIT
 ok() { if [ "$2" = "$3" ]; then echo "  ok  $1"; else echo "FAIL  $1: ждали «$3», получили «$2»"; fails=$((fails+1)); fi; }
@@ -99,6 +99,18 @@ status "$other" "$a"; ok "чужой человек" "$code" 404
 status "$other" "$b"; ok "чужой канал через свой кабинет" "$code" 404
 curl -sS -o /dev/null -w '%{http_code}' "$url$A/jeli/widget_status?inbox_id=$inbox" >"$tmp/code"; ok "без входа" "$(cat "$tmp/code")" 401
 
+echo "Предел страницы чата: 200 новых гостей в час на чат с одного адреса"
+req "$other" POST "/api/v1/accounts/$b/inboxes" '{"name":"Чат","channel":{"type":"web_widget"}}'; busy="$(get .website_token)"
+visit() { curl -sS -m 30 -o "$tmp/body" -w '%{http_code} %{content_type}' "$@"; }
+visit -c "$tmp/own" "$url/chat/$busy" >/dev/null
+for cookie in junk "$(awk '$6=="jeli_chat"{print $7}' "$tmp/jar")"; do
+  seq 100 | xargs -P 5 -I{} curl -sS -m 30 -o /dev/null -b "jeli_chat=$cookie" "$url/chat/$busy?{}"
+done
+ok "негодная и чужая cookie не обходят предел" "$(visit -b jeli_chat=junk "$url/chat/$busy")" "429 text/html; charset=utf-8"
+has "вместо JSON страница по-русски" "$(cat "$tmp/body")" "<h1>Чат пока не открылся</h1>"
+ok "кто уже писал, заходит" "$(visit -b "$tmp/own" "$url/chat/$busy")" "200 text/html; charset=utf-8"
+ok "чат другого магазина открыт" "$(visit "$url/chat/$site")" "200 text/html; charset=utf-8"
+
 echo "Заявка на WhatsApp"
 W="$A/jeli/whatsapp_request"
 req "$owner" POST "$W" '{"phone":"8701"}'; ok "неверный номер" "$code $(get .error_code)" "422 phone_invalid"
@@ -107,6 +119,8 @@ req "$owner" POST "$W" '{"phone":"+7 701 123 45 68"}'; ok "номер с +7" "$c
 req "$owner" POST "$W" '{"phone":"7011234569"}'; ok "номер без семёрки" "$code $(get .phone)" "201 +77011234569"
 req "$agent" POST "$W" '{"phone":"87011234567"}'; ok "сотрудник не подаёт" "$code" 401
 req "$other" POST "$W" '{"phone":"87011234567"}'; ok "чужой человек" "$code" 404
+for _ in 1 2 3 4; do req "$owner" POST "$W" '{"phone":"8701"}'; done; ok "десятая заявка за день ещё проходит" "$code $(get .error_code)" "422 phone_invalid"
+req "$owner" POST "/api/v1/accounts/${a}x/jeli/whatsapp_request" '{"phone":"87011234567"}'; ok "одиннадцатая нет, другая запись номера кабинета не помогает" "$code $(get .error_code)" "429 rate_limited"
 
 echo "Внутри приложения"
 "$stand" "$n" rails "$cleanup"'
@@ -140,10 +154,11 @@ begin
   Channel::WebWidget.create!(account: d).then { |w| Inbox.create!(account: d, channel: w, name: "Чат") }
   check.("без вида бизнеса наполнения нет", calls.size, 2)
 
-  # setWebhook: отказ и обрыв
+  # setWebhook: отказ и обрыв, getMe: испорченный ответ
   real = HTTParty.method(:post)
   answer = nil
-  HTTParty.define_singleton_method(:post) { |link, *rest, **options, &block| link.end_with?("/setWebhook") ? answer.call : real.call(link, *rest, **options, &block) }
+  step = "/setWebhook"
+  HTTParty.define_singleton_method(:post) { |link, *rest, **options, &block| link.end_with?(step) ? answer.call : real.call(link, *rest, **options, &block) }
   connect = -> { call.(:post, "#{c.id}/inboxes", { channel: { type: "telegram", bot_token: "7770001:good" } }).then { |s, b| [s, b["error_code"], Channel::Telegram.where(account: c).count, c.inboxes.count] } }
   answer = -> { Struct.new(:code) { def success? = false }.new(400) }
   check.("setWebhook отказал: канала нет", connect.call, [422, "webhook_failed", 0, 1])
@@ -152,6 +167,13 @@ begin
   # Второе из двух одновременных нажатий: проверка прошла, остановила база
   answer = -> { raise ActiveRecord::RecordNotUnique, "duplicate" }
   check.("двойное нажатие: понятный ответ", connect.call.first(2), [422, "token_taken"])
+  broken = Struct.new(:code, :body) { def success? = true; def parsed_response = JSON.parse(body) }
+  answer = -> { broken.new(200, "{}") }
+  check.("setWebhook ответил 200 без результата: канала нет", connect.call, [422, "webhook_failed", 0, 1])
+  step = "/getMe"
+  check.("getMe ответил 200 без результата", connect.call, [422, "telegram_unreachable", 0, 1])
+  answer = -> { broken.new(200, "<html>") }
+  check.("getMe ответил 200 не JSON", connect.call, [422, "telegram_unreachable", 0, 1])
   HTTParty.define_singleton_method(:post, real)
 
   # Письмо команде: одно на номер
