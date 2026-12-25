@@ -18,6 +18,10 @@ Rails.application.config.to_prepare do
 
     Telegram::SendOnTelegramService.new(message: Message.find(arguments.first)).give_up
   end
-  # База недоступна: ждём её до часа, иначе ответ навсегда останется «отправленным».
-  SendReplyJob.retry_on(ActiveRecord::ConnectionNotEstablished, ActiveRecord::ConnectionFailed, wait: 30.seconds, attempts: 120)
+  # Нет базы: до часа повторяем каждые 30 секунд. Растущие паузы Sidekiq держали бы принятое ещё минуты после её возврата,
+  # а ответ сотрудника навсегда остался бы «отправленным». Дальше у приёма остаются повторы Sidekiq.
+  [SendReplyJob, Webhooks::TelegramEventsJob].each do |job|
+    job.retry_on(ActiveRecord::ConnectionNotEstablished, ActiveRecord::ConnectionFailed, wait: 30.seconds, attempts: 120)
+  end
+endReplyJob.retry_on(ActiveRecord::ConnectionNotEstablished, ActiveRecord::ConnectionFailed, wait: 30.seconds, attempts: 120)
 end

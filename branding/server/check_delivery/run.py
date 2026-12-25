@@ -544,7 +544,7 @@ def sidekiq_kill(case):
     # The kill must hit messages that are not stored yet, otherwise "nothing lost" is only luck.
     case.faults(dict(method="getFile", delay=30, times=3))
     case.push(*(case.update(customer(), photo=True) for _ in range(3)))
-    case.checks["the kill hit a job at work, otherwise this run proves nothing"] = held(case, "getFile")
+    case.checks["the kill hit a job at work, otherwise this run proves nothing"] = held(case, "getFile", 90)
     restart_sidekiq()
     settle([case])
 
