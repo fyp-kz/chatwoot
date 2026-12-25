@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="<%= pick('ru', 'kk') %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title><%= @title %></title>
+  <style>
+    :root { color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) {
+      .page { background-color: #1E0910 !important; }
+      .card { background-color: #2C0E18 !important; border-color: #5A1A2D !important; }
+      .quote { background-color: #1E0910 !important; }
+      .ink { color: #FEFDF8 !important; }
+      .muted { color: #CDBEC3 !important; }
+      .button { background-color: #F2E7E8 !important; color: #5A1A2D !important; }
+    }
+  </style>
+</head>
+<body class="page" style="margin:0;padding:0;background-color:#FAF7F2;">
+<table class="page" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAF7F2;font-family:'Golos Text','PT Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">
+<tr><td align="center" style="padding:24px 12px;">
+  <table class="card" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background-color:#FFFFFF;border:1px solid #E7DDD8;border-radius:20px;text-align:left;">
+  <tr><td style="padding:28px 24px;">
+    <p class="muted" style="margin:0 0 12px;font-size:14px;line-height:20px;color:#5C4E54;"><%= ['Jeli', @cabinet].compact.join(' · ') %></p>
+    <h1 class="ink" style="margin:0 0 20px;font-size:26px;line-height:32px;font-weight:700;color:#291A20;"><%= @title %></h1>
+    <% @quotes.each do |name, text| %>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;">
+      <tr><td class="quote" style="padding:16px;border-radius:14px;background-color:#FAF7F2;word-break:break-word;">
+        <p class="ink" style="margin:0 0 4px;font-size:16px;line-height:22px;font-weight:700;color:#291A20;"><%= name %></p>
+        <p class="ink" dir="auto" style="margin:0;font-size:18px;line-height:26px;color:#291A20;"><%= safe_join(text.split(/\r?\n/), tag.br) %></p>
+      </td></tr>
+      </table>
+    <% end %>
+    <a class="button" href="<%= @action_url %>" style="display:block;margin:20px 0 0;padding:16px 20px;border-radius:14px;background-color:#651C32;color:#FEFDF8;font-size:18px;line-height:24px;font-weight:600;text-align:center;text-decoration:none;"><%= pick('Открыть диалог', 'Диалогты ашу') %></a>
+  </td></tr>
+  </table>
+  <p class="muted" style="max-width:480px;margin:20px 12px 0;font-size:14px;line-height:22px;color:#5C4E54;">
+    <%= pick('Письма о диалогах можно выключить', 'Диалогтар туралы хаттарды өшіруге болады:') %>
+    <a class="muted" href="<%= @settings_url %>" style="color:#5C4E54;text-decoration:underline;"><%= pick('в настройках профиля', 'профиль баптаулары') %></a>
+  </p>
+</td></tr>
+</table>
+</body>
+</html>

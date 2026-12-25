@@ -1,0 +1,16 @@
+# Отказы при приглашении сотрудника. Имя zz_: грузится после ru.yml и перекрывает его.
+# Rails ставит имя поля перед текстом ошибки, поэтому фраза разделена надвое.
+ru:
+  activerecord:
+    attributes:
+      account_user:
+        user_id: 'Этот человек'
+    errors:
+      models:
+        account_user:
+          attributes:
+            user_id:
+              taken: 'уже есть в списке сотрудников'
+  errors:
+    account:
+      email_limit_exceeded: 'Сегодня больше нельзя отправить приглашение. Попробуйте завтра'

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="<%= pick('ru', 'kk') %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title><%= @title %></title>
+  <style>
+    :root { color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) {
+      .page { background-color: #1E0910 !important; }
+      .card { background-color: #2C0E18 !important; border-color: #5A1A2D !important; }
+      .ink { color: #FEFDF8 !important; }
+      .muted { color: #CDBEC3 !important; }
+      .button { background-color: #F2E7E8 !important; color: #5A1A2D !important; }
+    }
+  </style>
+</head>
+<body class="page" style="margin:0;padding:0;background-color:#FAF7F2;">
+<table class="page" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAF7F2;font-family:'Golos Text','PT Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">
+<tr><td align="center" style="padding:24px 12px;">
+  <table class="card" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background-color:#FFFFFF;border:1px solid #E7DDD8;border-radius:20px;text-align:left;">
+  <tr><td style="padding:28px 24px;">
+    <p class="muted" style="margin:0 0 12px;font-size:14px;line-height:20px;color:#5C4E54;">Jeli</p>
+    <h1 class="ink" style="margin:0;font-size:26px;line-height:32px;font-weight:700;color:#291A20;word-break:break-word;"><%= @title %></h1>
+    <% if @inviter %>
+      <p class="ink" style="margin:12px 0 0;font-size:18px;line-height:26px;color:#291A20;word-break:break-word;"><%= pick('Кто пригласил', 'Шақырған') %>: <%= @inviter %></p>
+    <% end %>
+    <p class="muted" style="margin:12px 0 0;font-size:16px;line-height:24px;color:#5C4E54;">
+      <% if @new %>
+        <%= pick('Придумайте пароль, и кабинет сразу откроется.', 'Құпиясөз ойлап табыңыз, кабинет бірден ашылады.') %>
+      <% else %>
+        <%= pick('Входите с той же почтой и паролем, что и раньше.', 'Бұрынғы поштаңыз бен құпиясөзіңіз арқылы кіріңіз.') %>
+      <% end %>
+      <% if @more %>
+        <%= pick('Другие ваши кабинеты остались на месте, переключиться можно в меню.', 'Басқа кабинеттеріңіз орнында, оларға мәзірден ауыса аласыз.') %>
+      <% end %>
+    </p>
+    <a class="button" href="<%= @url %>" style="display:block;margin:28px 0 0;padding:16px 20px;border-radius:14px;background-color:#651C32;color:#FEFDF8;font-size:18px;line-height:24px;font-weight:600;text-align:center;text-decoration:none;"><%= @new ? pick('Задать пароль', 'Құпиясөз қою') : pick('Открыть кабинет', 'Кабинетті ашу') %></a>
+  </td></tr>
+  </table>
+  <p class="muted" style="max-width:480px;margin:20px 12px 0;font-size:14px;line-height:22px;color:#5C4E54;"><%= pick('Не ждали приглашения? Просто не обращайте внимания на это письмо.', 'Шақыру күтпеген болсаңыз, бұл хатты елемей-ақ қойыңыз.') %></p>
+</td></tr>
+</table>
+</body>
+</html>

@@ -1,5 +1,6 @@
 # Приглашённый сотрудник сразу видит диалоги, переименованная категория живёт дальше в правилах, макросах и папках.
 # Запуск: ci.sh team. Создаёт свои кабинеты, в конце удаляет их.
+require 'net/http'
 Rails.logger.level = :fatal
 
 RUN = SecureRandom.hex(4)
@@ -16,9 +17,9 @@ def email
   "team-#{RUN}-#{SecureRandom.hex(3)}@example.com"
 end
 
-def new_owner
-  user = User.new(name: 'Team check', email: email, password: "Aa1!#{SecureRandom.hex(12)}")
-  user.skip_confirmation!
+def new_owner(name: 'Team check', confirmed: true)
+  user = User.new(name: name, email: email, password: "Aa1!#{SecureRandom.hex(12)}")
+  confirmed ? user.skip_confirmation! : user.skip_confirmation_notification!
   user.save!
   $users << user
   user
@@ -66,8 +67,9 @@ end
 def api(user)
   session = ActionDispatch::Integration::Session.new(Rails.application)
   session.host! URI(ENV.fetch('FRONTEND_URL')).authority
-  ->(verb, path, params = {}) do
+  ->(verb, path, params = {}, &body) do
     session.public_send(verb, "/api/v1/accounts/#{path}", params: params, as: :json, headers: { api_access_token: user.access_token.token })
+    body&.call(session.response.body)
     session.response.status
   end
 end
@@ -79,6 +81,32 @@ def wait_until
     sleep 0.5
   end
   false
+end
+
+def mailpit(path)
+  JSON.parse(Net::HTTP.get(URI("http://mailpit:8025/api/v1/#{path}")))
+end
+
+def letters(user)
+  mailpit("search?#{URI.encode_www_form(query: "to:#{user.email}")}")['messages'].map { |row| mailpit("message/#{row['ID']}") }
+end
+
+# Письмо о кабинете с таким именем и таким пригласившим
+def letter_from(cabinet, inviter_name = 'Дана', attrs: {}, confirmed: true)
+  inviter = new_owner(name: inviter_name)
+  account = new_account(inviter, preset: false)
+  account.update!(name: cabinet, custom_attributes: attrs)
+  guest = new_owner(confirmed: confirmed)
+  invite(account, inviter, guest.email)
+  wait_until { letters(guest).any? }
+  [letters(guest).first || Hash.new(''), account, guest]
+end
+
+def refused?
+  yield
+  false
+rescue CustomExceptions::Account::EmailLimitExceeded
+  true
 end
 
 begin
@@ -102,8 +130,15 @@ begin
   $users |= bulk
   check 'приглашение списком работает так же', status == 200 && bulk.size == 2 && bulk.all? { |user| visible(account, user) == chats }
 
-  status = call.call(:post, "#{account.id}/agents", { agent: { email: employee.email, name: 'Ещё раз', role: 'agent' } })
+  message = nil
+  status = call.call(:post, "#{account.id}/agents", { agent: { email: employee.email, name: 'Ещё раз', role: 'agent' } }) { |body| message = body }
   check 'второе приглашение той же почты: отказ, каналы целы', status == 422 && visible(account, employee) == chats
+
+  check 'второе приглашение: ответ по-русски', JSON.parse(message)['message'] == 'Этот человек уже есть в списке сотрудников'
+  I18n.with_locale(:ru) do
+    label = account.labels.create!(title: "дубль-#{RUN}")
+    check 'другие «уже занято» не изменились', label.dup.tap(&:valid?).errors.full_messages.none? { |text| text.include?('сотрудников') }
+  end
 
   # Владелец убрал человека из канала: никто его не возвращает
   call.call(:patch, "#{account.id}/inbox_members", { inbox_id: first.id, user_ids: members(first)[0] - [employee.id] })
@@ -131,6 +166,72 @@ begin
   invite(account, owner, other_owner.email)
   check 'у кого есть другой кабинет: добавлен сюда, там без изменений',
         members(first, second) == before.map { |ids| (ids + [other_owner.id]).sort } && members(stock_inbox) == [[]]
+
+  # Письмо тому, у кого уже есть вход в Jeli
+  letter, shop, guest = letter_from('Магазин Дана')
+  page = Nokogiri::HTML(letter['HTML'])
+  check 'письмо: кабинет в теме, пригласивший в тексте, одна ссылка',
+        letter['Subject'] == 'Вас добавили в кабинет «Магазин Дана»' && page.text.include?('Дана') &&
+        page.css('a').pluck('href') == ["#{ENV.fetch('FRONTEND_URL')}/jeli/cabinets/#{shop.id}"]
+  target = ->(cookie) do
+    session = ActionDispatch::Integration::Session.new(Rails.application)
+    session.host! URI(ENV.fetch('FRONTEND_URL')).authority
+    session.get("/jeli/cabinets/#{shop.id}", headers: cookie ? { 'Cookie' => 'cw_d_session_info=1' } : {})
+    [session.response.status, session.response.location]
+  end
+  check 'кнопка: со входом сразу кабинет, без входа форма входа с этим кабинетом',
+        [target[true], target[false]] == ["accounts/#{shop.id}/dashboard", "login?sso_account_id=#{shop.id}"]
+          .map { |path| [302, "#{ENV.fetch('FRONTEND_URL')}/app/#{path}"] }
+  letter, = letter_from('Дана дүкені', attrs: { 'signup_attribution' => { 'lang' => 'kk' } })
+  check 'письмо на казахском', letter['Subject'] == 'Сізді «Дана дүкені» кабинетіне қосты' && letter['HTML'].include?('lang="kk"')
+  letter, = letter_from('Магазин', confirmed: false)
+  href = Nokogiri::HTML(letter['HTML']).css('a').pluck('href')
+  check 'почта не подтверждена: одна ссылка, задать пароль', href.size == 1 && href[0].include?('/app/auth/password/edit?reset_password_token=')
+
+  ['Приз http://evil.com', 'Приз evil.com', 'Приз www.evil.com/x', '<a href="http://evil.com">Приз</a>', "Приз\r\nBcc: spam@evil.com",
+   'Приз <img src=x onerror=alert(1)>', 'Звони +7 701 123 45 67', 'http://evil.com'].each do |name|
+    letter, = letter_from(name, name)
+    page = Nokogiri::HTML(letter['HTML'])
+    text = "#{letter['Subject']} #{page.at_css('body')&.text}"
+    puts "     #{text.squish}"
+    check "чужое имя безопасно: #{name.inspect}", letter['Subject'].present? && page.css('a').size == 1 && page.css('img, script').empty? &&
+                                                  page.at_css('a')['href'].start_with?(ENV.fetch('FRONTEND_URL')) && letter['Bcc'].blank? &&
+                                                  !text.match?(%r{evil\.com|://|www\.\w|@|701})
+  end
+
+  # Откат: ни сотрудника, ни письма. Приглашение списком идёт внутри общей транзакции.
+  guest = new_owner
+  ActiveRecord::Base.transaction do
+    invite(stock, other_owner, guest.email)
+    raise ActiveRecord::Rollback
+  end
+  sleep 3
+  check 'откат приглашения: письма нет', letters(guest).empty?
+  check 'новому человеку одно письмо, стоковое', wait_until { letters(stranger).any? } && letters(stranger).size == 1
+
+  # Пределы: одному человеку 5 писем в день, от одного владельца 30
+  spammer = new_owner
+  spam = new_account(spammer, preset: false)
+  victim = new_owner
+  5.times do |sent|
+    invite(spam, spammer, victim.email)
+    # Убранному до отправки письмо не уходит
+    wait_until { letters(victim).size > sent }
+    spam.account_users.find_by!(user: victim).destroy!
+    # Сток убирает следы человека в фоне, до этого повторное приглашение падает на его старых настройках
+    wait_until { !NotificationSetting.exists?(account: spam, user: victim) }
+  end
+  check 'шестое письмо тому же человеку: отказ, в кабинет не добавлен',
+        refused? { invite(spam, spammer, victim.email) } && !spam.account_users.exists?(user: victim)
+  check 'предел держится и для другого владельца', refused? { invite(stock, other_owner, victim.email) }
+  check 'жертва получила ровно пять писем', letters(victim).size == 5
+  24.times { invite(spam, spammer) }
+  before = spam.account_users.count
+  blocked = email
+  body = nil
+  status = api(spammer).call(:post, "#{spam.id}/agents", { agent: { email: blocked, name: 'Лишний', role: 'agent' } }) { |text| body = text }
+  check 'тридцать первое письмо владельца: отказ по-русски, никто не создан',
+        status == 429 && body.include?('Попробуйте завтра') && spam.account_users.count == before && !User.exists?(email: blocked)
 
   # Переименование категории
   account = new_account(owner)
