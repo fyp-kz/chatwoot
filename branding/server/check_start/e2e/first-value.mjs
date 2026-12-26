@@ -93,6 +93,7 @@ await step('жалоба: открыть и взять себе', async () => {
   const mine = page.getByRole('button', { name: 'Отвечу я' });
   check('кнопка «Отвечу я» под рукой', await mine.isVisible());
   if (await mine.isVisible()) await tap(mine);
+  await page.locator('.ProseMirror').click();
   await page.keyboard.press('Backspace');
   const after = await until(() => { const chat = chatOf(ZHANNA.name); return chat.assignee_id && chat; }, 10);
   check('ответственный: владелец', !!after, before);
@@ -109,7 +110,7 @@ await step('заметка остаётся внутри', async () => {
   const row = await until(() => sql(`SELECT private FROM messages WHERE content = '${NOTE}'`)[0], 10);
   check('в базе это заметка', row?.private === true, row);
   await page.waitForTimeout(2500);
-  check('клиенту заметка не ушла', !(await sentBy(bot.token)).some(line => line.includes('курьер свободен')));
+  check('клиенту заметка не ушла', !(await sentBy(bot.token)).some(line => line?.includes('курьер свободен')));
   await shot(page, 'note');
   const mode = await page.locator('.reply-box').getAttribute('class');
   console.log(`     поле после заметки: ${/is-private/.test(mode) ? 'всё ещё заметка' : 'ответ клиенту'}`);
@@ -123,7 +124,7 @@ await step('ручной ответ уходит один раз и нужном
     return rows.length && rows;
   }, 20);
   await page.waitForTimeout(3000);
-  check('ушёл Жанне', all?.length === 1 && String(all[0].params.chat_id) === '603', all);
+  check('ушёл Жанне', all?.length === 1 && all[0].params.text.startsWith('Жанна,') && String(all[0].params.chat_id) === '603', all);
   await shot(page, 'answered');
   mark('первый полезный ответ');
 });
@@ -145,16 +146,37 @@ await step('обрыв связи: ответ не теряется и уход�
   await page.unroute('**/conversations/*/messages');
   const retry = page.getByText(/Повторить|повторить|ещё раз/).filter({ visible: true }).first();
   check('кнопка повтора видна словами', await retry.isVisible());
+  const [button, field] = [await retry.boundingBox().catch(() => null), await page.locator('.reply-box').boundingBox()];
+  check('она целиком над полем ответа', !!button && button.y + button.height <= field.y, [button, field]);
   if (await retry.isVisible()) await retry.click();
-  const sent = await until(async () => { const rows = (await sentBy(bot.token)).filter(line => line.includes('успеем до 18')); return rows.length && rows; }, 15);
+  const sent = await until(async () => { const rows = (await sentBy(bot.token)).filter(line => line?.includes('успеем до 18')); return rows.length && rows; }, 15);
   await page.waitForTimeout(2500);
-  check('после повтора клиент получил один ответ', sent?.length === 1 && (await sentBy(bot.token)).filter(line => line.includes('успеем до 18')).length === 1, sent);
+  check('после повтора клиент получил один ответ', sent?.length === 1 && (await sentBy(bot.token)).filter(line => line?.includes('успеем до 18')).length === 1, sent);
   await shot(page, 'retried');
+});
+
+await step('файл без слов: после обрыва тоже можно повторить', async () => {
+  await page.route('**/conversations/*/messages', route => (route.request().method() === 'POST' ? route.abort() : route.continue()));
+  const picker = page.waitForEvent('filechooser');
+  await page.locator('.reply-box .file-uploads').click();
+  await (await picker).setFiles({ name: 'buket.png', mimeType: 'image/png', buffer: await page.screenshot() });
+  await page.waitForTimeout(1500);
+  await page.locator('.right-wrap button[type=submit]').click();
+  const retry = page.getByRole('button', { name: 'Повторить' });
+  await retry.waitFor();
+  await shot(page, 'file-failed');
+  await page.unroute('**/conversations/*/messages');
+  await retry.click();
+  const files = async () => (await (await fetch(`${TG_URL}/sent`)).json()).filter(row => row.token === bot.token && row.method !== 'sendMessage');
+  await until(async () => (await files()).length, 15);
+  await page.waitForTimeout(1500);
+  check('файл ушёл один раз', (await files()).length === 1, (await files()).map(row => row.method));
+  await shot(page, 'file-sent');
 });
 
 await step('пропал только ответ сервера: повтор не создаёт второй ответ клиенту', async () => {
   await open(ALIYA);
-  const count = async () => (await sentBy(bot.token)).filter(line => line.includes('стоят 9000')).length;
+  const count = async () => (await sentBy(bot.token)).filter(line => line?.includes('стоят 9000')).length;
   await page.route('**/conversations/*/messages', async route => {
     if (route.request().method() !== 'POST') return route.continue();
     await route.fetch();

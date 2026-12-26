@@ -228,6 +228,13 @@ export const mutations = {
     const pendingMessageIndex = findPendingMessageIndex(chat, message);
     if (pendingMessageIndex !== -1) {
       chat.messages[pendingMessageIndex] = message;
+      // строка «Не удалось отправить · Повторить» выше обычной: показать её целиком
+      if (
+        status === MESSAGE_STATUS.FAILED &&
+        selectedChatId === conversationId
+      ) {
+        emitter.emit(BUS_EVENTS.SCROLL_TO_MESSAGE);
+      }
     } else {
       chat.messages.push(message);
       chat.timestamp = message.created_at;
@@ -285,6 +292,7 @@ export const mutations = {
 
   [types.CLEAR_LIST_LOADING_STATUS](_state) {
     _state.listLoadingStatus = false;
+    _state.listLoadFailed = false;
   },
 
   [types.SET_LIST_LOAD_FAILED](_state) {

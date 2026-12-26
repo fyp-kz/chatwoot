@@ -310,9 +310,10 @@ const actions = {
       const response = isSaved
         ? await MessageApi.retry(conversationId, id)
         : await MessageApi.create(pendingMessage);
+      // повтор возвращает и сообщение, которое канал уже отклонил: его статус не трогаем
       commit(types.ADD_MESSAGE, {
         ...response.data,
-        status: MESSAGE_STATUS.SENT,
+        status: response.data.status || MESSAGE_STATUS.SENT,
       });
       commit(types.ADD_CONVERSATION_ATTACHMENTS, {
         ...response.data,

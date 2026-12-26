@@ -417,8 +417,9 @@ const contextMenuEnabledOptions = computed(() => {
 
 const isFailed = computed(
   () =>
-    props.status === MESSAGE_STATUS.FAILED ||
-    !!props.contentAttributes?.externalError
+    !!props.contentAttributes?.externalError ||
+    (props.status === MESSAGE_STATUS.FAILED &&
+      props.messageType !== MESSAGE_TYPES.INCOMING)
 );
 
 const shouldRenderMessage = computed(() => {
