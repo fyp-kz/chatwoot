@@ -146,6 +146,7 @@
     "MESSAGE_READ": "Прочитано",
     "SENDING": "Отправка",
     "UNREAD_COUNT_OVERFLOW": "9+",
-    "SHOW_ALL": "Показать все: {count}"
+    "SHOW_ALL": "Показать все: {count}",
+    "RETRY": "Повторить"
   }
 }

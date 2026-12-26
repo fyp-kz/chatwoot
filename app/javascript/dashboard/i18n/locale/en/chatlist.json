@@ -144,6 +144,7 @@
     "MESSAGE_READ": "Read",
     "SENDING": "Sending",
     "UNREAD_COUNT_OVERFLOW": "9+",
-    "SHOW_ALL": "Show all: {count}"
+    "SHOW_ALL": "Show all: {count}",
+    "RETRY": "Retry"
   }
 }

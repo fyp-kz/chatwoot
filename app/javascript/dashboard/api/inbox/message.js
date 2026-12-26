@@ -15,6 +15,10 @@ export const buildCreatePayload = ({
   isVoiceMessage = false,
 }) => {
   let payload;
+  // Повтор после обрыва: по этому номеру сервер вернёт уже созданное сообщение (Jeli::MessageOnce).
+  const attributes = echoId
+    ? { ...contentAttributes, client_echo_id: echoId }
+    : contentAttributes;
   if (files && files.length !== 0) {
     payload = new FormData();
     if (message) {
@@ -31,8 +35,8 @@ export const buildCreatePayload = ({
     if (toEmails) {
       payload.append('to_emails', toEmails);
     }
-    if (contentAttributes) {
-      payload.append('content_attributes', JSON.stringify(contentAttributes));
+    if (attributes) {
+      payload.append('content_attributes', JSON.stringify(attributes));
     }
     if (isVoiceMessage) {
       payload.append('is_voice_message', true);
@@ -42,7 +46,7 @@ export const buildCreatePayload = ({
       content: message,
       private: isPrivate,
       echo_id: echoId,
-      content_attributes: contentAttributes,
+      content_attributes: attributes,
       cc_emails: ccEmails,
       bcc_emails: bccEmails,
       to_emails: toEmails,

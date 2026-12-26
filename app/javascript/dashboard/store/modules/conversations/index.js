@@ -12,6 +12,7 @@ const state = {
   allConversations: [],
   attachments: {},
   listLoadingStatus: true,
+  listLoadFailed: false,
   chatStatusFilter: wootConstants.STATUS_TYPE.OPEN,
   chatSortFilter: wootConstants.SORT_BY_TYPE.LATEST,
   currentInbox: null,
@@ -92,7 +93,8 @@ export const mutations = {
   [types.SET_MISSING_MESSAGES](_state, { id, data }) {
     const [chat] = _state.allConversations.filter(c => c.id === id);
     if (!chat) return;
-    chat.messages = data;
+    const arrived = data.map(m => m.content_attributes?.client_echo_id);
+    chat.messages = data.filter(m => !arrived.includes(m.id));
   },
 
   [types.SET_CHAT_DATA_FETCHED](_state, conversationId) {
@@ -216,6 +218,13 @@ export const mutations = {
     });
     if (!chat) return;
 
+    // Пропал только ответ сервера, а сообщение уже пришло по сокету: это не сбой.
+    const { echo_id: echoId, status } = message;
+    const isArrived = m => m.content_attributes?.client_echo_id === echoId;
+    if (echoId && status === MESSAGE_STATUS.FAILED) {
+      if (chat.messages.some(isArrived)) return;
+    }
+
     const pendingMessageIndex = findPendingMessageIndex(chat, message);
     if (pendingMessageIndex !== -1) {
       chat.messages[pendingMessageIndex] = message;
@@ -271,10 +280,16 @@ export const mutations = {
 
   [types.SET_LIST_LOADING_STATUS](_state) {
     _state.listLoadingStatus = true;
+    _state.listLoadFailed = false;
   },
 
   [types.CLEAR_LIST_LOADING_STATUS](_state) {
     _state.listLoadingStatus = false;
+  },
+
+  [types.SET_LIST_LOAD_FAILED](_state) {
+    _state.listLoadingStatus = false;
+    _state.listLoadFailed = true;
   },
 
   [types.UPDATE_MESSAGE_UNREAD_COUNT](

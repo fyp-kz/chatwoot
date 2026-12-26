@@ -34,7 +34,7 @@
     "24_HOURS_WINDOW": "Ограничение на 24 часа",
     "48_HOURS_WINDOW": "Ограничение на 48 часов",
     "API_HOURS_WINDOW": "Вы можете ответить на этот диалог только в течение {hours} часов",
-    "NOT_ASSIGNED_TO_YOU": "За этот диалог отвечает другой человек. Взять его себе?",
+    "NOT_ASSIGNED_TO_YOU": "Диалог не закреплён за вами. Взять его себе?",
     "ASSIGN_TO_ME": "Отвечу я",
     "BOT_HANDOFF_MESSAGE": "Сейчас за диалог отвечает {assigneeName}.",
     "BOT_HANDOFF_FALLBACK_ASSIGNEE": "бот",

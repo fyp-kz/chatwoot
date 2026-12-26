@@ -100,6 +100,7 @@ const allChatList = useMapGetter('getAllStatusChats');
 const unAssignedChatsList = useMapGetter('getUnAssignedChats');
 const participatingChatsList = useMapGetter('getParticipatingChats');
 const chatListLoading = useMapGetter('getChatListLoadingStatus');
+const chatListFailed = useMapGetter('getChatListLoadFailed');
 const activeInbox = useMapGetter('getSelectedInbox');
 const conversationStats = useMapGetter('conversationStats/getStats');
 const appliedFilters = useMapGetter('getAppliedConversationFiltersV2');
@@ -598,7 +599,12 @@ function resetAndFetchData() {
 }
 
 function loadMoreConversations() {
-  if (hasCurrentPageEndReached.value || chatListLoading.value) {
+  // после сбоя только по кнопке, иначе запросы пойдут без остановки
+  if (
+    hasCurrentPageEndReached.value ||
+    chatListLoading.value ||
+    chatListFailed.value
+  ) {
     return;
   }
 
@@ -977,7 +983,18 @@ watch(conversationFilters, (newVal, oldVal) => {
       @chat-tab-change="updateAssigneeTab"
     />
 
-    <template v-if="!chatListLoading && !conversationList.length">
+    <div v-if="chatListFailed" class="flex flex-col gap-3 items-center p-4">
+      <p class="mb-0 text-center" role="alert">
+        {{ $t('CHAT_LIST.FETCH_ERROR') }}
+      </p>
+      <NextButton
+        faded
+        class="!h-11"
+        :label="$t('CHAT_LIST.RETRY')"
+        @click="fetchConversations"
+      />
+    </div>
+    <template v-else-if="!chatListLoading && !conversationList.length">
       <ConnectChannel v-if="showConnectChannel" />
       <template v-else>
         <p class="flex overflow-auto justify-center items-center p-4">

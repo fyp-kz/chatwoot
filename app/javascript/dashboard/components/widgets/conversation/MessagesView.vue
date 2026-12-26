@@ -3,7 +3,6 @@ import { ref, provide, useTemplateRef } from 'vue';
 import { useElementSize } from '@vueuse/core';
 // composable
 import { useLabelSuggestions } from 'dashboard/composables/useLabelSuggestions';
-import { useSnakeCase } from 'dashboard/composables/useTransformKeys';
 
 // components
 import ReplyBox from './ReplyBox.vue';
@@ -448,8 +447,9 @@ export default {
     },
     async handleMessageRetry(message) {
       if (!message) return;
-      const payload = useSnakeCase(message);
-      await this.$store.dispatch('sendMessageWithData', payload);
+      // Исходное сообщение, а не копия для показа: в ней нет conversationId и файлов.
+      const original = this.currentChat.messages.find(m => m.id === message.id);
+      await this.$store.dispatch('sendMessageWithData', original);
     },
     toggleReplyEditorSize() {
       this.resizableEditorWrapperRef?.toggleEditorExpand?.();

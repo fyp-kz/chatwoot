@@ -676,6 +676,31 @@ describe('#mutations', () => {
     });
   });
 
+  describe('lost server answer', () => {
+    const saved = { id: 7, content_attributes: { client_echo_id: 'temp' } };
+    const failed = {
+      id: 'temp',
+      echo_id: 'temp',
+      conversation_id: 1,
+      status: 'failed',
+    };
+
+    it('does not show a saved message as failed', () => {
+      const state = { allConversations: [{ id: 1, messages: [saved] }] };
+      mutations[types.ADD_MESSAGE](state, failed);
+      expect(state.allConversations[0].messages).toEqual([saved]);
+    });
+
+    it('drops the failed copy when the saved message is synced', () => {
+      const state = { allConversations: [{ id: 1, messages: [failed] }] };
+      mutations[types.SET_MISSING_MESSAGES](state, {
+        id: 1,
+        data: [failed, saved],
+      });
+      expect(state.allConversations[0].messages).toEqual([saved]);
+    });
+  });
+
   describe('#SET_MISSING_MESSAGES', () => {
     it('should replace message array with new data', () => {
       const state = {

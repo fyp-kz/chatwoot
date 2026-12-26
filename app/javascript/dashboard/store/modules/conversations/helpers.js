@@ -1,7 +1,9 @@
 import { CONVERSATION_PRIORITY_ORDER } from 'shared/constants/messages';
 
 export const findPendingMessageIndex = (chat, message) => {
-  const { echo_id: tempMessageId } = message;
+  // echo_id приходит один раз, client_echo_id хранится в самом сообщении
+  const tempMessageId =
+    message.echo_id || message.content_attributes?.client_echo_id;
   return chat.messages.findIndex(
     m => m.id === message.id || m.id === tempMessageId
   );

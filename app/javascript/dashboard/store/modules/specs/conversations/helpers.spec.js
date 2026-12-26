@@ -47,6 +47,12 @@ describe('#findPendingMessageIndex', () => {
     expect(findPendingMessageIndex(chat, message)).toEqual(0);
   });
 
+  it('matches a pending message by the client_echo_id saved on the server', () => {
+    const chat = { messages: [{ id: 'temp', status: 'failed' }] };
+    const saved = { id: 7, content_attributes: { client_echo_id: 'temp' } };
+    expect(findPendingMessageIndex(chat, saved)).toEqual(0);
+  });
+
   it('returns -1 if pending message with id is not present', () => {
     const chat = {
       messages: [{ id: 1, status: 'progress' }],

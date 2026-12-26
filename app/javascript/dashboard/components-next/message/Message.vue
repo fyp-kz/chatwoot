@@ -415,6 +415,12 @@ const contextMenuEnabledOptions = computed(() => {
   };
 });
 
+const isFailed = computed(
+  () =>
+    props.status === MESSAGE_STATUS.FAILED ||
+    !!props.contentAttributes?.externalError
+);
+
 const shouldRenderMessage = computed(() => {
   const hasAttachments = !!(props.attachments && props.attachments.length > 0);
   const isEmailContentType = props.contentType === CONTENT_TYPES.INCOMING_EMAIL;
@@ -567,7 +573,7 @@ provideMessageContext({
       :class="[
         gridClass,
         {
-          'gap-y-2': contentAttributes.externalError,
+          'gap-y-2': isFailed,
           'w-full': variant === MESSAGE_VARIANTS.EMAIL,
         },
       ]"
@@ -599,7 +605,7 @@ provideMessageContext({
         <Component :is="componentToRender" />
       </div>
       <MessageError
-        v-if="contentAttributes.externalError"
+        v-if="isFailed"
         class="[grid-area:meta]"
         :class="flexOrientationClass"
         :error="contentAttributes.externalError"

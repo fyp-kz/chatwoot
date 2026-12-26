@@ -60,7 +60,7 @@ describe('#ConversationAPI', () => {
       expect(formPayload.get('cc_emails')).toEqual('');
       expect(formPayload.get('bcc_emails')).toEqual('');
       expect(formPayload.get('content_attributes')).toEqual(
-        '{"in_reply_to":12}'
+        '{"in_reply_to":12,"client_echo_id":12}'
       );
     });
 
@@ -76,7 +76,7 @@ describe('#ConversationAPI', () => {
         content: 'test content',
         private: false,
         echo_id: 12,
-        content_attributes: { in_reply_to: 12 },
+        content_attributes: { in_reply_to: 12, client_echo_id: 12 },
         cc_emails: '',
         bcc_emails: '',
         to_emails: '',

@@ -57,7 +57,7 @@ def update(token, params):
     last = DATA / f"{token}-{chat_id}.json"
     if kind == "repeat":
         return json.loads(last.read_text())
-    user = dict(id=chat_id, first_name="Dana", username=f"customer{abs(chat_id)}")
+    user = dict(id=chat_id, first_name=params.get("first_name", "Dana"), username=f"customer{abs(chat_id)}")
     message = {"chat": dict(user, type="private"), "from": dict(user, is_bot=False, language_code="ru"),
                "date": int(time.time()), "message_id": next_id()}
     key = "message"

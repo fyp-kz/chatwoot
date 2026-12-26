@@ -57,7 +57,7 @@ const actions = {
         params.assigneeType
       );
     } catch (error) {
-      // Handle error
+      commit(types.SET_LIST_LOAD_FAILED);
     }
   },
 
@@ -303,7 +303,11 @@ const actions = {
         ...pendingMessage,
         status: MESSAGE_STATUS.PROGRESS,
       });
-      const response = hasMessageFailedWithExternalError(pendingMessage)
+      // число: сообщение уже в базе, не дошло только до клиента
+      const isSaved =
+        Number.isInteger(id) ||
+        hasMessageFailedWithExternalError(pendingMessage);
+      const response = isSaved
         ? await MessageApi.retry(conversationId, id)
         : await MessageApi.create(pendingMessage);
       commit(types.ADD_MESSAGE, {
@@ -325,7 +329,6 @@ const actions = {
         },
         status: MESSAGE_STATUS.FAILED,
       });
-      throw error;
     }
   },
 
