@@ -47,7 +47,6 @@ const bouquet = async (version, color) => {
 };
 
 let shots = 0;
-let covered = 0;
 async function operator(id, name) {
   const context = await browser.newContext({ viewport: { width: Number(WIDTH), height: WIDTH === '320' ? 640 : 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: 'light' });
   const outside = url => new URL(url).host !== 'localhost:3198';
@@ -76,8 +75,7 @@ async function operator(id, name) {
     },
     sees: async code => page.locator('.conversations-list').getByText(code).first().isVisible(),
     open: async code => { await page.locator('.conversations-list').getByText(code).first().tap(); await page.locator('.reply-box').waitFor(); await page.waitForTimeout(700);
-      // оставленная открытой карточка закрывает на телефоне и следующий диалог
-      if (await page.getByText('Контакт', { exact: true }).isVisible()) { covered += 1; await me.close(); }
+      if (await page.getByText('Контакт', { exact: true }).isVisible()) check(`${code}: открытая карточка не закрывает следующий диалог`, false, 'закрыт');
     },
     reply: async (text, { photo, note } = {}) => {
       if (photo) {
@@ -227,6 +225,5 @@ const bad = await broken('A01', { who: G, state: 'ждём-одобрения', 
 check('забытая старая метка поймана как нарушение', bad.length === 1 && bad[0].includes('ждём-одобрения') && bad[0].includes('согласовано'), bad);
 
 await browser.close();
-console.log(`     наблюдение: открытая карточка закрыла следующий диалог ${covered} раз, это лишнее касание`);
 console.log(failures ? `ПРОВАЛОВ: ${failures}` : 'ВСЁ ЗЕЛЁНОЕ');
 process.exit(failures ? 1 : 0);

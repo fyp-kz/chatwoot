@@ -2,6 +2,7 @@
 import Button from 'dashboard/components-next/button/Button.vue';
 import ButtonGroup from 'dashboard/components-next/buttonGroup/ButtonGroup.vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { useContactSidebar } from 'dashboard/composables/useContactSidebar';
 import { computed } from 'vue';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useMapGetter } from 'dashboard/composables/store';
@@ -19,25 +20,17 @@ const showCopilotTab = computed(() =>
 );
 
 const { uiSettings } = useUISettings();
-const isContactSidebarOpen = computed(
-  () => uiSettings.value.is_contact_sidebar_open
-);
+const { isContactSidebarOpen, setContactSidebarOpen } = useContactSidebar();
 const isCopilotPanelOpen = computed(
   () => uiSettings.value.is_copilot_panel_open
 );
 
 const toggleConversationSidebarToggle = () => {
-  updateUISettings({
-    is_contact_sidebar_open: !isContactSidebarOpen.value,
-    is_copilot_panel_open: false,
-  });
+  setContactSidebarOpen(!isContactSidebarOpen.value);
 };
 
 const handleConversationSidebarToggle = () => {
-  updateUISettings({
-    is_contact_sidebar_open: true,
-    is_copilot_panel_open: false,
-  });
+  setContactSidebarOpen(true);
 };
 
 const handleCopilotSidebarToggle = () => {

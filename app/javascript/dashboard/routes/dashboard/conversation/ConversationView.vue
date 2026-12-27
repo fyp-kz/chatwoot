@@ -1,6 +1,7 @@
 <script>
 import { mapGetters } from 'vuex';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { useContactSidebar } from 'dashboard/composables/useContactSidebar';
 import { useAccount } from 'dashboard/composables/useAccount';
 import ChatList from '../../../components/ChatList.vue';
 import ConversationBox from '../../../components/widgets/conversation/ConversationBox.vue';
@@ -56,11 +57,13 @@ export default {
   setup() {
     const { uiSettings, updateUISettings } = useUISettings();
     const { accountId } = useAccount();
+    const { isContactSidebarOpen } = useContactSidebar();
 
     return {
       uiSettings,
       updateUISettings,
       accountId,
+      isContactSidebarOpen,
     };
   },
   data() {
@@ -86,15 +89,6 @@ export default {
       const { conversation_display_type: conversationDisplayType = CONDENSED } =
         this.uiSettings;
       return conversationDisplayType !== CONDENSED;
-    },
-
-    shouldShowSidebar() {
-      if (!this.currentChat.id) {
-        return false;
-      }
-
-      const { is_contact_sidebar_open: isContactSidebarOpen } = this.uiSettings;
-      return isContactSidebarOpen;
     },
   },
   watch: {
@@ -213,7 +207,10 @@ export default {
     >
       <SidepanelSwitch v-if="currentChat.id" />
     </ConversationBox>
-    <ConversationSidebar v-if="shouldShowSidebar" :current-chat="currentChat" />
+    <ConversationSidebar
+      v-if="isContactSidebarOpen"
+      :current-chat="currentChat"
+    />
     <CmdBarConversationSnooze />
   </section>
 </template>

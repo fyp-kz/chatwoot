@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useTrack } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { useContactSidebar } from 'dashboard/composables/useContactSidebar';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { INBOX_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { emitter } from 'shared/helpers/mitt';
@@ -19,6 +20,7 @@ const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const { uiSettings } = useUISettings();
+const { isContactSidebarOpen } = useContactSidebar();
 
 const isConversationLoading = ref(false);
 
@@ -64,14 +66,6 @@ const activeNotificationIndex = computed(() => {
   return notifications.value?.findIndex(
     n => n.primary_actor?.id === conversationId.value
   );
-});
-
-const isContactPanelOpen = computed(() => {
-  if (currentChat.value.id) {
-    const { is_contact_sidebar_open: isContactSidebarOpen } = uiSettings.value;
-    return isContactSidebarOpen;
-  }
-  return false;
 });
 
 const findConversation = () => {
@@ -215,7 +209,7 @@ onMounted(async () => {
           <SidepanelSwitch v-if="currentChat.id" />
         </ConversationBox>
         <ConversationSidebar
-          v-if="isContactPanelOpen"
+          v-if="isContactSidebarOpen"
           :current-chat="currentChat"
         />
       </div>
