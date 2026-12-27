@@ -296,8 +296,14 @@ const actions = {
     dispatch('sendMessageWithData', pendingMessage);
   },
 
-  sendMessageWithData: async ({ commit }, pendingMessage) => {
+  sendMessageWithData: async ({ commit, state }, pendingMessage) => {
     const { conversation_id: conversationId, id } = pendingMessage;
+    // Событие по сокету могло обогнать ответ сервера: оно новее, ответ его не меняет.
+    const isOvertaken = messageId => {
+      const chat = state.allConversations.find(c => c.id === conversationId);
+      const stored = chat?.messages.find(m => m.id === messageId);
+      return !!stored && stored.status !== MESSAGE_STATUS.PROGRESS;
+    };
     try {
       commit(types.ADD_MESSAGE, {
         ...pendingMessage,
@@ -311,15 +317,18 @@ const actions = {
         ? await MessageApi.retry(conversationId, id)
         : await MessageApi.create(pendingMessage);
       // повтор возвращает и сообщение, которое канал уже отклонил: его статус не трогаем
-      commit(types.ADD_MESSAGE, {
-        ...response.data,
-        status: response.data.status || MESSAGE_STATUS.SENT,
-      });
+      if (!isOvertaken(response.data.id)) {
+        commit(types.ADD_MESSAGE, {
+          ...response.data,
+          status: response.data.status || MESSAGE_STATUS.SENT,
+        });
+      }
       commit(types.ADD_CONVERSATION_ATTACHMENTS, {
         ...response.data,
         status: MESSAGE_STATUS.SENT,
       });
     } catch (error) {
+      if (isOvertaken(id)) return;
       const errorMessage = error.response
         ? error.response.data.error
         : undefined;

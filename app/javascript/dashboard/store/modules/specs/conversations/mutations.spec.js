@@ -1135,6 +1135,21 @@ describe('#mutations', () => {
     });
   });
 
+  describe('#SET_LIST_LOAD_FAILED', () => {
+    it('ignores an old request that fails after a newer one succeeded', () => {
+      const state = { listLoadingStatus: true, listLoadFailed: false };
+      mutations[types.CLEAR_LIST_LOADING_STATUS](state);
+      mutations[types.SET_LIST_LOAD_FAILED](state);
+      expect(state.listLoadFailed).toBe(false);
+    });
+
+    it('stops loading and marks the failure', () => {
+      const state = { listLoadingStatus: true, listLoadFailed: false };
+      mutations[types.SET_LIST_LOAD_FAILED](state);
+      expect(state).toEqual({ listLoadingStatus: false, listLoadFailed: true });
+    });
+  });
+
   describe('#CHANGE_CHAT_STATUS_FILTER', () => {
     it('should update chat status filter', () => {
       const state = {

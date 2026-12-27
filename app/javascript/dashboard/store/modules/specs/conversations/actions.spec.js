@@ -3,6 +3,7 @@ import actions, {
   hasMessageFailedWithExternalError,
 } from '../../conversations/actions';
 import types from '../../../mutation-types';
+import conversationsModule from '../../conversations';
 const dataToSend = {
   payload: [
     {
@@ -15,6 +16,7 @@ const dataToSend = {
 };
 import { dataReceived } from './testConversationResponse';
 
+const { mutations } = conversationsModule;
 const commit = vi.fn();
 const dispatch = vi.fn();
 global.axios = axios;
@@ -514,6 +516,52 @@ describe('#actions', () => {
         ['CHANGE_CHAT_SORT_FILTER', { data: 'sort_on_created_at' }],
       ]);
     });
+  });
+});
+
+describe('#sendMessageWithData', () => {
+  const run = async (id, { socket, response }) => {
+    const pending = { id, echo_id: id, conversation_id: 1, content: 'hi' };
+    const state = {
+      allConversations: [
+        { id: 1, messages: [{ ...pending, status: 'failed' }] },
+      ],
+      selectedChatId: null,
+      attachments: {},
+    };
+    const apply = (type, payload) => mutations[type]?.(state, payload);
+    const answer = async () => {
+      if (socket) apply(types.ADD_MESSAGE, socket);
+      if (!response) throw new Error('Network Error');
+      return { data: response };
+    };
+    axios.mockImplementation(answer); // отправка
+    axios.post.mockImplementation(answer); // повтор
+    await actions.sendMessageWithData({ commit: apply, state }, pending);
+    return state.allConversations[0].messages.map(m => [m.id, m.status]);
+  };
+  const row = status => ({
+    id: 7,
+    conversation_id: 1,
+    status,
+    content_attributes: { client_echo_id: 'temp' },
+  });
+
+  it('keeps a delivery failure that overtook the server answer', async () => {
+    const messages = await run('temp', {
+      socket: row('failed'),
+      response: { ...row('sent'), echo_id: 'temp' },
+    });
+    expect(messages).toEqual([[7, 'failed']]);
+  });
+
+  it('keeps a delivered retry when only its answer is lost', async () => {
+    expect(await run(7, { socket: row('sent') })).toEqual([[7, 'sent']]);
+  });
+
+  it('marks the message as sent or failed when no socket event came', async () => {
+    expect(await run('temp', { response: row('sent') })).toEqual([[7, 'sent']]);
+    expect(await run('temp', {})).toEqual([['temp', 'failed']]);
   });
 });
 
