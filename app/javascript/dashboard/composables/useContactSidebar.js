@@ -20,14 +20,22 @@ export function useContactSidebar() {
   const isContactSidebarOpen = computed(() => {
     const conversationId = currentChat.value?.id;
     if (!conversationId) return false;
+    const {
+      is_contact_sidebar_open: isSavedOpen,
+      is_copilot_panel_open: isCopilotOpen,
+    } = uiSettings.value;
+    // The copilot panel takes the same place on small screens
     return isSmallScreen.value
-      ? openedForConversationId.value === conversationId
-      : !!uiSettings.value.is_contact_sidebar_open;
+      ? openedForConversationId.value === conversationId && !isCopilotOpen
+      : !!isSavedOpen;
   });
 
   const setContactSidebarOpen = isOpen => {
     if (isSmallScreen.value) {
       openedForConversationId.value = isOpen ? currentChat.value?.id : null;
+      if (uiSettings.value.is_copilot_panel_open) {
+        updateUISettings({ is_copilot_panel_open: false });
+      }
       return;
     }
     updateUISettings({

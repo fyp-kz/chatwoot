@@ -29,7 +29,9 @@ const url = (id = '') => `${BASE}/app/accounts/1/${id ? `conversations/${id}` : 
 const title = page.getByText('Контакт', { exact: true });
 const person = page.locator('button.\\!rounded-full').first();
 const list = page.locator('.conversations-list');
-const ready = async code => { await page.locator('.reply-box').waitFor(); await page.getByRole('main').or(page.locator('body')).first().getByText(code).first().waitFor({ state: 'attached' }); await page.waitForTimeout(900); };
+const dialog = page.locator('.conversation-details-wrap');
+const panel = title.locator('xpath=ancestor::div[contains(@class,"max-w-sm")]');
+const ready = async code => { await page.locator('.reply-box').waitFor(); await dialog.getByText(code).first().waitFor(); await page.waitForTimeout(900); }; // имя именно в шапке открытого диалога, не в списке
 const go = async (id, code) => { await page.goto(url(id)); if (id) await ready(code); else await list.getByText('B02').first().waitFor(); };
 const choose = async code => { await press(list.getByText(code).first()); await ready(code); };
 const openCard = async () => { await press(person); await title.waitFor(); await page.waitForTimeout(500); };
@@ -95,7 +97,7 @@ if (phone) {
 
   console.log('— намеренное открытие и повторное открытие');
   await openCard();
-  check('карточка B02 открылась по кнопке и показывает B02', await title.isVisible() && await page.getByRole('heading', { name: 'Марат · B02' }).or(page.getByText('Марат · B02')).last().isVisible());
+  check('карточка B02 открылась по кнопке и показывает B02', await title.isVisible() && (await panel.innerText()).includes('B02'));
   await page.waitForTimeout(1500);
   check('сама не закрылась', await title.isVisible());
   await closeCard();
@@ -124,11 +126,16 @@ if (phone) {
   await choose('B02');
   check('назад и снова тот же B02: диалог не закрыт карточкой', !(await title.isVisible()), 'карточка на экране');
 
+  await profile({ is_copilot_panel_open: true });
+  await go(2, 'B02');
+  if (!(await title.isVisible())) await openCard();
+  check('карточка закрывает панель помощника, а не ложится под неё', (await profile({})).is_copilot_panel_open === false);
+  await closeCard();
+
   console.log('— экран уведомлений');
   await profile({ is_contact_sidebar_open: true });
   await page.goto(`${BASE}/app/accounts/1/inbox-view/conversation/2`);
-  await page.locator('.reply-box').waitFor();
-  await page.waitForTimeout(1200);
+  await ready('B02');
   r = await composer('уведомление B02');
   check('B02 из уведомлений не закрыт карточкой', !r['карточка на экране'] && usable(r), r);
 } else {
@@ -137,7 +144,6 @@ if (phone) {
   await choose('A01');
   if (!(await title.isVisible())) await openCard();
   await choose('B02');
-  const panel = title.locator('xpath=ancestor::div[contains(@class,"max-w-sm")]');
   check('карточка осталась и показывает B02', await title.isVisible() && (await panel.innerText()).includes('B02'));
   await shot('1-B02-карточка-осталась');
   let r = await composer('компьютер B02');
