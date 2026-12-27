@@ -555,6 +555,14 @@ describe('#sendMessageWithData', () => {
     expect(messages).toEqual([[7, 'failed']]);
   });
 
+  it('believes the server when it answers that delivery failed', async () => {
+    const messages = await run('temp', {
+      socket: row('sent'),
+      response: row('failed'),
+    });
+    expect(messages).toEqual([[7, 'failed']]);
+  });
+
   it('keeps a delivered retry when only its answer is lost', async () => {
     expect(await run(7, { socket: row('sent') })).toEqual([[7, 'sent']]);
   });

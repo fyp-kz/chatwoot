@@ -317,7 +317,8 @@ const actions = {
         ? await MessageApi.retry(conversationId, id)
         : await MessageApi.create(pendingMessage);
       // повтор возвращает и сообщение, которое канал уже отклонил: его статус не трогаем
-      if (!isOvertaken(response.data.id)) {
+      const isRejected = response.data.status === MESSAGE_STATUS.FAILED;
+      if (isRejected || !isOvertaken(response.data.id)) {
         commit(types.ADD_MESSAGE, {
           ...response.data,
           status: response.data.status || MESSAGE_STATUS.SENT,
