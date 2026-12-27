@@ -50,9 +50,10 @@ describe('#mutations', () => {
           },
         },
       };
-      mutations.pushMessageToConversation(state, incomingMessagePayload);
+      const message = { ...incomingMessagePayload, echo_id: 'rand_id_123' };
+      mutations.pushMessageToConversation(state, message);
       expect(state.conversations).toEqual({
-        1: incomingMessagePayload,
+        1: message,
       });
     });
 

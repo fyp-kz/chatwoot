@@ -1,0 +1,38 @@
+# Темы писем входа и требования к паролю. Имя zz_ грузится последним и перекрывает стоковые строки.
+ru:
+  jeli:
+    confirmation_subject:
+      signup: 'Подтвердите почту и откройте кабинет Jeli'
+      invite: '%{inviter} зовёт вас отвечать клиентам в %{account}'
+      email_change: 'Подтвердите новую почту для Jeli'
+      ready: 'Ваш кабинет Jeli уже открыт'
+  devise:
+    mailer:
+      reset_password_instructions:
+        subject: 'Новый пароль для Jeli'
+      password_change:
+        subject: 'Пароль от Jeli изменён'
+  activerecord:
+    attributes:
+      user:
+        password: 'Пароль'
+  secure_password:
+    character:
+      one: 'символ'
+      few: 'символа'
+      many: 'символов'
+      other: 'символа'
+    types:
+      uppercase: 'заглавный латинский'
+      downcase: 'строчный латинский'
+      lowercase: 'строчный латинский'
+      number: 'цифровой'
+      special: 'специальный'
+    password_has_required_content:
+      errors:
+        messages:
+          unknown_characters: 'содержит недопустимые символы: %{count}'
+          minimum_characters: 'должен содержать хотя бы %{count} %{type} %{subject}'
+          maximum_characters: 'должен содержать меньше чем %{count} %{type} %{subject}'
+          minimum_length: 'должен быть не короче %{count} %{subject}'
+          maximum_length: 'должен быть короче %{count} %{subject}'

@@ -2,6 +2,8 @@
 # (фавиконки, логотипы, manifest) и короткие ru-заголовки пушей.
 # Собирается на appone за секунды — исходники не компилируются.
 FROM chatwoot/chatwoot:v4.17.1
+# Вход, регистрация и ошибки по-русски; переменная окружения сервера сильнее этой строки.
+ENV DEFAULT_LOCALE=ru
 COPY public/ /app/public/
 COPY locales/ /app/config/locales/
 COPY server/app/ /app/app/

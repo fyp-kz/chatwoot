@@ -196,12 +196,10 @@ export default {
     },
     onClickAssignAgent(selectedItem) {
       if (
-        this.assignedAgent?.id === selectedItem.id &&
-        (this.assignedAgent?.assignee_type || 'User') ===
+        this.assignedAgent?.id !== selectedItem.id ||
+        (this.assignedAgent?.assignee_type || 'User') !==
           (selectedItem.assignee_type || 'User')
       ) {
-        this.assignedAgent = null;
-      } else {
         this.assignedAgent = selectedItem;
       }
     },

@@ -12,6 +12,7 @@ import {
   defaultTimeSlot,
   timeZoneOptions,
 } from '../helpers/businessHour';
+import { format } from 'shared/helpers/timeHelper';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 
@@ -41,15 +42,6 @@ export default {
       isBusinessHoursEnabled: false,
       unavailableMessage: '',
       timeZone: DEFAULT_TIMEZONE,
-      dayNames: {
-        0: 'Sunday',
-        1: 'Monday',
-        2: 'Tuesday',
-        3: 'Wednesday',
-        4: 'Thursday',
-        5: 'Friday',
-        6: 'Saturday',
-      },
       timeSlots: [...defaultTimeSlot],
     };
   },
@@ -90,6 +82,8 @@ export default {
     this.setDefaults();
   },
   methods: {
+    // 1 January 2023 is a Sunday, and Sunday is day 0
+    dayName: day => format(new Date(2023, 0, day + 1), 'EEEE'),
     setDefaults() {
       const {
         working_hours_enabled: isEnabled = false,
@@ -183,7 +177,7 @@ export default {
           <table
             class="min-w-full table-auto outline outline-1 -outline-offset-1 outline-n-weak rounded-xl"
           >
-            <thead>
+            <thead class="hidden md:table-header-group">
               <tr class="border-b border-n-weak">
                 <th
                   class="py-3 ltr:pl-4 ltr:pr-3 rtl:pl-3 rtl:pr-4 text-start text-heading-3 text-n-slate-12"
@@ -206,7 +200,7 @@ export default {
               <BusinessDay
                 v-for="timeSlot in timeSlots"
                 :key="timeSlot.day"
-                :day-name="dayNames[timeSlot.day]"
+                :day-name="dayName(timeSlot.day)"
                 :time-slot="timeSlot"
                 @update="data => onSlotUpdate(timeSlot.day, data)"
               />

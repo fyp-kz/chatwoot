@@ -65,3 +65,7 @@ export const isActiveElementTypeable = e => {
     activeElement?.className?.includes('ProseMirror')
   );
 };
+
+// No hardware keyboard to show shortcuts for.
+export const isTouchScreen = () =>
+  !!window.matchMedia?.('(pointer: coarse)')?.matches;

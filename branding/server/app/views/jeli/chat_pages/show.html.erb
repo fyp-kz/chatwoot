@@ -1,0 +1,9 @@
+<%# Стоковая страница виджета с нашим заголовком. Виджет берёт ключ канала из адреса, поэтому дописываем его туда. %>
+<% head = capture do %>
+<title><%= @web_widget.inbox.name %></title>
+<meta name="robots" content="noindex">
+<script>
+  history.replaceState(null, '', '?website_token=' + <%= raw @web_widget.website_token.to_json %> + <%= raw (@web_widget.pre_chat_form_enabled ? '' : '#/messages').to_json %>);
+</script>
+<% end %>
+<%= raw render(template: 'widgets/show').to_str.sub(%r{<title>.*?</title>}m) { head } %>

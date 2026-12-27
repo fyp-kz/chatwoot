@@ -55,7 +55,10 @@ export const validateAuthenticateRoutePermission = async (to, next) => {
       )
     );
   }
-  if (!needsOnboarding && isOnOnboardingView(to)) {
+  // Экран подключения каналов открыт владельцу и после первого входа
+  const canConnectChannels =
+    to.name === 'onboarding_inbox_setup' && isAdmin && isActive;
+  if (!needsOnboarding && isOnOnboardingView(to) && !canConnectChannels) {
     return next(frontendURL(`accounts/${routeAccountId}/dashboard`));
   }
 

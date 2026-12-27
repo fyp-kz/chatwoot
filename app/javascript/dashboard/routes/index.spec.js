@@ -103,6 +103,18 @@ describe('#validateAuthenticateRoutePermission', () => {
 
         expect(next).toHaveBeenCalledWith();
       });
+
+      it('lets an admin back to channel setup after onboarding', async () => {
+        const to = {
+          name: 'onboarding_inbox_setup',
+          params: { accountId: 1 },
+          meta: { permissions: ['administrator'] },
+        };
+
+        await validateAuthenticateRoutePermission(to, next);
+
+        expect(next).toHaveBeenCalledWith();
+      });
     });
   });
 });

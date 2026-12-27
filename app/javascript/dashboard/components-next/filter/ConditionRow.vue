@@ -183,7 +183,7 @@ defineExpose({ validate, resetValidation });
 <template>
   <li class="list-none">
     <div
-      class="flex gap-2 rounded-md"
+      class="flex flex-wrap md:flex-nowrap gap-2 rounded-md"
       :class="{
         'animate-wiggle': showErrors && validationError,
         'items-start': inputType === 'multiText',

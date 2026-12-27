@@ -1,0 +1,21 @@
+# Раз в 30 минут смотрит снаружи на кабинет и мосты. Упало: GitHub сам шлёт письмо тому, кто включил расписание.
+# Расписание работает только из главной ветки (develop). Ключей и настроек не нужно.
+name: Jeli uptime
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: jeli-uptime
+jobs:
+  check:
+    if: github.repository == 'fyp-kz/chatwoot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+      - run: bash .github/jeli-uptime.sh https://app.jeli.kz https://wa.jeli.kz https://ig.jeli.kz

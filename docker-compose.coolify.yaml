@@ -29,6 +29,8 @@ services:
       - SERVICE_FQDN_RAILS_3000
       - NODE_ENV=production
       - RAILS_ENV=production
+      # База пропала с сети: отвечаем отказом через 3 секунды, а не держим запрос больше 15.
+      - PGCONNECT_TIMEOUT=3
       - INSTALLATION_ENV=docker
       # Без EE-слоя: на community-плане он ежедневно сбрасывает брендинг на Chatwoot.
       - DISABLE_ENTERPRISE=true
@@ -47,6 +49,8 @@ services:
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379
       - REDIS_PASSWORD=${REDIS_PASSWORD}
       - ENABLE_ACCOUNT_SIGNUP=${ENABLE_ACCOUNT_SIGNUP}
+      # Почта команды для заявок «Подключите мне WhatsApp»; пусто, и письма не уходят.
+      - JELI_TEAM_EMAIL=${JELI_TEAM_EMAIL:-}
       - FORCE_SSL=false
       - RAILS_MAX_THREADS=5
       - WEB_CONCURRENCY=1
@@ -87,9 +91,13 @@ services:
     build:
       context: ./branding
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    # Sidekiq доделывает начатое 25 секунд, Docker по умолчанию убивает через 10.
+    stop_grace_period: 40s
     environment:
       - NODE_ENV=production
       - RAILS_ENV=production
+      # База пропала с сети: отвечаем отказом через 3 секунды, а не держим запрос больше 15.
+      - PGCONNECT_TIMEOUT=3
       - INSTALLATION_ENV=docker
       # Без EE-слоя: на community-плане он ежедневно сбрасывает брендинг на Chatwoot.
       - DISABLE_ENTERPRISE=true
@@ -117,6 +125,8 @@ services:
       - SMTP_DOMAIN=${SMTP_DOMAIN}
       - SMTP_AUTHENTICATION=${SMTP_AUTHENTICATION}
       - SMTP_ENABLE_STARTTLS_AUTO=true
+      # Утреннее письмо владельцам: true включает, пусто выключает.
+      - JELI_DAILY_SUMMARY=${JELI_DAILY_SUMMARY:-}
       - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}
       - FIREBASE_CREDENTIALS=${FIREBASE_CREDENTIALS}
     volumes:
@@ -127,7 +137,8 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f sidekiq > /dev/null"]
+      # Скобка нужна: без неё pgrep находит сам себя и проверка всегда зелёная.
+      test: ["CMD-SHELL", "pgrep -f '[s]idekiq' > /dev/null"]
       interval: 30s
       timeout: 10s
       retries: 5

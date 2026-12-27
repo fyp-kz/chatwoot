@@ -4,13 +4,17 @@ import { required, minLength } from '@vuelidate/validators';
 import { useAlert } from 'dashboard/composables';
 import FormInput from '../../../components/Form/Input.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import AuthCard from '../../../components/AuthCard.vue';
+import PasswordRequirements from '../signup/components/Signup/PasswordRequirements.vue';
 import { DEFAULT_REDIRECT_URL } from 'dashboard/constants/globals';
 import { setNewPassword } from '../../../api/auth';
 
 export default {
   components: {
+    AuthCard,
     FormInput,
     NextButton,
+    PasswordRequirements,
   },
   props: {
     resetPasswordToken: { type: String, default: '' },
@@ -30,7 +34,7 @@ export default {
         message: '',
         showLoading: false,
       },
-      error: '',
+      isLinkUsed: false,
     };
   },
   mounted() {
@@ -76,6 +80,10 @@ export default {
           window.location = DEFAULT_REDIRECT_URL;
         })
         .catch(error => {
+          if (error?.errorCode === 'link_used') {
+            this.isLinkUsed = true;
+            return;
+          }
           this.showAlertMessage(
             error?.message || this.$t('SET_NEW_PASSWORD.API.ERROR_MESSAGE')
           );
@@ -86,7 +94,29 @@ export default {
 </script>
 
 <template>
+  <AuthCard v-if="isLinkUsed" :title="$t('SET_NEW_PASSWORD.LINK_USED.TITLE')">
+    <p class="mt-2 mb-6 text-base text-n-slate-11">
+      {{ $t('SET_NEW_PASSWORD.LINK_USED.TEXT') }}
+    </p>
+    <div class="space-y-3">
+      <NextButton
+        lg
+        class="w-full"
+        :label="$t('LOGIN.SUBMIT')"
+        @click="$router.push({ name: 'login' })"
+      />
+      <NextButton
+        lg
+        slate
+        faded
+        class="w-full"
+        :label="$t('LOGIN.FORGOT_PASSWORD')"
+        @click="$router.push({ name: 'auth_reset_password' })"
+      />
+    </div>
+  </AuthCard>
   <div
+    v-else
     class="flex flex-col justify-center w-full min-h-screen py-12 bg-n-brand/5 dark:bg-n-background sm:px-6 lg:px-8"
   >
     <form
@@ -110,6 +140,7 @@ export default {
           :placeholder="$t('SET_NEW_PASSWORD.PASSWORD.PLACEHOLDER')"
           @blur="v$.credentials.password.$touch"
         />
+        <PasswordRequirements :password="credentials.password" />
         <FormInput
           v-model="credentials.confirmPassword"
           class="mt-3"

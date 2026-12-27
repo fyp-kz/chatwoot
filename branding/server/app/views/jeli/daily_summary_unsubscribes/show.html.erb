@@ -1,0 +1,14 @@
+<% off = Jeli::DailySummary.state(@account)['off'].include?(@member.user_id)
+   kk = Jeli::DailySummary.kazakh?(@account)
+   name = Jeli::DailySummary.clean(@account.name) %>
+<%= render layout: 'page', locals: { lang: kk ? 'kk' : 'ru' } do %>
+  <% if off %>
+    <h1><%= kk ? 'Хаттар өшірілді' : 'Письма отключены' %></h1>
+    <p><%= kk ? "«#{name}» кабинеті туралы таңғы хат енді келмейді." : "Утренняя сводка по кабинету «#{name}» больше не придёт." %></p>
+    <form method="post"><button name="on" value="1"><%= kk ? 'Қайта қосу' : 'Включить снова' %></button></form>
+  <% else %>
+    <h1><%= kk ? 'Таңғы хаттар қосулы' : 'Утренние письма включены' %></h1>
+    <p><%= kk ? "«#{name}» кабинеті: кеше қанша адам жазды және кім жауап күтіп отыр." : "Кабинет «#{name}»: сколько людей написали вчера и кто ждёт ответа." %></p>
+    <form method="post"><button><%= kk ? 'Хаттарды өшіру' : 'Отключить письма' %></button></form>
+  <% end %>
+<% end %>

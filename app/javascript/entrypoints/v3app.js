@@ -1,7 +1,9 @@
 import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
 
-import i18nMessages from 'dashboard/i18n';
+// Только наши языки: со всеми переводами вход весил 4 МБ и на мобильном интернете долго был пустым.
+import en from 'dashboard/i18n/locale/en';
+import ru from 'dashboard/i18n/locale/ru';
 import * as Sentry from '@sentry/vue';
 import {
   initializeAnalyticsEvents,
@@ -20,7 +22,8 @@ import FluentIcon from 'shared/components/FluentIcon/DashboardIcon.vue';
 const i18n = createI18n({
   legacy: false, // https://github.com/intlify/vue-i18n/issues/1902
   locale: 'en',
-  messages: i18nMessages,
+  fallbackLocale: 'en',
+  messages: { en, ru },
 });
 
 const app = createApp(App);

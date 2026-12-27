@@ -10,6 +10,7 @@ import {
   useMapGetter,
 } from 'dashboard/composables/store';
 
+import { resendConfirmation } from 'v3/api/auth';
 import AddAgent from './AddAgent.vue';
 import EditAgent from './EditAgent.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
@@ -27,13 +28,9 @@ const showEditPopup = ref(false);
 const agentAPI = ref({ message: '' });
 const currentAgent = ref({});
 const searchQuery = ref('');
+const resentTo = ref([]);
+const globalConfig = useMapGetter('globalConfig/get');
 
-const deleteConfirmText = computed(
-  () => `${t('AGENT_MGMT.DELETE.CONFIRM.YES')} ${currentAgent.value.name}`
-);
-const deleteRejectText = computed(() => {
-  return `${t('AGENT_MGMT.DELETE.CONFIRM.NO')} ${currentAgent.value.name}`;
-});
 const deleteMessage = computed(() => {
   return ` ${currentAgent.value.name}?`;
 });
@@ -104,6 +101,19 @@ const showAlertMessage = message => {
   currentAgent.value = {};
   agentAPI.value.message = message;
   useAlert(message);
+};
+
+const resendInvite = async ({ id, email }) => {
+  resentTo.value.push(id);
+  try {
+    await resendConfirmation({ email });
+    useAlert(t('AGENT_MGMT.LIST.RESEND_INVITE_SUCCESS'));
+  } catch (error) {
+    resentTo.value = resentTo.value.filter(sent => sent !== id);
+    useAlert(
+      error.response?.data?.message || t('AGENT_MGMT.ADD.API.ERROR_MESSAGE')
+    );
+  }
 };
 
 const openAddPopup = () => {
@@ -187,7 +197,7 @@ const confirmDeletion = () => {
           :key="agent.email"
           class="flex justify-between flex-row items-start gap-4 py-4"
         >
-          <div class="flex items-center gap-4">
+          <div class="flex items-center gap-4 min-w-0">
             <Avatar
               :src="agent.thumbnail"
               :name="agent.name"
@@ -195,12 +205,14 @@ const confirmDeletion = () => {
               :size="40"
               hide-offline-status
             />
-            <div class="flex flex-col gap-1.5 items-start">
+            <div class="flex flex-col gap-1.5 items-start min-w-0">
               <span class="block text-heading-3 text-n-slate-12 capitalize">
                 {{ agent.name }}
               </span>
-              <div class="flex items-center gap-2">
-                <span class="text-body-main text-n-slate-11">
+              <div class="flex flex-wrap items-center gap-2 max-w-full">
+                <span
+                  class="text-body-main text-n-slate-11 max-w-full truncate"
+                >
                   {{ agent.email }}
                 </span>
                 <div class="w-px h-3 bg-n-strong rounded-lg" />
@@ -250,10 +262,19 @@ const confirmDeletion = () => {
                 >
                   {{ $t('AGENT_MGMT.LIST.VERIFICATION_PENDING') }}
                 </span>
+                <!-- With a captcha on, the server drops this request without an error -->
+                <Button
+                  v-if="!agent.confirmed && !globalConfig.hCaptchaSiteKey"
+                  link
+                  sm
+                  :label="$t('AGENT_MGMT.LIST.RESEND_INVITE')"
+                  :disabled="resentTo.includes(agent.id)"
+                  @click="resendInvite(agent)"
+                />
               </div>
             </div>
           </div>
-          <div class="flex justify-end gap-3">
+          <div class="flex flex-shrink-0 justify-end gap-3">
             <Button
               v-if="showEditAction(agent)"
               v-tooltip.top="$t('AGENT_MGMT.EDIT.BUTTON_TEXT')"
@@ -302,8 +323,8 @@ const confirmDeletion = () => {
       :title="$t('AGENT_MGMT.DELETE.CONFIRM.TITLE')"
       :message="$t('AGENT_MGMT.DELETE.CONFIRM.MESSAGE')"
       :message-value="deleteMessage"
-      :confirm-text="deleteConfirmText"
-      :reject-text="deleteRejectText"
+      :confirm-text="$t('AGENT_MGMT.DELETE.CONFIRM.YES')"
+      :reject-text="$t('AGENT_MGMT.DELETE.CONFIRM.NO')"
     />
   </SettingsLayout>
 </template>

@@ -34,7 +34,9 @@ defineProps({
       </div>
       <div
         v-if="errorMessage && hasError"
-        class="text-sm mt-1.5 ml-px text-n-ruby-9 leading-tight"
+        :id="`${name}-error`"
+        role="alert"
+        class="text-sm mt-1.5 ml-px text-n-ruby-11 leading-tight"
       >
         {{ errorMessage }}
       </div>

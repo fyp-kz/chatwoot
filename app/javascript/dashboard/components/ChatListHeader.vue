@@ -124,8 +124,8 @@ const toggleConversationLayout = () => {
           />
           <div
             id="conversationFilterTeleportTarget"
-            class="absolute z-50 mt-2"
-            :class="{ 'ltr:right-0 rtl:left-0': isOnExpandedLayout }"
+            class="fixed inset-x-3 top-12 md:absolute md:inset-x-auto md:top-auto z-50 md:mt-2"
+            :class="{ 'md:ltr:right-0 md:rtl:left-0': isOnExpandedLayout }"
           />
         </div>
         <NextButton
@@ -150,8 +150,8 @@ const toggleConversationLayout = () => {
         />
         <div
           id="conversationFilterTeleportTarget"
-          class="absolute z-50 mt-2"
-          :class="{ 'ltr:right-0 rtl:left-0': isOnExpandedLayout }"
+          class="fixed inset-x-3 top-12 md:absolute md:inset-x-auto md:top-auto z-50 md:mt-2"
+          :class="{ 'md:ltr:right-0 md:rtl:left-0': isOnExpandedLayout }"
         />
       </div>
       <ConversationBasicFilter

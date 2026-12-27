@@ -965,6 +965,7 @@ const menuItems = computed(() => {
       },
     ]"
     :style="isMobile ? undefined : { width: `${sidebarWidth}px` }"
+    @click.capture="$event.target.closest('a') && closeMobileSidebar()"
   >
     <section
       class="grid"

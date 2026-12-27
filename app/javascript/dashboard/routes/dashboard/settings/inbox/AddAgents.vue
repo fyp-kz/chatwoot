@@ -29,6 +29,7 @@ export default {
   data() {
     return {
       selectedAgentIds: [],
+      isTouched: false,
       isCreating: false,
     };
   },
@@ -52,16 +53,25 @@ export default {
         }));
     },
   },
-  mounted() {
-    this.$store.dispatch('agents/get');
+  async mounted() {
+    // Anyone left out here stops seeing the channel, so everyone is in by default.
+    await this.$store.dispatch('agents/get');
+    if (!this.isTouched) {
+      this.selectedAgentIds = this.agentList.map(({ id }) => id);
+    }
+    this.v$.$touch();
+    // Выбирать не из кого: добавляем единственного человека и идём дальше.
+    if (this.agentList.length === 1) await this.addAgents();
   },
   methods: {
     handleAgentAdd({ value }) {
+      this.isTouched = true;
       if (!this.selectedAgentIds.includes(value)) {
         this.selectedAgentIds.push(value);
       }
     },
     handleAgentRemove(index) {
+      this.isTouched = true;
       this.selectedAgentIds.splice(index, 1);
     },
     async addAgents() {
@@ -111,6 +121,7 @@ export default {
                 :placeholder="$t('INBOX_MGMT.ADD.AGENTS.PICK_AGENTS')"
                 :menu-items="agentMenuItems"
                 show-dropdown
+                :auto-open-dropdown="false"
                 skip-label-dedup
                 @add="handleAgentAdd"
                 @remove="handleAgentRemove"
@@ -125,6 +136,7 @@ export default {
           <NextButton
             type="submit"
             :is-loading="isCreating"
+            :disabled="!selectedAgentIds.length"
             solid
             blue
             :label="$t('INBOX_MGMT.AGENTS.BUTTON_TEXT')"

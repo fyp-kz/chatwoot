@@ -1,51 +1,55 @@
 {
   "REPORT": {
     "HEADER": "Диалоги",
-    "LOADING_CHART": "Загрузка данных графика...",
-    "NO_ENOUGH_DATA": "Недостаточно данных для создания отчета, пожалуйста, повторите попытку позже.",
-    "DOWNLOAD_CONVERSATION_REPORTS": "Download conversation reports",
+    "LOADING_CHART": "Загружаем график...",
+    "NO_ENOUGH_DATA": "Данных пока мало для отчёта. Загляните позже.",
+    "DOWNLOAD_CONVERSATION_REPORTS": "Скачать отчёт",
     "DATA_FETCHING_FAILED": "Не удалось загрузить данные. Пожалуйста, попробуйте позже.",
     "SUMMARY_FETCHING_FAILED": "Не удалось загрузить сводку. Пожалуйста, попробуйте позже.",
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "Диалоги",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "INCOMING_MESSAGES": {
         "NAME": "Входящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "Исходящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "FIRST_RESPONSE_TIME": {
         "NAME": "Время первого ответа",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов для расчета:",
-        "TOOLTIP_TEXT": "Время первого ответа — {metricValue} (на основе {conversationCount} сообщений)"
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_DESCRIPTION": "Диалогов: {count}",
+        "TOOLTIP_TEXT": "Время первого ответа: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_TIME": {
-        "NAME": "Время Завершения",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов для расчета:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "NAME": "Время до завершения",
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_DESCRIPTION": "Диалогов: {count}",
+        "TOOLTIP_TEXT": "Время до завершения: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "Количество завершенных",
-        "DESC": "( Всего )"
+        "NAME": "Завершённые диалоги",
+        "DESC": "(всего)"
       },
       "BOT_RESOLUTION_COUNT": {
-        "NAME": "Количество завершенных",
-        "DESC": "( Всего )"
+        "NAME": "Завершённые диалоги",
+        "DESC": "(всего)"
       },
       "BOT_HANDOFF_COUNT": {
-        "NAME": "Количество передач",
-        "DESC": "( Всего )"
+        "NAME": "Передано сотруднику",
+        "DESC": "(всего)"
       },
       "REPLY_TIME": {
-        "NAME": "Время ожидания клиента",
-        "TOOLTIP_TEXT": "Время ожидания {metricValue} (на основе {conversationCount} ответов)",
+        "NAME": "Сколько ждёт клиент",
+        "TOOLTIP_LABEL": "Время ожидания",
+        "TOOLTIP_DESCRIPTION": "Ответов: {count}",
+        "TOOLTIP_TEXT": "Время ожидания: {metricValue} (ответов: {conversationCount})",
         "DESC": ""
       }
     },
@@ -53,19 +57,19 @@
       "LAST_7_DAYS": "Последние 7 дней",
       "LAST_14_DAYS": "Последние 14 дней",
       "LAST_30_DAYS": "Последние 30 дней",
-      "THIS_MONTH": "This month",
-      "LAST_MONTH": "Last month",
+      "THIS_MONTH": "Этот месяц",
+      "LAST_MONTH": "Прошлый месяц",
       "LAST_3_MONTHS": "Последние 3 месяца",
       "LAST_6_MONTHS": "Последние 6 месяцев",
-      "LAST_YEAR": "За прошлый год",
-      "CUSTOM_DATE_RANGE": "Настраиваемый диапазон даты"
+      "LAST_YEAR": "Последний год",
+      "CUSTOM_DATE_RANGE": "Свой период"
     },
     "CUSTOM_DATE_RANGE": {
       "CONFIRM": "Применить",
-      "PLACEHOLDER": "Выберите диапазон дат"
+      "PLACEHOLDER": "Выберите период"
     },
     "GROUP_BY_FILTER_DROPDOWN_LABEL": "Группировать по",
-    "DURATION_FILTER_LABEL": "Продолжительность",
+    "DURATION_FILTER_LABEL": "Период",
     "GROUPING_OPTIONS": {
       "DAY": "День",
       "WEEK": "Неделя",
@@ -116,75 +120,75 @@
         "groupBy": "Месяц"
       }
     ],
-    "BUSINESS_HOURS": "Время работы",
+    "BUSINESS_HOURS": "Только рабочие часы",
     "FILTER_ACTIONS": {
-      "CLEAR_FILTER": "Очистить фильтр",
-      "EMPTY_LIST": "Результаты не найдены"
+      "CLEAR_FILTER": "Сбросить фильтр",
+      "EMPTY_LIST": "Ничего не найдено"
     },
     "DRILLDOWN": {
-      "TITLE": "{metric} details",
-      "RESULT_COUNT_CONVERSATION": "{count} conversation | {count} conversations",
-      "RESULT_COUNT_MESSAGE": "{count} message | {count} messages",
-      "EMPTY": "No records found for this bar.",
-      "ERROR": "Could not load records. Please try again.",
-      "ADMIN_ONLY": "Only administrators can drill down into report records.",
+      "TITLE": "{metric}: подробнее",
+      "RESULT_COUNT_CONVERSATION": "Диалогов: {count}",
+      "RESULT_COUNT_MESSAGE": "Сообщений: {count}",
+      "EMPTY": "За этот период ничего нет.",
+      "ERROR": "Не получилось загрузить. Попробуйте ещё раз.",
+      "ADMIN_ONLY": "Подробности видят только администраторы.",
       "LOAD_MORE": "Загрузить ещё",
-      "PREVIOUS_BUCKET": "Previous bar",
-      "NEXT_BUCKET": "Next bar",
-      "UNKNOWN_CONTACT": "Unknown contact",
-      "UNKNOWN_INBOX": "Unknown inbox",
-      "UNASSIGNED_AGENT": "Неназначен",
-      "NO_MESSAGE_CONTENT": "No message content",
-      "MESSAGE_CREATED_AT": "Message created at {time}",
-      "EVENT_OCCURRED_AT": "Event occurred at {time}",
-      "INCOMING_MESSAGE": "Incoming message",
-      "OUTGOING_MESSAGE": "Outgoing message"
+      "PREVIOUS_BUCKET": "Предыдущий период",
+      "NEXT_BUCKET": "Следующий период",
+      "UNKNOWN_CONTACT": "Клиент без имени",
+      "UNKNOWN_INBOX": "Неизвестный канал",
+      "UNASSIGNED_AGENT": "Без ответственного",
+      "NO_MESSAGE_CONTENT": "Без текста",
+      "MESSAGE_CREATED_AT": "Время сообщения: {time}",
+      "EVENT_OCCURRED_AT": "Время события: {time}",
+      "INCOMING_MESSAGE": "Сообщение от клиента",
+      "OUTGOING_MESSAGE": "Сообщение клиенту"
     },
     "PAGINATION": {
-      "RESULTS": "Показаны {start} - {end} из {total} результатов",
-      "PER_PAGE_TEMPLATE": "{size} / page"
+      "RESULTS": "Показаны {start}–{end} из {total}",
+      "PER_PAGE_TEMPLATE": "{size} на странице"
     }
   },
   "AGENT_REPORTS": {
-    "HEADER": "Обзор агентов",
-    "DESCRIPTION": "Easily track agent performance with key metrics such as conversations, response times, resolution times, and resolved cases. Click an agent's name to learn more.",
-    "LOADING_CHART": "Загрузка данных графика...",
-    "NO_ENOUGH_DATA": "Недостаточно данных для создания отчета, пожалуйста, повторите попытку позже.",
-    "DOWNLOAD_AGENT_REPORTS": "Сказать отчёт по агентам",
-    "FILTER_DROPDOWN_LABEL": "Выбрать Агента",
+    "HEADER": "Отчёт по сотрудникам",
+    "DESCRIPTION": "Сколько диалогов у каждого сотрудника и как быстро он отвечает. Нажмите на имя, чтобы узнать больше.",
+    "LOADING_CHART": "Загружаем график...",
+    "NO_ENOUGH_DATA": "Данных пока мало для отчёта. Загляните позже.",
+    "DOWNLOAD_AGENT_REPORTS": "Скачать отчёт по сотрудникам",
+    "FILTER_DROPDOWN_LABEL": "Выберите сотрудника",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
-        "AGENTS": "Поиск агентов"
+        "AGENTS": "Поиск сотрудников"
       }
     },
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "Диалоги",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "INCOMING_MESSAGES": {
         "NAME": "Входящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "Исходящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "FIRST_RESPONSE_TIME": {
         "NAME": "Время первого ответа",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время первого ответа — {metricValue} (на основе {conversationCount} сообщений)"
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_TEXT": "Время первого ответа: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_TIME": {
-        "NAME": "Время Завершения",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "NAME": "Время до завершения",
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_TEXT": "Время до завершения: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "Количество завершенных",
-        "DESC": "( Всего )"
+        "NAME": "Завершённые диалоги",
+        "DESC": "(всего)"
       }
     },
     "DATE_RANGE": [
@@ -206,58 +210,58 @@
       },
       {
         "id": 4,
-        "name": "За прошлый год"
+        "name": "Последний год"
       },
       {
         "id": 5,
-        "name": "Настраиваемый диапазон даты"
+        "name": "Свой период"
       }
     ],
     "CUSTOM_DATE_RANGE": {
       "CONFIRM": "Применить",
-      "PLACEHOLDER": "Выберите диапазон дат"
+      "PLACEHOLDER": "Выберите период"
     }
   },
   "LABEL_REPORTS": {
-    "HEADER": "Обзор меток",
-    "DESCRIPTION": "Отслеживать производительность меток с ключевыми показателями, включая диалоги, время ответа, время разрешения и разрешенные случаи. Нажмите на название метки для детальных выводов.",
-    "LOADING_CHART": "Загрузка данных графика...",
-    "NO_ENOUGH_DATA": "Недостаточно данных для создания отчета, пожалуйста, повторите попытку позже.",
-    "DOWNLOAD_LABEL_REPORTS": "Скачать отчет по меткам",
-    "FILTER_DROPDOWN_LABEL": "Выбрать метку",
+    "HEADER": "Отчёт по категориям",
+    "DESCRIPTION": "Сколько диалогов в каждой категории и как быстро на них отвечают. Нажмите на название, чтобы узнать больше.",
+    "LOADING_CHART": "Загружаем график...",
+    "NO_ENOUGH_DATA": "Данных пока мало для отчёта. Загляните позже.",
+    "DOWNLOAD_LABEL_REPORTS": "Скачать отчёт по категориям",
+    "FILTER_DROPDOWN_LABEL": "Выберите категорию",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
-        "LABELS": "Поиск меток"
+        "LABELS": "Поиск категорий"
       }
     },
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "Диалоги",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "INCOMING_MESSAGES": {
         "NAME": "Входящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "Исходящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "FIRST_RESPONSE_TIME": {
         "NAME": "Время первого ответа",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время первого ответа — {metricValue} (на основе {conversationCount} сообщений)"
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_TEXT": "Время первого ответа: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_TIME": {
-        "NAME": "Время Завершения",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "NAME": "Время до завершения",
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_TEXT": "Время до завершения: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "Количество завершенных",
-        "DESC": "( Всего )"
+        "NAME": "Завершённые диалоги",
+        "DESC": "(всего)"
       }
     },
     "DATE_RANGE": [
@@ -279,60 +283,60 @@
       },
       {
         "id": 4,
-        "name": "За прошлый год"
+        "name": "Последний год"
       },
       {
         "id": 5,
-        "name": "Настраиваемый диапазон даты"
+        "name": "Свой период"
       }
     ],
     "CUSTOM_DATE_RANGE": {
       "CONFIRM": "Применить",
-      "PLACEHOLDER": "Выберите диапазон дат"
+      "PLACEHOLDER": "Выберите период"
     }
   },
   "INBOX_REPORTS": {
-    "HEADER": "Обзор входящих",
-    "DESCRIPTION": "Быстро просматривайте эффективность источника входящих с основными метриками — количеством бесед, временем ответа, временем решения проблем и количеством решённых случаев — всё в одном месте. Нажмите на имя источника для получения подробной информации.",
-    "LOADING_CHART": "Загрузка данных графика...",
-    "NO_ENOUGH_DATA": "Недостаточно данных для создания отчета, пожалуйста, повторите попытку позже.",
-    "DOWNLOAD_INBOX_REPORTS": "Скачать отчет по входящим",
-    "FILTER_DROPDOWN_LABEL": "Выбрать \"Входящий\" канал",
-    "ALL_INBOXES": "Все входящие",
-    "SEARCH_INBOX": "Поиск входящих",
+    "HEADER": "Отчёт по каналам",
+    "DESCRIPTION": "Сколько диалогов в каждом канале и как быстро на них отвечают.",
+    "LOADING_CHART": "Загружаем график...",
+    "NO_ENOUGH_DATA": "Данных пока мало для отчёта. Загляните позже.",
+    "DOWNLOAD_INBOX_REPORTS": "Скачать отчёт по каналам",
+    "FILTER_DROPDOWN_LABEL": "Выберите канал",
+    "ALL_INBOXES": "Все каналы",
+    "SEARCH_INBOX": "Найти канал",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
-        "INBOXES": "Search inboxes"
+        "INBOXES": "Поиск каналов"
       }
     },
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "Диалоги",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "INCOMING_MESSAGES": {
         "NAME": "Входящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "Исходящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "FIRST_RESPONSE_TIME": {
         "NAME": "Время первого ответа",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время первого ответа — {metricValue} (на основе {conversationCount} сообщений)"
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_TEXT": "Время первого ответа: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_TIME": {
-        "NAME": "Время Завершения",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "NAME": "Время до завершения",
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_TEXT": "Время до завершения: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "Количество завершенных",
-        "DESC": "( Всего )"
+        "NAME": "Завершённые диалоги",
+        "DESC": "(всего)"
       }
     },
     "DATE_RANGE": [
@@ -354,24 +358,24 @@
       },
       {
         "id": 4,
-        "name": "За прошлый год"
+        "name": "Последний год"
       },
       {
         "id": 5,
-        "name": "Настраиваемый диапазон даты"
+        "name": "Свой период"
       }
     ],
     "CUSTOM_DATE_RANGE": {
       "CONFIRM": "Применить",
-      "PLACEHOLDER": "Выберите диапазон дат"
+      "PLACEHOLDER": "Выберите период"
     }
   },
   "TEAM_REPORTS": {
-    "HEADER": "Обзор команды",
-    "DESCRIPTION": "Get a snapshot of your team's performance with essential metrics, including conversations, response times, resolution times, and resolved cases. Click a team name for more details.",
-    "LOADING_CHART": "Загрузка данных графика...",
-    "NO_ENOUGH_DATA": "Недостаточно данных для создания отчета, пожалуйста, повторите попытку позже.",
-    "DOWNLOAD_TEAM_REPORTS": "Скачать отчет по команде",
+    "HEADER": "Отчёт по командам",
+    "DESCRIPTION": "Сколько диалогов у каждой команды и как быстро она отвечает. Нажмите на название, чтобы узнать больше.",
+    "LOADING_CHART": "Загружаем график...",
+    "NO_ENOUGH_DATA": "Данных пока мало для отчёта. Загляните позже.",
+    "DOWNLOAD_TEAM_REPORTS": "Скачать отчёт по командам",
     "FILTER_DROPDOWN_LABEL": "Выберите команду",
     "FILTERS": {
       "ADD_FILTER": "Добавить фильтр",
@@ -384,31 +388,31 @@
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "Диалоги",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "INCOMING_MESSAGES": {
         "NAME": "Входящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "Исходящие сообщения",
-        "DESC": "( Всего )"
+        "DESC": "(всего)"
       },
       "FIRST_RESPONSE_TIME": {
         "NAME": "Время первого ответа",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время первого ответа — {metricValue} (на основе {conversationCount} сообщений)"
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_TEXT": "Время первого ответа: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_TIME": {
-        "NAME": "Время Завершения",
-        "DESC": "(Среднее)",
-        "INFO_TEXT": "Общее количество диалогов, используемых для вычисления:",
-        "TOOLTIP_TEXT": "Время на решение {metricValue} (основано на {conversationCount} разговорах)"
+        "NAME": "Время до завершения",
+        "DESC": "(в среднем)",
+        "INFO_TEXT": "Сколько диалогов в расчёте:",
+        "TOOLTIP_TEXT": "Время до завершения: {metricValue} (диалогов: {conversationCount})"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "Количество завершенных",
-        "DESC": "( Всего )"
+        "NAME": "Завершённые диалоги",
+        "DESC": "(всего)"
       }
     },
     "DATE_RANGE": [
@@ -430,39 +434,39 @@
       },
       {
         "id": 4,
-        "name": "За прошлый год"
+        "name": "Последний год"
       },
       {
         "id": 5,
-        "name": "Настраиваемый диапазон даты"
+        "name": "Свой период"
       }
     ],
     "CUSTOM_DATE_RANGE": {
       "CONFIRM": "Применить",
-      "PLACEHOLDER": "Выберите диапазон дат"
+      "PLACEHOLDER": "Выберите период"
     }
   },
   "CSAT_REPORTS": {
-    "HEADER": "Отчёты CSAT",
-    "NO_RECORDS": "No responses yet",
-    "NO_RECORDS_DESCRIPTION": "CSAT survey responses will appear here once customers start providing feedback.",
-    "DOWNLOAD": "Скачать отчёты CSAT",
-    "DOWNLOAD_FAILED": "Не удалось загрузить CSAT отчёты",
+    "HEADER": "Оценки клиентов",
+    "NO_RECORDS": "Оценок пока нет",
+    "NO_RECORDS_DESCRIPTION": "Когда клиенты начнут ставить оценки, они появятся здесь.",
+    "DOWNLOAD": "Скачать оценки",
+    "DOWNLOAD_FAILED": "Не получилось скачать оценки",
     "FILTERS": {
       "ADD_FILTER": "Добавить фильтр",
       "CLEAR_ALL": "Очистить всё",
       "NO_FILTER": "Нет доступных фильтров",
       "INPUT_PLACEHOLDER": {
-        "AGENTS": "Поиск агентов",
-        "INBOXES": "Search inboxes",
+        "AGENTS": "Поиск сотрудников",
+        "INBOXES": "Поиск каналов",
         "TEAMS": "Поиск команд",
-        "RATINGS": "Search ratings"
+        "RATINGS": "Поиск оценок"
       },
       "AGENTS": {
-        "LABEL": "Оператор"
+        "LABEL": "Сотрудник"
       },
       "INBOXES": {
-        "LABEL": "Электронная почта"
+        "LABEL": "Канал"
       },
       "TEAMS": {
         "LABEL": "Команда"
@@ -473,48 +477,48 @@
     },
     "TABLE": {
       "HEADER": {
-        "CONTACT_NAME": "Контакт",
-        "AGENT_NAME": "Оператор",
+        "CONTACT_NAME": "Клиент",
+        "AGENT_NAME": "Сотрудник",
         "RATING": "Оценка",
-        "FEEDBACK_TEXT": "Комментарий отзыва",
-        "CONVERSATION": "Диалоги",
-        "CUSTOMER": "Customer",
+        "FEEDBACK_TEXT": "Отзыв",
+        "CONVERSATION": "Диалог",
+        "CUSTOMER": "Клиент",
         "RESPONSE": "Ответ",
-        "HANDLED_BY": "Handled by"
+        "HANDLED_BY": "Кто отвечал"
       },
-      "UNKNOWN_CUSTOMER": "Unknown customer"
+      "UNKNOWN_CUSTOMER": "Клиент без имени"
     },
-    "NO_AGENT": "No assigned agent",
-    "NO_FEEDBACK": "No feedback provided",
+    "NO_AGENT": "Без ответственного",
+    "NO_FEEDBACK": "Без отзыва",
     "METRIC": {
       "TOTAL_RESPONSES": {
-        "LABEL": "Всего ответов",
-        "TOOLTIP": "Общее количество собранных ответов"
+        "LABEL": "Всего оценок",
+        "TOOLTIP": "Сколько оценок поставили клиенты"
       },
       "SATISFACTION_SCORE": {
-        "LABEL": "Оценка удовлетворенности",
-        "TOOLTIP": "Общее количество положительных ответов / Общее количество ответов * 100"
+        "LABEL": "Довольные клиенты",
+        "TOOLTIP": "Доля хороших оценок среди всех оценок"
       },
       "RESPONSE_RATE": {
-        "LABEL": "Доля откликов",
-        "TOOLTIP": "Общее количество ответов / Общее количество отправленных сообщений CSAT опросов * 100"
+        "LABEL": "Доля ответивших",
+        "TOOLTIP": "Сколько клиентов поставили оценку из тех, кого попросили"
       },
-      "RATING_DISTRIBUTION": "Rating distribution"
+      "RATING_DISTRIBUTION": "Какие оценки ставят"
     },
     "REVIEW_NOTES": {
-      "TITLE": "Review notes",
-      "PLACEHOLDER": "Add review notes about this rating...",
+      "TITLE": "Заметка к оценке",
+      "PLACEHOLDER": "Напишите заметку к этой оценке...",
       "SAVE": "Сохранить",
       "CANCEL": "Отменить",
       "SAVING": "Сохранение...",
-      "SAVED": "Notes saved successfully",
-      "SAVE_ERROR": "Failed to save notes",
-      "UPDATED_BY": "Updated by {name} {time}",
-      "UPDATED_BY_LABEL": "Updated by",
+      "SAVED": "Заметка сохранена",
+      "SAVE_ERROR": "Не получилось сохранить заметку",
+      "UPDATED_BY": "Изменил(а) {name} {time}",
+      "UPDATED_BY_LABEL": "Кто изменил",
       "PAYWALL": {
-        "TITLE": "Upgrade to add review notes",
-        "AVAILABLE_ON": "The review notes feature is only available in the Business and Enterprise plans.",
-        "UPGRADE_PROMPT": "Add internal context to every CSAT response with review notes. Capture what really happened, spot patterns faster, and make better decisions from your feedback.",
+        "TITLE": "Заметки к оценкам есть на другом тарифе",
+        "AVAILABLE_ON": "Заметки к оценкам доступны только на тарифах Business и Enterprise.",
+        "UPGRADE_PROMPT": "Записывайте, что произошло в диалоге. Так легче понять, за что клиенты ставят оценки.",
         "UPGRADE_NOW": "Обновить сейчас",
         "CANCEL_ANYTIME": "Вы можете изменить или отменить ваш тарифный план в любое время"
       }
@@ -537,63 +541,64 @@
       },
       "HANDOFF_RATE": {
         "LABEL": "Частота передач",
-        "TOOLTIP": "Общее количество диалогов, передаваемых агентам / Общее количество диалогов, обрабатываемых ботом * 100"
+        "TOOLTIP": "Общее количество диалогов, передаваемых сотрудникам / Общее количество диалогов, обрабатываемых ботом * 100"
       }
     }
   },
   "OVERVIEW_REPORTS": {
     "HEADER": "Обзор",
-    "LIVE": "Онлайн",
+    "LIVE": "Сейчас",
+    "HEATMAP_ARIA_LABEL": "{metric} по дням и часам",
     "ACCOUNT_CONVERSATIONS": {
       "HEADER": "Открытые диалоги",
-      "LOADING_MESSAGE": "Загрузка метрик диалогов...",
-      "OPEN": "Открытых",
-      "UNATTENDED": "Неотвеченные",
-      "UNASSIGNED": "Неназначен",
+      "LOADING_MESSAGE": "Загружаем диалоги...",
+      "OPEN": "Открытые",
+      "UNATTENDED": "Без ответа",
+      "UNASSIGNED": "Без ответственного",
       "PENDING": "В ожидании"
     },
     "CONVERSATION_HEATMAP": {
-      "HEADER": "Трафик сообщений",
-      "NO_CONVERSATIONS": "Нет сообщений",
-      "CONVERSATION": "{count} разговор",
-      "CONVERSATIONS": "{count} разговоров",
-      "DOWNLOAD_REPORT": "Скачать отчет"
+      "HEADER": "Когда пишут клиенты",
+      "NO_CONVERSATIONS": "Нет диалогов",
+      "CONVERSATION": "Диалогов: {count}",
+      "CONVERSATIONS": "Диалогов: {count}",
+      "DOWNLOAD_REPORT": "Скачать отчёт"
     },
     "RESOLUTION_HEATMAP": {
-      "HEADER": "Резолюции",
-      "NO_CONVERSATIONS": "Нет сообщений",
-      "CONVERSATION": "{count} разговор",
-      "CONVERSATIONS": "{count} разговоров",
-      "DOWNLOAD_REPORT": "Скачать отчет"
+      "HEADER": "Завершённые диалоги",
+      "NO_CONVERSATIONS": "Нет диалогов",
+      "CONVERSATION": "Диалогов: {count}",
+      "CONVERSATIONS": "Диалогов: {count}",
+      "DOWNLOAD_REPORT": "Скачать отчёт"
     },
     "AGENT_CONVERSATIONS": {
-      "HEADER": "Диалоги по операторам",
-      "LOADING_MESSAGE": "Загрузка метрик оператора...",
-      "NO_AGENTS": "Нет диалогов связанных с операторами",
+      "HEADER": "Диалоги по сотрудникам",
+      "LOADING_MESSAGE": "Загружаем сотрудников...",
+      "NO_AGENTS": "Данных пока нет",
       "TABLE_HEADER": {
-        "AGENT": "Оператор",
-        "OPEN": "Открыть",
-        "UNATTENDED": "Неотвеченные",
+        "AGENT": "Сотрудник",
+        "OPEN": "Открытые",
+        "UNATTENDED": "Без ответа",
         "STATUS": "Статус"
       }
     },
     "TEAM_CONVERSATIONS": {
-      "ALL_TEAMS": "All Teams",
-      "HEADER": "Conversations by teams",
-      "LOADING_MESSAGE": "Loading team metrics...",
-      "NO_TEAMS": "There is no data available",
+      "ALL_TEAMS": "Все команды",
+      "HEADER": "Диалоги по командам",
+      "LOADING_MESSAGE": "Загружаем команды...",
+      "NO_TEAMS": "Данных пока нет",
       "TABLE_HEADER": {
         "TEAM": "Команда",
-        "OPEN": "Открыть",
-        "UNATTENDED": "Неотвеченные",
+        "OPEN": "Открытые",
+        "UNATTENDED": "Без ответа",
         "STATUS": "Статус"
       }
     },
     "AGENT_STATUS": {
-      "HEADER": "Статус операторов",
+      "HEADER": "Статус сотрудников",
       "ONLINE": "В сети",
       "BUSY": "Занят",
-      "OFFLINE": "Оффлайн"
+      "OFFLINE": "Не в сети"
     }
   },
   "DAYS_OF_WEEK": {
@@ -607,7 +612,7 @@
   },
   "SLA_REPORTS": {
     "HEADER": "Отчеты по SLA",
-    "NO_RECORDS": "Разговоры с применением SLA недоступны.",
+    "NO_RECORDS": "Диалоги с применением SLA недоступны.",
     "LOADING": "Загрузка данных по SLA...",
     "DOWNLOAD_SLA_REPORTS": "Скачать отчеты по SLA",
     "DOWNLOAD_FAILED": "Не удалось загрузить отчеты по SLA",
@@ -620,15 +625,15 @@
       "SEARCH": "Поиск по фильтру",
       "INPUT_PLACEHOLDER": {
         "SLA": "Название SLA",
-        "AGENTS": "Имя оператора",
-        "INBOXES": "Имя источника",
+        "AGENTS": "Имя сотрудника",
+        "INBOXES": "Имя канала",
         "LABELS": "Название категории",
         "TEAMS": "Название команды"
       },
       "SLA": "Политика SLA",
       "INBOXES": "Входящие",
-      "AGENTS": "Оператор",
-      "LABELS": "Метка",
+      "AGENTS": "Сотрудник",
+      "LABELS": "Категория",
       "TEAMS": "Команда"
     },
     "WITH": "с",
@@ -650,20 +655,20 @@
       "HEADER": {
         "POLICY": "Политика",
         "CONVERSATION": "Диалоги",
-        "AGENT": "Оператор"
+        "AGENT": "Сотрудник"
       },
       "VIEW_DETAILS": "Просмотреть подробности"
     }
   },
   "SUMMARY_REPORTS": {
-    "INBOX": "Электронная почта",
-    "AGENT": "Оператор",
+    "INBOX": "Канал",
+    "AGENT": "Сотрудник",
     "TEAM": "Команда",
-    "LABEL": "Метка",
-    "AVG_RESOLUTION_TIME": "Среднее время решения",
+    "LABEL": "Категория",
+    "AVG_RESOLUTION_TIME": "Среднее время до завершения",
     "AVG_FIRST_RESPONSE_TIME": "Среднее время первого ответа",
-    "AVG_REPLY_TIME": "Среднее время ожидания клиента",
-    "RESOLUTION_COUNT": "Количество завершенных",
-    "CONVERSATIONS": "Количество диалогов"
+    "AVG_REPLY_TIME": "Сколько в среднем ждёт клиент",
+    "RESOLUTION_COUNT": "Завершённые диалоги",
+    "CONVERSATIONS": "Диалоги"
   }
 }

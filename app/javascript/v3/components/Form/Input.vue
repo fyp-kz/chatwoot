@@ -72,9 +72,12 @@ const currentInputType = computed(() => {
       <slot />
     </template>
     <input
+      :id="name"
       v-bind="$attrs"
       v-model="model"
       :name="name"
+      :aria-invalid="hasError"
+      :aria-describedby="hasError && errorMessage ? `${name}-error` : undefined"
       :type="currentInputType"
       class="block w-full border-none rounded-md shadow-sm bg-n-alpha-black2 appearance-none outline outline-1 focus:outline focus:outline-1 text-n-slate-12 placeholder:text-n-slate-10 sm:text-sm sm:leading-6 px-3 py-3"
       :class="{
@@ -85,18 +88,21 @@ const currentInputType = computed(() => {
         'px-3 py-3': spacing === 'base',
         'px-3 py-2 mb-0': spacing === 'compact',
         'pl-9': icon,
-        'pr-10': isPasswordField,
+        'pr-12': isPasswordField,
       }"
     />
     <Button
       v-if="isPasswordField"
       type="button"
       slate
-      sm
-      link
+      ghost
       :icon="isPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-      class="absolute inset-y-0 right-0 pr-3"
-      :aria-label="isPasswordVisible ? 'Hide password' : 'Show password'"
+      class="absolute inset-y-0 right-0 !w-11 !h-full"
+      :aria-label="
+        isPasswordVisible
+          ? $t('LOGIN.PASSWORD.HIDE')
+          : $t('LOGIN.PASSWORD.SHOW')
+      "
       :aria-pressed="isPasswordVisible"
       @click="togglePasswordVisibility()"
     />

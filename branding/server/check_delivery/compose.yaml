@@ -1,0 +1,94 @@
+# Одноразовая копия рабочего сервера для run.py: свои ключи, ненастоящий Telegram.
+# Наружу выхода нет: без masquerade ответы не возвращаются, чужие имена отвергает bot, run.py это проверяет.
+# Не internal: там Docker ищет имя убитого соседа по 10 секунд, а на рабочем сервере отказ приходит сразу.
+networks:
+  default:
+    driver_opts: {com.docker.network.bridge.enable_ip_masquerade: "false"}
+    ipam: {config: [{subnet: "10.213.${NET:?}.0/24"}]}
+volumes:
+  postgres:
+  redis:
+  storage:
+
+x-app: &app
+  image: ${IMAGE:?}
+  dns: ["10.213.${NET:?}.53"]
+  environment:
+    NODE_ENV: production
+    RAILS_ENV: production
+    INSTALLATION_ENV: docker
+    DISABLE_ENTERPRISE: "true"
+    DISABLE_TELEMETRY: "true"
+    PGCONNECT_TIMEOUT: "3"
+    RAILS_LOG_TO_STDOUT: "true"
+    LOG_LEVEL: info
+    FRONTEND_URL: http://jeli.test
+    SECRET_KEY_BASE: ${KEY:?}
+    ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${KEY:?}
+    ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${KEY:?}
+    ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${KEY:?}
+    POSTGRES_HOST: postgres
+    POSTGRES_DATABASE: chatwoot
+    POSTGRES_USERNAME: postgres
+    POSTGRES_PASSWORD: ${KEY:?}
+    REDIS_URL: redis://redis:6379
+    REDIS_PASSWORD: ${KEY:?}
+    SIDEKIQ_CONCURRENCY: "5" # как в docker-compose.coolify.yaml
+    ACTIVE_STORAGE_SERVICE: local
+    MAILER_SENDER_EMAIL: Jeli <hello@jeli.test>
+    SMTP_ADDRESS: mailpit
+    SMTP_PORT: "1025"
+    SMTP_DOMAIN: jeli.test
+    SMTP_ENABLE_STARTTLS_AUTO: "false"
+    SSL_CERT_FILE: /bot.pem
+  volumes:
+    - storage:/app/storage
+    - ${WORK:?}/bot.pem:/bot.pem:ro
+
+services:
+  rails:
+    <<: *app
+    command: [bundle, exec, rails, s, -p, "3000", -b, 0.0.0.0]
+    ports: ["127.0.0.1:${APP:?}:3000"]
+    mem_limit: 1500m
+  sidekiq:
+    <<: *app
+    command: [bundle, exec, sidekiq, -C, config/sidekiq.yml]
+    stop_grace_period: 40s
+    mem_limit: 1000m
+  postgres:
+    image: pgvector/pgvector:pg16
+    command: [postgres, -c, fsync=off] # процесс убиваем, машину нет: записанное остаётся
+    environment:
+      POSTGRES_DB: chatwoot
+      POSTGRES_PASSWORD: ${KEY:?}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, chatwoot]
+      interval: 2s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${KEY:?}
+    command: [sh, -c, 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes']
+    volumes: [redis:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG']
+      interval: 2s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:${MAIL:?}:8025"]
+  bot:
+    image: python:3.13-alpine
+    command: [python, -u, /bot.py]
+    ports: ["127.0.0.1:${BOT:?}:8200"]
+    networks:
+      default:
+        ipv4_address: 10.213.${NET:?}.53
+        aliases: [api.telegram.org]
+    volumes:
+      - ./faulty_bot.py:/bot.py:ro
+      - ${WORK:?}/bot.pem:/bot.pem:ro
+      - ${WORK:?}/bot.key:/bot.key:ro

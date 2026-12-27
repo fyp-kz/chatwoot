@@ -42,7 +42,8 @@ export const filterDuplicateSourceMessages = (messages = []) => {
 };
 
 /**
- * Retrieves the last message from a conversation, prioritizing non-activity messages.
+ * Retrieves the last message from a conversation, prioritizing messages written by people:
+ * activities (2) and automatic replies (3) are shown only when there is nothing else.
  * @param {Object} m - The conversation object containing messages.
  * @returns {Object} The last message of the conversation.
  */
@@ -52,15 +53,21 @@ export const getLastMessage = m => {
   const nonActivityMessages = m.messages.filter(
     message => message.message_type !== 2
   );
+  const messagesByPeople = nonActivityMessages.filter(
+    message => message.message_type !== 3
+  );
   const lastNonActivityMessageInStore =
-    nonActivityMessages[nonActivityMessages.length - 1];
+    messagesByPeople[messagesByPeople.length - 1];
 
   const lastNonActivityMessageFromAPI = m.last_non_activity_message;
 
   // If API value and store value for last non activity message
-  // is empty, then return the last activity message
+  // is empty, then return the last automatic reply or activity message
   if (!lastNonActivityMessageInStore && !lastNonActivityMessageFromAPI) {
-    return lastMessageIncludingActivity;
+    return (
+      nonActivityMessages[nonActivityMessages.length - 1] ||
+      lastMessageIncludingActivity
+    );
   }
 
   return getLastNonActivityMessage(

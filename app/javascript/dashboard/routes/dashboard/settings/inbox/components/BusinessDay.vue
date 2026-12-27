@@ -1,19 +1,23 @@
 <script>
 import parse from 'date-fns/parse';
 import differenceInMinutes from 'date-fns/differenceInMinutes';
+import { format } from 'shared/helpers/timeHelper';
 import { generateTimeSlots } from '../helpers/businessHour';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextSelect from 'dashboard/components-next/select/Select.vue';
 
 const timeSlots = generateTimeSlots(30);
 
-const groupByPeriod = slots =>
+const groupByPeriod = (slots, t) =>
   ['AM', 'PM']
     .map(period => ({
-      label: period,
+      label: t(`INBOX_MGMT.BUSINESS_HOURS.DAY.${period}`),
       options: slots
         .filter(s => s.endsWith(period))
-        .map(s => ({ value: s, label: s })),
+        .map(s => ({
+          value: s,
+          label: format(parse(s, 'hh:mm a', new Date()), 'hh:mm a'),
+        })),
     }))
     .filter(g => g.options.length);
 
@@ -38,10 +42,13 @@ export default {
   emits: ['update'],
   computed: {
     fromTimeSlots() {
-      return groupByPeriod(timeSlots);
+      return groupByPeriod(timeSlots, this.$t);
     },
     toTimeSlots() {
-      return groupByPeriod(timeSlots.filter(slot => slot !== '12:00 AM'));
+      return groupByPeriod(
+        timeSlots.filter(slot => slot !== '12:00 AM'),
+        this.$t
+      );
     },
     isDayEnabled: {
       get() {
@@ -109,12 +116,18 @@ export default {
       return parse(this.toTime, 'hh:mm a', new Date());
     },
     totalHours() {
-      if (this.timeSlot.openAllDay) return '24h';
+      const hours = n =>
+        this.$t('INBOX_MGMT.BUSINESS_HOURS.DAY.HOURS_SHORT', { n });
+      const minutes = n =>
+        this.$t('INBOX_MGMT.BUSINESS_HOURS.DAY.MINUTES_SHORT', { n });
+      if (this.timeSlot.openAllDay) return hours(24);
 
       const totalMinutes = differenceInMinutes(this.toDate, this.fromDate);
       const [h, m] = [Math.floor(totalMinutes / 60), totalMinutes % 60];
 
-      return [h && `${h}h`, m && `${m}m`].filter(Boolean).join(' ') || '0m';
+      return (
+        [h && hours(h), m && minutes(m)].filter(Boolean).join(' ') || minutes(0)
+      );
     },
     hasError() {
       return !this.timeSlot.valid;
@@ -148,9 +161,10 @@ export default {
 </script>
 
 <template>
-  <tr>
-    <td class="ltr:pl-4 ltr:pr-3 rtl:pl-3 rtl:pr-4">
-      <div class="flex items-center gap-2 min-h-16">
+  <!-- A phone is too narrow for the table, so there a day is a block -->
+  <tr class="flex flex-col px-4 py-2 md:table-row">
+    <td class="md:ltr:pl-4 ltr:pr-3 rtl:pl-3 md:rtl:pr-4">
+      <div class="flex items-center gap-2 min-h-8 md:min-h-16">
         <input
           v-model="isDayEnabled"
           name="enable-day"
@@ -158,14 +172,16 @@ export default {
           type="checkbox"
           :title="$t('INBOX_MGMT.BUSINESS_HOURS.DAY.ENABLE')"
         />
-        <span class="text-body-main text-n-slate-12 font-medium">
+        <span
+          class="text-body-main text-n-slate-12 font-medium first-letter:uppercase"
+        >
           {{ dayName }}
         </span>
       </div>
     </td>
-    <td class="py-3 ltr:pr-3 rtl:pl-3">
+    <td class="py-1 md:py-3 md:ltr:pr-3 md:rtl:pl-3">
       <div v-if="isDayEnabled" class="flex flex-col gap-1.5">
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center gap-2 md:gap-4">
           <div class="flex items-center gap-2">
             <input
               v-model="isOpenAllDay"
@@ -183,6 +199,7 @@ export default {
             :groups="fromTimeSlots"
             :placeholder="$t('INBOX_MGMT.BUSINESS_HOURS.DAY.CHOOSE')"
             :disabled="isOpenAllDay"
+            class="flex-shrink-0"
           />
           <div class="flex items-center">
             <Icon icon="i-lucide-minus size-4" />
@@ -192,6 +209,7 @@ export default {
             :groups="toTimeSlots"
             :placeholder="$t('INBOX_MGMT.BUSINESS_HOURS.DAY.CHOOSE')"
             :disabled="isOpenAllDay"
+            class="flex-shrink-0"
           />
         </div>
         <span v-if="hasError" class="error text-label-small text-n-ruby-9">
@@ -202,7 +220,7 @@ export default {
         {{ $t('INBOX_MGMT.BUSINESS_HOURS.DAY.UNAVAILABLE') }}
       </span>
     </td>
-    <td class="py-3 ltr:pr-3 rtl:pl-3">
+    <td class="hidden md:table-cell py-3 ltr:pr-3 rtl:pl-3">
       <span
         v-if="isDayEnabled && !hasError"
         class="label bg-n-blue-3 text-n-blue-11 text-label-small inline-block px-2 py-1 rounded-lg cursor-default whitespace-nowrap"

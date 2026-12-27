@@ -1,0 +1,29 @@
+# Поверх docker-compose.coolify.yaml старой или новой версии: свои имена образов, меньше памяти, ненастоящий Telegram.
+# Наружу выхода нет: ответы не возвращаются без masquerade, чужие имена отвергает bot (как в check_delivery).
+networks:
+  default:
+    driver_opts: {com.docker.network.bridge.enable_ip_masquerade: "false"}
+    ipam: {config: [{subnet: 10.214.3.0/24}]}
+services:
+  sidekiq: &app
+    image: jeli-rehearsal:${VERSION:?}
+    dns: [10.214.3.53]
+    environment: [SSL_CERT_FILE=/bot.pem, DISABLE_TELEMETRY=true, ENABLE_RACK_ATTACK=false]
+    volumes: ["${WORK:?}/bot.pem:/bot.pem:ro"]
+    mem_limit: 700m
+  rails:
+    <<: *app
+    ports: ["127.0.0.1:${APP_PORT:?}:3000"]
+    mem_limit: 1200m
+  postgres: {mem_limit: 384m}
+  redis: {mem_limit: 96m}
+  bot:
+    image: python:3.13-alpine
+    command: [python, -u, /bot.py]
+    ports: ["127.0.0.1:${BOT_PORT:?}:8200"]
+    networks: {default: {ipv4_address: 10.214.3.53, aliases: [api.telegram.org]}}
+    volumes:
+      - ${BOT_PY:?}:/bot.py:ro
+      - ${WORK:?}/bot.pem:/bot.pem:ro
+      - ${WORK:?}/bot.key:/bot.key:ro
+    mem_limit: 96m

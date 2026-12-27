@@ -605,6 +605,13 @@ provideMessageContext({
         :error="contentAttributes.externalError"
         @retry="emit('retry')"
       />
+      <!-- phones have no hover, so the avatar tooltip is out of reach there -->
+      <span
+        v-else-if="!shouldGroupWithNext && shouldShowAvatar && avatarInfo.name"
+        class="[grid-area:meta] md:hidden mt-1 text-xs text-end truncate text-n-slate-11"
+      >
+        {{ avatarInfo.name }}
+      </span>
     </div>
     <div v-if="shouldShowContextMenu" class="context-menu-wrap">
       <ContextMenu

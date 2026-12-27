@@ -6,30 +6,30 @@
   },
   "EMOJI_ICON_PICKER": {
     "TABS": {
-      "ICONS": "Icons",
-      "EMOJIS": "Emojis"
+      "ICONS": "Значки",
+      "EMOJIS": "Эмодзи"
     },
-    "SEARCH_EMOJI": "Search emoji…",
-    "SEARCH_ICON": "Search icons…",
-    "FREQUENTLY_USED": "Frequently used",
+    "SEARCH_EMOJI": "Найти эмодзи…",
+    "SEARCH_ICON": "Найти значок…",
+    "FREQUENTLY_USED": "Частые",
     "NO_EMOJI": "Эмодзи не соответствуют вашему запросу",
-    "NO_ICON": "No icons match your search",
+    "NO_ICON": "Ничего не нашли",
     "REMOVE": "Удалить",
     "STYLE": {
-      "OUTLINE": "Outline icons",
-      "FILLED": "Filled icons"
+      "OUTLINE": "Контурные",
+      "FILLED": "Закрашенные"
     },
     "COLORS": {
-      "SLATE": "Slate",
+      "SLATE": "Серый",
       "RED": "Red",
-      "ORANGE": "Orange",
-      "AMBER": "Amber",
-      "GREEN": "Green",
-      "TEAL": "Teal",
-      "BLUE": "Blue",
-      "INDIGO": "Indigo",
-      "VIOLET": "Violet",
-      "PINK": "Pink"
+      "ORANGE": "Оранжевый",
+      "AMBER": "Янтарный",
+      "GREEN": "Зелёный",
+      "TEAL": "Бирюзовый",
+      "BLUE": "Синий",
+      "INDIGO": "Индиго",
+      "VIOLET": "Фиолетовый",
+      "PINK": "Розовый"
     }
   }
 }
