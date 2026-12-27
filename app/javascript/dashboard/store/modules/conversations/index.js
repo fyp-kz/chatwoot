@@ -13,6 +13,8 @@ const state = {
   attachments: {},
   listLoadingStatus: true,
   listLoadFailed: false,
+  listRequest: null,
+  refreshRequest: null,
   chatStatusFilter: wootConstants.STATUS_TYPE.OPEN,
   chatSortFilter: wootConstants.SORT_BY_TYPE.LATEST,
   currentInbox: null,
@@ -61,6 +63,10 @@ export const mutations = {
     _state.allConversations = newAllConversations;
   },
   [types.EMPTY_ALL_CONVERSATION](_state) {
+    _state.listRequest = null;
+    _state.refreshRequest = null;
+    _state.listLoadFailed = false;
+    _state.listLoadingStatus = false;
     _state.allConversations = [];
     _state.selectedChatId = null;
   },
@@ -285,14 +291,24 @@ export const mutations = {
     }
   },
 
-  [types.SET_LIST_LOADING_STATUS](_state) {
+  [types.SET_LIST_LOADING_STATUS](_state, request) {
+    if (request?.params.updatedWithin) {
+      if (_state.listLoadFailed) _state.listRequest = null;
+      _state.refreshRequest = request;
+    } else {
+      _state.refreshRequest = null;
+      _state.listRequest = request;
+    }
     _state.listLoadingStatus = true;
     _state.listLoadFailed = false;
   },
 
-  [types.CLEAR_LIST_LOADING_STATUS](_state) {
-    _state.listLoadingStatus = false;
-    _state.listLoadFailed = false;
+  [types.CLEAR_LIST_LOADING_STATUS](_state, refresh) {
+    if (refresh) _state.refreshRequest = null;
+    else _state.listRequest = null;
+    _state.listLoadingStatus = Boolean(
+      !_state.listLoadFailed && (_state.listRequest || _state.refreshRequest)
+    );
   },
 
   [types.SET_LIST_LOAD_FAILED](_state) {
@@ -392,6 +408,8 @@ export const mutations = {
   },
   [types.UPDATE_CHAT_LIST_FILTERS](_state, data) {
     _state.conversationFilters = { ..._state.conversationFilters, ...data };
+    // A page requested during reconnect must not inherit its time window.
+    if (data.page != null) delete _state.conversationFilters.updatedWithin;
   },
   [types.SET_INBOX_CAPTAIN_ASSISTANT](_state, data) {
     _state.copilotAssistant = data.assistant;

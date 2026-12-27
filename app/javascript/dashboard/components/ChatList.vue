@@ -395,36 +395,26 @@ function setFiltersFromUISettings() {
     : wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC;
 }
 
-function emitConversationLoaded() {
+async function loadConversationList(action, params) {
+  try {
+    const current = await store.dispatch(action, params);
+    if (!current) return;
+  } catch {
+    // Vuex shows the error. Deep-linked conversations still need to load.
+  }
   emit('conversationLoad');
 }
 
-function fetchFilteredConversations(payload) {
-  payload = useSnakeCase(payload);
-  let page = currentFiltersPage.value + 1;
-  store
-    .dispatch('fetchFilteredConversations', {
-      queryData: filterQueryGenerator(payload),
-      page,
-    })
-    .catch(() => useAlert(t('CHAT_LIST.FETCH_ERROR')))
-    // emit even on failure so a deep-linked conversation still loads via
-    // fetchConversationIfUnavailable
-    .finally(emitConversationLoaded);
-
-  showAdvancedFilters.value = false;
+function fetchFilterPage(queryData) {
+  loadConversationList('fetchFilteredConversations', {
+    queryData,
+    page: currentFiltersPage.value + 1,
+  });
 }
 
-function fetchSavedFilteredConversations(payload) {
-  payload = useSnakeCase(payload);
-  let page = currentFiltersPage.value + 1;
-  store
-    .dispatch('fetchFilteredConversations', {
-      queryData: payload,
-      page,
-    })
-    .catch(() => useAlert(t('CHAT_LIST.FETCH_ERROR')))
-    .finally(emitConversationLoaded);
+function fetchFilteredConversations(payload) {
+  fetchFilterPage(filterQueryGenerator(useSnakeCase(payload)));
+  showAdvancedFilters.value = false;
 }
 
 function onApplyFilter(payload) {
@@ -579,7 +569,7 @@ function onToggleAdvanceFiltersModal() {
 
 function fetchConversations() {
   store.dispatch('updateChatListFilters', conversationFilters.value);
-  store.dispatch('fetchAllConversations').then(emitConversationLoaded);
+  loadConversationList('fetchAllConversations');
 }
 
 function resetAndFetchData() {
@@ -589,8 +579,7 @@ function resetAndFetchData() {
   store.dispatch('emptyAllConversations');
   store.dispatch('clearConversationFilters');
   if (hasActiveFolders.value) {
-    const payload = activeFolder.value.query;
-    fetchSavedFilteredConversations(payload);
+    fetchFilterPage(useSnakeCase(activeFolder.value.query));
   }
   if (props.foldersId) {
     return;
@@ -601,6 +590,7 @@ function resetAndFetchData() {
 function loadMoreConversations() {
   // после сбоя только по кнопке, иначе запросы пойдут без остановки
   if (
+    (props.foldersId && !hasActiveFolders.value) ||
     hasCurrentPageEndReached.value ||
     chatListLoading.value ||
     chatListFailed.value
@@ -611,8 +601,7 @@ function loadMoreConversations() {
   if (!hasAppliedFiltersOrActiveFolders.value) {
     fetchConversations();
   } else if (hasActiveFolders.value) {
-    const payload = activeFolder.value.query;
-    fetchSavedFilteredConversations(payload);
+    fetchFilterPage(useSnakeCase(activeFolder.value.query));
   } else if (hasAppliedFilters.value) {
     fetchFilteredConversations(appliedFilters.value);
   }
@@ -991,7 +980,7 @@ watch(conversationFilters, (newVal, oldVal) => {
         faded
         class="!h-11"
         :label="$t('CHAT_LIST.RETRY')"
-        @click="fetchConversations"
+        @click="loadConversationList('retryConversationList')"
       />
     </div>
     <template v-else-if="!chatListLoading && !conversationList.length">

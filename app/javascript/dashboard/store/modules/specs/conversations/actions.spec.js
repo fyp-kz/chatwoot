@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { reactive } from 'vue';
+import conversationModule, { mutations } from '../../conversations';
 import actions, {
   hasMessageFailedWithExternalError,
 } from '../../conversations/actions';
@@ -432,20 +434,168 @@ describe('#actions', () => {
     });
   });
 
+  describe('conversation list requests', () => {
+    const params = { queryData: dataToSend, page: 3 };
+    let context;
+
+    beforeEach(() => {
+      const state = reactive({
+        ...conversationModule.state,
+        allConversations: [],
+      });
+      context = {
+        state,
+        commit: (type, payload) => mutations[type]?.(state, payload),
+        dispatch,
+      };
+    });
+
+    const partial = { page: null, updatedWithin: 115, assigneeType: 'all' };
+
+    it('keeps the pending page when an empty reconnect finishes first', async () => {
+      const pending = Promise.withResolvers();
+      axios.get.mockReturnValueOnce(pending.promise);
+      actions.updateChatListFilters(context, { page: 1, assigneeType: 'all' });
+      const page = actions.fetchAllConversations(context);
+
+      actions.updateChatListFilters(context, partial);
+      axios.get.mockResolvedValueOnce({ data: { data: { payload: [] } } });
+      await actions.fetchAllConversations(context);
+      pending.resolve({ data: { data: dataReceived } });
+      await page;
+
+      expect(context.state.allConversations).toEqual(dataReceived.payload);
+      expect(dispatch).toHaveBeenCalledWith(
+        'conversationPage/setCurrentPage',
+        { filter: 'all', page: 1 },
+        { root: true }
+      );
+    });
+
+    it('does not paginate or mark the end for an empty reconnect', async () => {
+      actions.updateChatListFilters(context, partial);
+      axios.get.mockResolvedValueOnce({ data: { data: { payload: [] } } });
+      await actions.fetchAllConversations(context);
+      expect(dispatch.mock.calls.map(([name]) => name)).not.toContain(
+        'conversationPage/setEndReached'
+      );
+      expect(dispatch.mock.calls.map(([name]) => name)).not.toContain(
+        'conversationPage/setCurrentPage'
+      );
+    });
+
+    it('drops both pending responses when switching views during reconnect', async () => {
+      axios.get.mockResolvedValue({ data: { data: dataReceived } });
+      actions.updateChatListFilters(context, { page: 1, inboxId: 1 });
+      const page = actions.fetchAllConversations(context);
+      actions.updateChatListFilters(context, partial);
+      const refresh = actions.fetchAllConversations(context);
+      actions.updateChatListFilters(context, { page: 1, inboxId: 2 });
+      axios.get.mockResolvedValueOnce({ data: { data: { payload: [] } } });
+      await actions.fetchAllConversations(context);
+      await Promise.all([page, refresh]);
+      expect(context.state.allConversations).toEqual([]);
+      expect(axios.get.mock.calls[2][1].params.updated_within).toBeUndefined();
+    });
+
+    it('retries a failed reconnect as a full first page', async () => {
+      actions.updateChatListFilters(context, partial);
+      axios.get.mockRejectedValueOnce(new Error('offline'));
+      await actions.fetchAllConversations(context);
+      actions.updateChatListFilters(context, { updatedWithin: null });
+      axios.get.mockResolvedValueOnce({ data: { data: dataReceived } });
+      await actions.retryConversationList(context);
+      expect(axios.get.mock.calls[1][1].params).toMatchObject({
+        page: 1,
+        assignee_type: 'all',
+        updated_within: undefined,
+      });
+    });
+
+    it('stays idle and ignores pending rows when a folder is missing', async () => {
+      axios.get.mockResolvedValueOnce({ data: { data: dataReceived } });
+      const page = actions.fetchAllConversations(context);
+      actions.emptyAllConversations(context);
+      await page;
+      expect(context.state.allConversations).toEqual([]);
+      expect(context.state.listLoadingStatus).toBe(false);
+    });
+
+    it('retries the failed filter or folder once with the same query and page', async () => {
+      axios.post.mockRejectedValueOnce(new Error('offline'));
+      await expect(
+        actions.fetchFilteredConversations(context, params)
+      ).rejects.toThrow('offline');
+      expect(context.state.listLoadFailed).toBe(true);
+      expect(context.state.listLoadingStatus).toBe(false);
+
+      axios.post.mockResolvedValueOnce({ data: dataReceived });
+      const retry = actions.retryConversationList(context);
+      expect(context.state.listLoadFailed).toBe(false);
+      expect(context.state.listLoadingStatus).toBe(true);
+      expect(actions.retryConversationList(context)).toBe(false);
+      await retry;
+      expect(axios.post).toHaveBeenCalledTimes(2);
+      expect(axios.post.mock.calls[1]).toEqual(axios.post.mock.calls[0]);
+      expect(context.state.allConversations).toEqual(dataReceived.payload);
+    });
+
+    it('ignores an earlier failure while the filter is loading', async () => {
+      const pending = Promise.withResolvers();
+      axios.get.mockRejectedValueOnce(new Error('offline'));
+      axios.post.mockReturnValueOnce(pending.promise);
+      const old = actions.fetchAllConversations(context);
+      const latest = actions.fetchFilteredConversations(context, params);
+      await old;
+      expect(context.state.listLoadingStatus).toBe(true);
+      expect(context.state.listLoadFailed).toBe(false);
+      pending.resolve({ data: dataReceived });
+      await latest;
+      expect(context.state.listLoadFailed).toBe(false);
+      expect(context.state.allConversations).toEqual(dataReceived.payload);
+    });
+
+    it('keeps ordinary results when an older filter fails late', async () => {
+      const pending = Promise.withResolvers();
+      axios.post.mockReturnValueOnce(pending.promise);
+      const old = actions.fetchFilteredConversations(context, params);
+      axios.get.mockResolvedValueOnce({ data: { data: dataReceived } });
+      await actions.fetchAllConversations(context);
+      pending.reject(new Error('offline'));
+      expect(await old).toBe(false);
+      expect(context.state.listLoadFailed).toBe(false);
+      expect(context.state.listLoadingStatus).toBe(false);
+      expect(context.state.allConversations).toEqual(dataReceived.payload);
+    });
+
+    it('ignores late filtered rows and pagination after a newer failure', async () => {
+      const pending = Promise.withResolvers();
+      axios.post.mockReturnValueOnce(pending.promise);
+      const old = actions.fetchFilteredConversations(context, params);
+      axios.get.mockRejectedValueOnce(new Error('offline'));
+      await actions.fetchAllConversations(context);
+      pending.resolve({ data: dataReceived });
+      await old;
+      expect(context.state.allConversations).toEqual([]);
+      expect(context.state.listLoadFailed).toBe(true);
+      expect(dispatch).not.toHaveBeenCalled();
+    });
+  });
+
   describe('#fetchFilteredConversations', () => {
     it('fetches filtered conversations with a mock commit', async () => {
       axios.post.mockResolvedValue({
         data: dataReceived,
       });
       await actions.fetchFilteredConversations(
-        { commit, dispatch },
+        { commit, dispatch, state: {} },
         dataToSend
       );
       expect(commit).toHaveBeenCalledTimes(4);
       expect(commit.mock.calls).toEqual([
-        ['SET_LIST_LOADING_STATUS'],
+        ['SET_LIST_LOADING_STATUS', { params: dataToSend, filtered: true }],
         ['SET_ALL_CONVERSATION', dataReceived.payload],
-        ['CLEAR_LIST_LOADING_STATUS'],
+        ['CLEAR_LIST_LOADING_STATUS', false],
         [
           `contacts/${types.SET_CONTACTS}`,
           dataReceived.payload.map(chat => chat.meta.sender),
@@ -453,14 +603,14 @@ describe('#actions', () => {
       ]);
     });
 
-    it('clears the loading state and rethrows if the request fails', async () => {
+    it('marks the list as failed and rethrows if the request fails', async () => {
       axios.post.mockRejectedValue(new Error('Request failed'));
       await expect(
-        actions.fetchFilteredConversations({ commit }, dataToSend)
+        actions.fetchFilteredConversations({ commit, state: {} }, dataToSend)
       ).rejects.toThrow('Request failed');
       expect(commit.mock.calls).toEqual([
-        ['SET_LIST_LOADING_STATUS'],
-        ['CLEAR_LIST_LOADING_STATUS'],
+        ['SET_LIST_LOADING_STATUS', { params: dataToSend, filtered: true }],
+        ['SET_LIST_LOAD_FAILED'],
       ]);
     });
   });

@@ -31,6 +31,32 @@ export const hasMessageFailedWithExternalError = pendingMessage => {
   return status === MESSAGE_STATUS.FAILED && externalError !== '';
 };
 
+async function loadConversationList(context, { params, filtered }) {
+  const { commit, state } = context;
+  commit(types.SET_LIST_LOADING_STATUS, { params, filtered });
+  // Read back the Vuex proxy. Even identical retries have distinct identities.
+  const key = params.updatedWithin ? 'refreshRequest' : 'listRequest';
+  const request = state[key];
+  try {
+    const { data } = filtered
+      ? await ConversationApi.filter(params)
+      : await ConversationApi.get(params);
+    if (state[key] !== request) return false;
+
+    buildConversationList(
+      context,
+      params,
+      filtered ? data : data.data,
+      filtered ? 'appliedFilters' : params.assigneeType
+    );
+  } catch (error) {
+    if (state[key] !== request) return false;
+    commit(types.SET_LIST_LOAD_FAILED);
+    if (filtered) throw error;
+  }
+  return true;
+}
+
 // actions
 const actions = {
   getConversation: async ({ commit }, conversationId) => {
@@ -43,38 +69,27 @@ const actions = {
     }
   },
 
-  fetchAllConversations: async ({ commit, state, dispatch }) => {
-    commit(types.SET_LIST_LOADING_STATUS);
-    try {
-      const params = state.conversationFilters;
-      const {
-        data: { data },
-      } = await ConversationApi.get(params);
-      buildConversationList(
-        { commit, dispatch },
-        params,
-        data,
-        params.assigneeType
-      );
-    } catch (error) {
-      commit(types.SET_LIST_LOAD_FAILED);
-    }
+  fetchAllConversations(context) {
+    return loadConversationList(context, {
+      params: context.state.conversationFilters,
+      filtered: false,
+    });
   },
 
-  fetchFilteredConversations: async ({ commit, dispatch }, params) => {
-    commit(types.SET_LIST_LOADING_STATUS);
-    try {
-      const { data } = await ConversationApi.filter(params);
-      buildConversationList(
-        { commit, dispatch },
-        params,
-        data,
-        'appliedFilters'
-      );
-    } catch (error) {
-      commit(types.CLEAR_LIST_LOADING_STATUS);
-      throw error;
+  fetchFilteredConversations(context, params) {
+    return loadConversationList(context, { params, filtered: true });
+  },
+
+  retryConversationList(context) {
+    const { listLoadFailed, listRequest, refreshRequest } = context.state;
+    if (!listLoadFailed) return false;
+    if (refreshRequest) {
+      return loadConversationList(context, {
+        filtered: false,
+        params: { ...refreshRequest.params, page: 1, updatedWithin: undefined },
+      });
     }
+    return loadConversationList(context, listRequest);
   },
 
   emptyAllConversations({ commit }) {
