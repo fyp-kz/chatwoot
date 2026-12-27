@@ -43,11 +43,26 @@ export const mutations = {
       if (indexInCurrentList < 0) {
         newAllConversations.push(conversation);
       } else if (conversation.id !== _state.selectedChatId) {
-        // If the conversation is already in the list, replace it
-        // Added this to fix the issue of the conversation not being updated
-        // When reconnecting to the websocket. If the selectedChatId is not the same as
-        // the conversation.id in the store, replace the existing conversation with the new one
-        newAllConversations[indexInCurrentList] = conversation;
+        const existing = newAllConversations[indexInCurrentList];
+        const messages = (conversation.messages || []).map(message => {
+          // A list snapshot can predate a retry. Only the socket or HTTP can reject it.
+          if (message.status !== MESSAGE_STATUS.FAILED) return message;
+          const retry = existing.messages?.find(
+            m => m.id === message.id && m.status === MESSAGE_STATUS.PROGRESS
+          );
+          return retry || message;
+        });
+        const local = existing.messages?.filter(
+          ({ id, status }) =>
+            !Number.isInteger(id) &&
+            (status === MESSAGE_STATUS.FAILED ||
+              status === MESSAGE_STATUS.PROGRESS) &&
+            !messages.some(m => m.content_attributes?.client_echo_id === id)
+        );
+        newAllConversations[indexInCurrentList] =
+          messages.length || local?.length
+            ? { ...conversation, messages: [...messages, ...(local || [])] }
+            : conversation;
       } else {
         // If the conversation is already in the list and selectedChatId is the same,
         // replace all data except the messages array, attachments, dataFetched, allMessagesLoaded
@@ -90,7 +105,14 @@ export const mutations = {
   [types.SET_PREVIOUS_CONVERSATIONS](_state, { id, data }) {
     if (data.length) {
       const [chat] = _state.allConversations.filter(c => c.id === id);
-      chat.messages.unshift(...data);
+      const byId = new Map(data.map(message => [message.id, message]));
+      chat.messages.forEach(message => byId.set(message.id, message));
+      data.forEach(message =>
+        byId.delete(message.content_attributes?.client_echo_id)
+      );
+      chat.messages = [...byId.values()].sort(
+        (a, b) => a.created_at - b.created_at
+      );
     }
   },
   [types.SET_ALL_ATTACHMENTS](_state, { id, data }) {
