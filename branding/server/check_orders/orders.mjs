@@ -1,9 +1,11 @@
 // Три вымышленных заказа цветочного магазина руками двух операторов на телефоне: node orders.mjs <ширина> <папка снимков>
 // Сначала сборка кабинета в public/vite и `node stand.mjs <папка public>`; перед каждым прогоном сервер запускать заново.
-// Правило: у заказа ровно один диалог, один ответственный, один следующий шаг и одно состояние. Ожидание клиента = открытый диалог + метка.
+// Правило: у заказа ровно один ответственный, один следующий шаг и одно состояние. Ожидание клиента = открытый диалог + метка.
+// Один диалог на заказ здесь задан сервером, а не доказан. Доступ к каналу сервер не проверяет: в жизни обоих надо добавить в канал.
 import { chromium } from 'playwright-core';
 
-const [WIDTH, OUT, BASE = 'http://localhost:3198'] = process.argv.slice(2);
+const [WIDTH, OUT] = process.argv.slice(2);
+const BASE = 'http://localhost:3198'; // только свой сервер, другой адрес задать нельзя
 const STATES = ['ждём-одобрения', 'нужна-замена', 'согласовано', 'вопрос-клиента'];
 let failures = 0;
 const check = (name, passed, got) => {
@@ -11,15 +13,19 @@ const check = (name, passed, got) => {
   console.log(`${passed ? 'ok  ' : 'FAIL'} ${name}${passed ? '' : `: ${JSON.stringify(got)}`}`);
 };
 const state = async () => (await fetch(`${BASE}/__state`)).json();
-const customer = (id, text) => fetch(`${BASE}/__customer`, { method: 'POST', body: JSON.stringify({ id, text }) });
+const customer = async (id, text) => {
+  const answer = await fetch(`${BASE}/__customer`, { method: 'POST', body: JSON.stringify({ id, text }) });
+  if (!answer.ok) throw new Error(`сообщение клиента не принято: ${answer.status}`);
+};
+// Переписка заказа: кто, что сказал, есть ли фото
+const history = async code => (await state()).find(c => c.meta.sender.name.includes(code)).messages
+  .map(m => `${m.private ? 'заметка' : m.message_type ? m.sender.name : 'клиент'}${m.attachments.length ? '+фото' : ''}: ${m.content}`);
 
 // Чего не хватает заказу до правила. Пустой список = порядок.
 const broken = async (code, want) => {
-  const found = (await state()).filter(c => c.meta.sender.name.includes(code));
-  const [chat] = found;
+  const chat = (await state()).find(c => c.meta.sender.name.includes(code));
   const states = chat.labels.filter(l => STATES.includes(l));
   return [
-    found.length !== 1 && `диалогов ${found.length}`,
     chat.meta.assignee?.name !== want.who && `отвечает ${chat.meta.assignee?.name}`,
     (states.length !== 1 || states[0] !== want.state) && `состояние ${states}`,
     chat.custom_attributes.next_step !== want.next && `шаг ${chat.custom_attributes.next_step}`,
@@ -42,10 +48,12 @@ let shots = 0;
 let covered = 0;
 async function operator(id, name) {
   const context = await browser.newContext({ viewport: { width: Number(WIDTH), height: WIDTH === '320' ? 640 : 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: 'light' });
+  const outside = url => new URL(url).host !== 'localhost:3198';
+  await context.route(outside, route => { check('запрос наружу', false, route.request().url()); return route.abort(); });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', error => check(`ошибка JS у ${name}`, false, error.message));
-  page.on('request', r => { if (!r.url().startsWith(BASE) && /^http/.test(r.url())) check('запрос наружу', false, r.url()); });
+  page.on('websocket', socket => { if (outside(socket.url())) check('сокет наружу', false, socket.url()); });
   const settled = method => page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith(method));
   const button = (text, exact = true) => page.getByRole('button', { name: text, exact });
   const section = async (title, inside) => { if (!(await inside.isVisible())) await button(title).tap(); await inside.waitFor(); };
@@ -61,7 +69,8 @@ async function operator(id, name) {
     list: async (tab = 'Все') => {
       await page.goto(`${BASE}/app/accounts/1/dashboard?operator=${id}`);
       await page.locator('.conversations-list-wrap li').filter({ hasText: tab }).tap();
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(700);
+      await page.getByText(/Это все диалоги|появятся здесь/).first().waitFor(); // список загружен, а не ещё грузится и не упал
     },
     sees: async code => page.locator('.conversations-list').getByText(code).first().isVisible(),
     open: async code => { await page.locator('.conversations-list').getByText(code).first().tap(); await page.locator('.reply-box').waitFor(); await page.waitForTimeout(700);
@@ -198,10 +207,10 @@ await order('C03', 'поздний ответ отработан', { who: D, sta
 console.log('— итог смены');
 await gulzar.list();
 await gulzar.shot('итог-три-заказа');
-const all = await state();
-check('заказов три, диалогов три', all.length === 3, all.length);
-const sent = code => all.find(c => c.meta.sender.name.includes(code)).messages.filter(m => m.message_type === 1 && !m.private).length;
-check('ответов клиентам: A01 1, B02 2, C03 2, повторов нет', [sent('A01'), sent('B02'), sent('C03')].join() === '1,2,2', [sent('A01'), sent('B02'), sent('C03')]);
+const story = async (code, want) => { const got = (await history(code)).slice(1); check(`${code} переписка по порядку, без повторов`, JSON.stringify(got) === JSON.stringify(want), got); };
+await story('A01', ['Гульзар+фото: Букет готов, это фото v1. Всё нравится?']);
+await story('B02', ['Гульзар+фото: Пионов сегодня нет. Предлагаем замену v1, розы. Подойдёт?', 'клиент: Нет, розы не подходят. Хочу что-то жёлтое', 'Гульзар+фото: Собрали v2, жёлтый. Подойдёт?', 'клиент: Да, v2 отлично, везите']);
+await story('C03', ['Гульзар: Корзину соберём утром. Какой текст написать на открытке?', 'заметка: Данияру: корзина оплачена, ждём только текст открытки', 'клиент: Извините, что поздно. На открытке: «С юбилеем, мама!»', 'Данияр: Спасибо! Напишем: «С юбилеем, мама!» Привезём завтра к 10:00']);
 await order('A01', 'за смену не потерялся', { who: G, state: 'ждём-одобрения', next: 'Гульзар: в 15:00 спросить про фото v1' });
 
 console.log('— проверка самой проверки');
