@@ -296,8 +296,16 @@ const actions = {
     dispatch('sendMessageWithData', pendingMessage);
   },
 
-  sendMessageWithData: async ({ commit }, pendingMessage) => {
+  sendMessageWithData: async ({ commit, state }, pendingMessage) => {
     const { conversation_id: conversationId, id } = pendingMessage;
+    const hasSocketUpdate = () => {
+      const chat = state.allConversations.find(c => c.id === conversationId);
+      const current = chat?.messages?.find(
+        m => m.id === id || m.content_attributes?.client_echo_id === id
+      );
+      return current && current.status !== MESSAGE_STATUS.PROGRESS;
+    };
+
     try {
       commit(types.ADD_MESSAGE, {
         ...pendingMessage,
@@ -310,16 +318,18 @@ const actions = {
       const response = isSaved
         ? await MessageApi.retry(conversationId, id)
         : await MessageApi.create(pendingMessage);
-      // повтор возвращает и сообщение, которое канал уже отклонил: его статус не трогаем
-      commit(types.ADD_MESSAGE, {
-        ...response.data,
-        status: response.data.status || MESSAGE_STATUS.SENT,
-      });
+      if (!hasSocketUpdate()) {
+        commit(types.ADD_MESSAGE, {
+          ...response.data,
+          status: response.data.status || MESSAGE_STATUS.SENT,
+        });
+      }
       commit(types.ADD_CONVERSATION_ATTACHMENTS, {
         ...response.data,
         status: MESSAGE_STATUS.SENT,
       });
     } catch (error) {
+      if (hasSocketUpdate()) return;
       const errorMessage = error.response
         ? error.response.data.error
         : undefined;

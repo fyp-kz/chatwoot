@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { mutations } from '../../conversations';
 import actions, {
   hasMessageFailedWithExternalError,
 } from '../../conversations/actions';
@@ -52,6 +53,109 @@ describe('#hasMessageFailedWithExternalError', () => {
       },
     };
     expect(hasMessageFailedWithExternalError(pendingMessage)).toBe(true);
+  });
+});
+
+describe('#sendMessageWithData', () => {
+  const retry = { id: 7, conversation_id: 1, status: 'failed' };
+  const local = { id: 'temp', echo_id: 'temp', conversation_id: 1 };
+  let state;
+  let context;
+
+  beforeEach(() => {
+    state = { allConversations: [{ id: 1, messages: [] }], attachments: {} };
+    context = {
+      state,
+      commit: (type, payload) => mutations[type](state, payload),
+    };
+  });
+
+  it.each(['sent', 'delivered', 'read'])(
+    'keeps socket status %s when the retry response is lost',
+    async status => {
+      axios.post.mockRejectedValueOnce(new Error('offline'));
+      const request = actions.sendMessageWithData(context, retry);
+      const saved = { ...retry, status };
+      context.commit(types.ADD_MESSAGE, saved);
+      await request;
+      expect(state.allConversations[0].messages).toEqual([saved]);
+    }
+  );
+
+  it('keeps a socket failure and stores attachments from the response', async () => {
+    const attachments = [{ id: 3 }];
+    const saved = {
+      id: 7,
+      conversation_id: 1,
+      content_attributes: { client_echo_id: local.id },
+    };
+    axios.mockResolvedValueOnce({ data: { ...saved, attachments } });
+    const request = actions.sendMessageWithData(context, local);
+    const failed = {
+      ...saved,
+      status: 'failed',
+      content_attributes: {
+        ...saved.content_attributes,
+        external_error: 'blocked',
+      },
+    };
+    context.commit(types.ADD_MESSAGE, failed);
+    await request;
+    expect(state.allConversations[0].messages).toEqual([failed]);
+    expect(state.attachments[1]).toEqual(attachments);
+  });
+
+  it('accepts retry success after a stale background list refresh', async () => {
+    const sent = { ...retry, status: 'sent' };
+    axios.post.mockResolvedValueOnce({ data: sent });
+    const request = actions.sendMessageWithData(context, retry);
+    context.commit(types.SET_ALL_CONVERSATION, [{ id: 1, messages: [retry] }]);
+    await request;
+    expect(state.allConversations[0].messages).toEqual([sent]);
+  });
+
+  it('keeps a socket rejection during a saved retry', async () => {
+    axios.post.mockResolvedValueOnce({ data: { ...retry, status: 'sent' } });
+    const request = actions.sendMessageWithData(context, retry);
+    const failed = {
+      ...retry,
+      content_attributes: { external_error: 'blocked' },
+    };
+    context.commit(types.ADD_MESSAGE, failed);
+    await request;
+    expect(state.allConversations[0].messages).toEqual([failed]);
+  });
+
+  it('shows a send failure after the store is cleared and reloaded', async () => {
+    axios.mockRejectedValueOnce(new Error('offline'));
+    const request = actions.sendMessageWithData(context, local);
+    context.commit(types.EMPTY_ALL_CONVERSATION);
+    context.commit(types.SET_ALL_CONVERSATION, [{ id: 1, messages: [] }]);
+    await request;
+    expect(state.allConversations[0].messages).toMatchObject([
+      { ...local, status: 'failed' },
+    ]);
+  });
+
+  it('shows a real retry failure', async () => {
+    axios.post.mockRejectedValueOnce({
+      response: { data: { error: 'offline' } },
+    });
+    const request = actions.sendMessageWithData(context, retry);
+    expect(state.allConversations[0].messages[0].status).toBe('progress');
+    await request;
+    expect(state.allConversations[0].messages).toEqual([
+      { ...retry, meta: { error: 'offline' } },
+    ]);
+  });
+
+  it('marks a normal send as sent', async () => {
+    const saved = { ...local, id: 7 };
+    axios.mockResolvedValueOnce({ data: saved });
+    await actions.sendMessageWithData(context, local);
+    expect(state.allConversations[0].messages).toEqual([
+      { ...saved, status: 'sent' },
+    ]);
   });
 });
 
