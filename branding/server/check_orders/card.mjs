@@ -129,7 +129,7 @@ if (phone) {
   await profile({ is_copilot_panel_open: true });
   await go(2, 'B02');
   if (!(await title.isVisible())) await openCard();
-  check('карточка закрывает панель помощника, а не ложится под неё', (await profile({})).is_copilot_panel_open === false);
+  check('признак открытого помощника снят (самой панели в этой сборке нет, на экране не проверено)', (await profile({})).is_copilot_panel_open === false);
   await closeCard();
 
   console.log('— экран уведомлений');
