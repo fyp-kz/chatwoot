@@ -17,9 +17,10 @@ const customer = async (id, text) => {
   const answer = await fetch(`${BASE}/__customer`, { method: 'POST', body: JSON.stringify({ id, text }) });
   if (!answer.ok) throw new Error(`сообщение клиента не принято: ${answer.status}`);
 };
-// Переписка заказа: кто, что сказал, есть ли фото
+// Переписка заказа: кто, что сказал, какая версия фото (узнаём по размеру файла)
+const photos = {};
 const history = async code => (await state()).find(c => c.meta.sender.name.includes(code)).messages
-  .map(m => `${m.private ? 'заметка' : m.message_type ? m.sender.name : 'клиент'}${m.attachments.length ? '+фото' : ''}: ${m.content}`);
+  .map(m => `${m.private ? 'заметка' : m.message_type ? m.sender.name : 'клиент'}${m.attachments.map(a => `+${photos[a.file_size] || 'чужой файл'}`).join('')}: ${m.content}`);
 
 // Чего не хватает заказу до правила. Пустой список = порядок.
 const broken = async (code, want) => {
@@ -41,6 +42,7 @@ const bouquet = async (version, color) => {
   await page.setContent(`<body style="margin:0"><svg width="480" height="360"><rect width="480" height="360" fill="#eef4ee"/><path d="M175 190h130l-45 130h-40z" fill="#c9a27a"/>${flowers}<text x="16" y="46" font-size="34" font-family="Arial" font-weight="700" fill="#333">${version} · рисунок</text></svg>`);
   const buffer = await page.screenshot();
   await page.close();
+  photos[buffer.length] = version;
   return { name: `${version}.png`, mimeType: 'image/png', buffer };
 };
 
@@ -50,10 +52,10 @@ async function operator(id, name) {
   const context = await browser.newContext({ viewport: { width: Number(WIDTH), height: WIDTH === '320' ? 640 : 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: 'light' });
   const outside = url => new URL(url).host !== 'localhost:3198';
   await context.route(outside, route => { check('запрос наружу', false, route.request().url()); return route.abort(); });
+  await context.routeWebSocket(outside, socket => { check('сокет наружу', false, socket.url()); return socket.close(); });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', error => check(`ошибка JS у ${name}`, false, error.message));
-  page.on('websocket', socket => { if (outside(socket.url())) check('сокет наружу', false, socket.url()); });
   const settled = method => page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith(method));
   const button = (text, exact = true) => page.getByRole('button', { name: text, exact });
   const section = async (title, inside) => { if (!(await inside.isVisible())) await button(title).tap(); await inside.waitFor(); };
@@ -70,7 +72,7 @@ async function operator(id, name) {
       await page.goto(`${BASE}/app/accounts/1/dashboard?operator=${id}`);
       await page.locator('.conversations-list-wrap li').filter({ hasText: tab }).tap();
       await page.waitForTimeout(700);
-      await page.getByText(/Это все диалоги|появятся здесь/).first().waitFor(); // список загружен, а не ещё грузится и не упал
+      await page.getByText(/Это все диалоги|появятся здесь|пока нет диалогов/).first().waitFor(); // список загружен, а не ещё грузится и не упал
     },
     sees: async code => page.locator('.conversations-list').getByText(code).first().isVisible(),
     open: async code => { await page.locator('.conversations-list').getByText(code).first().tap(); await page.locator('.reply-box').waitFor(); await page.waitForTimeout(700);
@@ -140,6 +142,7 @@ const D = 'Данияр';
 const gulzar = await operator(1, G);
 const daniyar = await operator(2, D);
 const [v1, v2] = [await bouquet('v1', '#d9466f'), await bouquet('v2', '#f0b429')];
+if (Object.keys(photos).length !== 2) throw new Error('версии фото неразличимы');
 
 console.log('— A01: хозяин смены и ожидание одобрения фото v1');
 await gulzar.list();
@@ -208,8 +211,8 @@ console.log('— итог смены');
 await gulzar.list();
 await gulzar.shot('итог-три-заказа');
 const story = async (code, want) => { const got = (await history(code)).slice(1); check(`${code} переписка по порядку, без повторов`, JSON.stringify(got) === JSON.stringify(want), got); };
-await story('A01', ['Гульзар+фото: Букет готов, это фото v1. Всё нравится?']);
-await story('B02', ['Гульзар+фото: Пионов сегодня нет. Предлагаем замену v1, розы. Подойдёт?', 'клиент: Нет, розы не подходят. Хочу что-то жёлтое', 'Гульзар+фото: Собрали v2, жёлтый. Подойдёт?', 'клиент: Да, v2 отлично, везите']);
+await story('A01', ['Гульзар+v1: Букет готов, это фото v1. Всё нравится?']);
+await story('B02', ['Гульзар+v1: Пионов сегодня нет. Предлагаем замену v1, розы. Подойдёт?', 'клиент: Нет, розы не подходят. Хочу что-то жёлтое', 'Гульзар+v2: Собрали v2, жёлтый. Подойдёт?', 'клиент: Да, v2 отлично, везите']);
 await story('C03', ['Гульзар: Корзину соберём утром. Какой текст написать на открытке?', 'заметка: Данияру: корзина оплачена, ждём только текст открытки', 'клиент: Извините, что поздно. На открытке: «С юбилеем, мама!»', 'Данияр: Спасибо! Напишем: «С юбилеем, мама!» Привезём завтра к 10:00']);
 await order('A01', 'за смену не потерялся', { who: G, state: 'ждём-одобрения', next: 'Гульзар: в 15:00 спросить про фото v1' });
 
@@ -221,7 +224,7 @@ const added = gulzar.page.waitForResponse(r => r.request().method() === 'POST' &
 await gulzar.page.locator('.sidebar-labels-wrap').getByRole('listitem').filter({ hasText: 'согласовано' }).getByRole('button').tap();
 await added;
 const bad = await broken('A01', { who: G, state: 'ждём-одобрения', next: 'Гульзар: в 15:00 спросить про фото v1' });
-check('забытая старая метка поймана как нарушение', bad.length === 1 && bad[0].startsWith('состояние'), bad);
+check('забытая старая метка поймана как нарушение', bad.length === 1 && bad[0].includes('ждём-одобрения') && bad[0].includes('согласовано'), bad);
 
 await browser.close();
 console.log(`     наблюдение: открытая карточка закрыла следующий диалог ${covered} раз, это лишнее касание`);
