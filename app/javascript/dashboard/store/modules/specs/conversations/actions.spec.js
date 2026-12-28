@@ -1101,6 +1101,27 @@ describe('#addMentions', () => {
       });
     });
 
+    it('never uses an unsent reply as a history marker', async () => {
+      const localCommit = vi.fn();
+      const localDispatch = vi.fn().mockResolvedValue();
+      const messages = [{ id: '3f-a' }, { id: 100 }, { id: 101 }, { id: '4f' }];
+      const chat = { id: 42, messages };
+      const context = {
+        commit: localCommit,
+        dispatch: localDispatch,
+        state: { allConversations: [chat] },
+      };
+      await actions.setActiveChat(context, { data: chat });
+      expect(localDispatch.mock.calls[0][1].before).toBe(100);
+      await actions.setConversationLastMessageId(context, {
+        conversationId: 42,
+      });
+      expect(localCommit).toHaveBeenLastCalledWith(
+        types.SET_LAST_MESSAGE_ID_IN_SYNC_CONVERSATION,
+        { conversationId: 42, messageId: 101 }
+      );
+    });
+
     it('should not dispatch fetchPreviousMessages if dataFetched is already set', async () => {
       const localCommit = vi.fn();
       const localDispatch = vi.fn();

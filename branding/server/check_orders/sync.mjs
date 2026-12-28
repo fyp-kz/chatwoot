@@ -128,6 +128,12 @@ await page.waitForTimeout(1200);
 check('неушедший ответ на месте, один', (await bubbles('Ответ без сети')) === 1, await bubbles('Ответ без сети'));
 await shot('3-после-возврата-связи');
 const retry = dialog.getByRole('button', { name: /Повторить/ });
+const asking = page.waitForRequest(q => /conversations\/1\/messages\?.*after=/.test(q.url()), { timeout: 15000 }).then(q => new URL(q.url()).searchParams.get('after'), () => 'запроса не было');
+await page.evaluate(() => window.__cable.drop());
+await page.waitForTimeout(300);
+await page.evaluate(() => { window.__cable.up = true; });
+const after = await asking;
+check('после второго обрыва новые сообщения просят от настоящего сообщения', /^\d+$/.test(after), after);
 if (await retry.isVisible()) { await press(retry); await page.waitForTimeout(1200); }
 check('«Повторить» отправил ровно один раз', (await replies(1)).join() === 'Ответ без сети' && (await bubbles('Ответ без сети')) === 1 && !(await retry.isVisible()), { сервер: await replies(1), экран: await bubbles('Ответ без сети') });
 
@@ -143,7 +149,8 @@ const overtake = async (text, status, finish) => {
   }, { times: 1 });
   await write(text);
   await page.waitForTimeout(1500);
-  return { пузырей: await bubbles(text), сбой: await retry.isVisible() };
+  const own = dialog.locator('.message-bubble-container, [id^=message]').filter({ hasText: text });
+  return { пузырей: await own.count(), сбой: (await own.getByRole('button', { name: /Повторить/ }).count()) === 1 };
 };
 let r = await overtake('Дошло, ответ потерян', 'sent', 'обрыв');
 check('дошло, но ответ сервера потерян: одно сообщение, не сбой', r.пузырей === 1 && !r.сбой, r);

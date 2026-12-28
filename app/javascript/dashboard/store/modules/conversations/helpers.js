@@ -1,5 +1,8 @@
 import { CONVERSATION_PRIORITY_ORDER } from 'shared/constants/messages';
 
+// Неушедший ответ живёт с временным id. Серверу как точку отсчёта истории его давать нельзя.
+export const isSavedMessage = message => Number.isInteger(message.id);
+
 export const findPendingMessageIndex = (chat, message) => {
   // echo_id приходит один раз, client_echo_id хранится в самом сообщении
   const tempMessageId =
