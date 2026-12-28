@@ -839,7 +839,7 @@ describe('#sendMessageWithData when events come out of order', () => {
   it('believes the server when it answers that delivery failed', async () => {
     const messages = await run('temp', {
       socket: row('sent'),
-      response: row('failed'),
+      response: { ...row('failed'), echo_id: 'temp' },
     });
     expect(messages).toEqual([[7, 'failed']]);
   });

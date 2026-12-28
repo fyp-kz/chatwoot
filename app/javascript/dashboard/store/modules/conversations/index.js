@@ -247,9 +247,11 @@ export const mutations = {
     if (!chat) return;
 
     // Пропал только ответ сервера, а сообщение уже пришло по сокету: это не сбой.
-    const { echo_id: echoId, status } = message;
+    // Отказ самого сервера приходит уже с настоящим id, его показываем.
+    const { id: messageId, echo_id: echoId, status } = message;
     const isArrived = m => m.content_attributes?.client_echo_id === echoId;
-    if (echoId && status === MESSAGE_STATUS.FAILED) {
+    const isLocal = echoId && messageId === echoId;
+    if (isLocal && status === MESSAGE_STATUS.FAILED) {
       if (chat.messages.some(isArrived)) return;
     }
 
