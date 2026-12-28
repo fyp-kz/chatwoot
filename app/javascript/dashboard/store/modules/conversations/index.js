@@ -13,6 +13,8 @@ const state = {
   attachments: {},
   listLoadingStatus: true,
   listLoadFailed: false,
+  listRequest: null,
+  refreshRequest: null,
   chatStatusFilter: wootConstants.STATUS_TYPE.OPEN,
   chatSortFilter: wootConstants.SORT_BY_TYPE.LATEST,
   currentInbox: null,
@@ -41,11 +43,26 @@ export const mutations = {
       if (indexInCurrentList < 0) {
         newAllConversations.push(conversation);
       } else if (conversation.id !== _state.selectedChatId) {
-        // If the conversation is already in the list, replace it
-        // Added this to fix the issue of the conversation not being updated
-        // When reconnecting to the websocket. If the selectedChatId is not the same as
-        // the conversation.id in the store, replace the existing conversation with the new one
-        newAllConversations[indexInCurrentList] = conversation;
+        const existing = newAllConversations[indexInCurrentList];
+        const messages = (conversation.messages || []).map(message => {
+          // A list snapshot can predate a retry. Only the socket or HTTP can reject it.
+          if (message.status !== MESSAGE_STATUS.FAILED) return message;
+          const retry = existing.messages?.find(
+            m => m.id === message.id && m.status === MESSAGE_STATUS.PROGRESS
+          );
+          return retry || message;
+        });
+        const local = existing.messages?.filter(
+          ({ id, status }) =>
+            !Number.isInteger(id) &&
+            (status === MESSAGE_STATUS.FAILED ||
+              status === MESSAGE_STATUS.PROGRESS) &&
+            !messages.some(m => m.content_attributes?.client_echo_id === id)
+        );
+        newAllConversations[indexInCurrentList] =
+          messages.length || local?.length
+            ? { ...conversation, messages: [...messages, ...(local || [])] }
+            : conversation;
       } else {
         // If the conversation is already in the list and selectedChatId is the same,
         // replace all data except the messages array, attachments, dataFetched, allMessagesLoaded
@@ -61,6 +78,10 @@ export const mutations = {
     _state.allConversations = newAllConversations;
   },
   [types.EMPTY_ALL_CONVERSATION](_state) {
+    _state.listRequest = null;
+    _state.refreshRequest = null;
+    _state.listLoadFailed = false;
+    _state.listLoadingStatus = false;
     _state.allConversations = [];
     _state.selectedChatId = null;
   },
@@ -84,7 +105,14 @@ export const mutations = {
   [types.SET_PREVIOUS_CONVERSATIONS](_state, { id, data }) {
     if (data.length) {
       const [chat] = _state.allConversations.filter(c => c.id === id);
-      chat.messages.unshift(...data);
+      const byId = new Map(data.map(message => [message.id, message]));
+      chat.messages.forEach(message => byId.set(message.id, message));
+      data.forEach(message =>
+        byId.delete(message.content_attributes?.client_echo_id)
+      );
+      chat.messages = [...byId.values()].sort(
+        (a, b) => a.created_at - b.created_at
+      );
     }
   },
   [types.SET_ALL_ATTACHMENTS](_state, { id, data }) {
@@ -286,14 +314,24 @@ export const mutations = {
     }
   },
 
-  [types.SET_LIST_LOADING_STATUS](_state) {
+  [types.SET_LIST_LOADING_STATUS](_state, request) {
+    if (request?.params.updatedWithin) {
+      if (_state.listLoadFailed) _state.listRequest = null;
+      _state.refreshRequest = request;
+    } else {
+      _state.refreshRequest = null;
+      _state.listRequest = request;
+    }
     _state.listLoadingStatus = true;
     _state.listLoadFailed = false;
   },
 
-  [types.CLEAR_LIST_LOADING_STATUS](_state) {
-    _state.listLoadingStatus = false;
-    _state.listLoadFailed = false;
+  [types.CLEAR_LIST_LOADING_STATUS](_state, refresh) {
+    if (refresh) _state.refreshRequest = null;
+    else _state.listRequest = null;
+    _state.listLoadingStatus = Boolean(
+      !_state.listLoadFailed && (_state.listRequest || _state.refreshRequest)
+    );
   },
 
   [types.SET_LIST_LOAD_FAILED](_state) {
@@ -395,6 +433,8 @@ export const mutations = {
   },
   [types.UPDATE_CHAT_LIST_FILTERS](_state, data) {
     _state.conversationFilters = { ..._state.conversationFilters, ...data };
+    // A page requested during reconnect must not inherit its time window.
+    if (data.page != null) delete _state.conversationFilters.updatedWithin;
   },
   [types.SET_INBOX_CAPTAIN_ASSISTANT](_state, data) {
     _state.copilotAssistant = data.assistant;

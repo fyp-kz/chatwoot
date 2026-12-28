@@ -59,8 +59,10 @@ export const buildConversationList = (
     'conversationLabels/setBulkConversationLabels',
     conversationList
   );
-  context.commit(types.CLEAR_LIST_LOADING_STATUS);
+  const refresh = Boolean(requestPayload.updatedWithin);
+  context.commit(types.CLEAR_LIST_LOADING_STATUS, refresh);
   setContacts(context.commit, conversationList);
+  if (refresh) return;
   setPageFilter({
     dispatch: context.dispatch,
     filter: filterType,

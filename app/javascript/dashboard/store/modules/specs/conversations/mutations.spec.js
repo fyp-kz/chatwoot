@@ -291,6 +291,32 @@ describe('#mutations', () => {
   });
 
   describe('#SET_ALL_CONVERSATION', () => {
+    it('keeps only unsynced local replies in a background chat', () => {
+      const failed = { id: 'temp', status: 'failed' };
+      const pending = { id: 'sending', status: 'progress' };
+      const messages = [
+        failed,
+        pending,
+        { id: 'arrived', status: 'failed' },
+        { id: 'old', status: 'sent' },
+        { id: 5, status: 'failed' },
+      ];
+      const state = {
+        selectedChatId: 2,
+        allConversations: [{ id: 1, messages }],
+      };
+      const saved = {
+        id: 7,
+        content_attributes: { client_echo_id: 'arrived' },
+      };
+      mutations[types.SET_ALL_CONVERSATION](state, [
+        { id: 1, messages: [saved], status: 'resolved' },
+      ]);
+      expect(state.allConversations).toEqual([
+        { id: 1, messages: [saved, failed, pending], status: 'resolved' },
+      ]);
+    });
+
     it('set all conversation', () => {
       const state = { allConversations: [{ id: 1 }] };
       const data = [{ id: 1, name: 'test' }];
@@ -652,6 +678,33 @@ describe('#mutations', () => {
   });
 
   describe('#SET_PREVIOUS_CONVERSATIONS', () => {
+    it('replaces the local reply with its saved copy in time order', () => {
+      const local = { id: 'temp', status: 'failed', created_at: 3 };
+      const pending = { id: 'other', status: 'progress', created_at: 2 };
+      const saved = {
+        id: 7,
+        created_at: 3,
+        content_attributes: { client_echo_id: local.id },
+      };
+      const chat = { id: 1, messages: [pending, local] };
+      const first = { id: 1, created_at: 1 };
+      mutations[types.SET_PREVIOUS_CONVERSATIONS](
+        { allConversations: [chat] },
+        { id: 1, data: [first, saved] }
+      );
+      expect(chat.messages).toEqual([first, pending, saved]);
+    });
+
+    it('does not duplicate a reply that finished before history arrived', () => {
+      const sent = { id: 7, created_at: 2, status: 'sent' };
+      const chat = { id: 1, messages: [sent] };
+      mutations[types.SET_PREVIOUS_CONVERSATIONS](
+        { allConversations: [chat] },
+        { id: 1, data: [{ ...sent }] }
+      );
+      expect(chat.messages).toEqual([sent]);
+    });
+
     it('should prepend messages to conversation messages array', () => {
       const state = {
         allConversations: [{ id: 1, messages: [{ id: 'msg2' }] }],

@@ -31,6 +31,32 @@ export const hasMessageFailedWithExternalError = pendingMessage => {
   return status === MESSAGE_STATUS.FAILED && externalError !== '';
 };
 
+async function loadConversationList(context, { params, filtered }) {
+  const { commit, state } = context;
+  commit(types.SET_LIST_LOADING_STATUS, { params, filtered });
+  // Read back the Vuex proxy. Even identical retries have distinct identities.
+  const key = params.updatedWithin ? 'refreshRequest' : 'listRequest';
+  const request = state[key];
+  try {
+    const { data } = filtered
+      ? await ConversationApi.filter(params)
+      : await ConversationApi.get(params);
+    if (state[key] !== request) return false;
+
+    buildConversationList(
+      context,
+      params,
+      filtered ? data : data.data,
+      filtered ? 'appliedFilters' : params.assigneeType
+    );
+  } catch (error) {
+    if (state[key] !== request) return false;
+    commit(types.SET_LIST_LOAD_FAILED);
+    if (filtered) throw error;
+  }
+  return true;
+}
+
 // actions
 const actions = {
   getConversation: async ({ commit }, conversationId) => {
@@ -43,38 +69,27 @@ const actions = {
     }
   },
 
-  fetchAllConversations: async ({ commit, state, dispatch }) => {
-    commit(types.SET_LIST_LOADING_STATUS);
-    try {
-      const params = state.conversationFilters;
-      const {
-        data: { data },
-      } = await ConversationApi.get(params);
-      buildConversationList(
-        { commit, dispatch },
-        params,
-        data,
-        params.assigneeType
-      );
-    } catch (error) {
-      commit(types.SET_LIST_LOAD_FAILED);
-    }
+  fetchAllConversations(context) {
+    return loadConversationList(context, {
+      params: context.state.conversationFilters,
+      filtered: false,
+    });
   },
 
-  fetchFilteredConversations: async ({ commit, dispatch }, params) => {
-    commit(types.SET_LIST_LOADING_STATUS);
-    try {
-      const { data } = await ConversationApi.filter(params);
-      buildConversationList(
-        { commit, dispatch },
-        params,
-        data,
-        'appliedFilters'
-      );
-    } catch (error) {
-      commit(types.CLEAR_LIST_LOADING_STATUS);
-      throw error;
+  fetchFilteredConversations(context, params) {
+    return loadConversationList(context, { params, filtered: true });
+  },
+
+  retryConversationList(context) {
+    const { listLoadFailed, listRequest, refreshRequest } = context.state;
+    if (!listLoadFailed) return false;
+    if (refreshRequest) {
+      return loadConversationList(context, {
+        filtered: false,
+        params: { ...refreshRequest.params, page: 1, updatedWithin: undefined },
+      });
     }
+    return loadConversationList(context, listRequest);
   },
 
   emptyAllConversations({ commit }) {
@@ -299,9 +314,12 @@ const actions = {
   sendMessageWithData: async ({ commit, state }, pendingMessage) => {
     const { conversation_id: conversationId, id } = pendingMessage;
     // Событие по сокету могло обогнать ответ сервера: оно новее, ответ его не меняет.
-    const isOvertaken = messageId => {
+    // Сокет уже мог сменить временный id на настоящий, поэтому ищем и по client_echo_id.
+    const isOvertaken = () => {
       const chat = state.allConversations.find(c => c.id === conversationId);
-      const stored = chat?.messages.find(m => m.id === messageId);
+      const stored = chat?.messages?.find(
+        m => m.id === id || m.content_attributes?.client_echo_id === id
+      );
       return !!stored && stored.status !== MESSAGE_STATUS.PROGRESS;
     };
     try {
@@ -318,7 +336,7 @@ const actions = {
         : await MessageApi.create(pendingMessage);
       // повтор возвращает и сообщение, которое канал уже отклонил: его статус не трогаем
       const isRejected = response.data.status === MESSAGE_STATUS.FAILED;
-      if (isRejected || !isOvertaken(response.data.id)) {
+      if (isRejected || !isOvertaken()) {
         commit(types.ADD_MESSAGE, {
           ...response.data,
           status: response.data.status || MESSAGE_STATUS.SENT,
@@ -329,7 +347,7 @@ const actions = {
         status: MESSAGE_STATUS.SENT,
       });
     } catch (error) {
-      if (isOvertaken(id)) return;
+      if (isOvertaken()) return;
       const errorMessage = error.response
         ? error.response.data.error
         : undefined;
