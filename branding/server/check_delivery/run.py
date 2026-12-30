@@ -157,17 +157,28 @@ puts "SEED #{account.id} #{user.access_token.token}"
 """
 
 
-def start():
-    global TOKEN, ACCOUNT
+def start(scenarios):
+    global TOKEN, ACCOUNT, OPERATOR_B
     compose("up", "-d", "--wait", "postgres", "redis", seconds=180)
     compose("up", "-d", "mailpit", "bot")
     if not sh("docker", "exec", f"{PROJECT}-bot-1", "python", "-c", """import socket
 try: socket.create_connection(("1.1.1.1", 443), 3)
 except OSError: print("closed")""").strip() == "closed":
         raise RuntimeError("the test network has a way out")
+    seed = SEED
+    two_operators = retry_two_operators in scenarios
+    if two_operators:
+        seed += """
+operator = User.new(name: 'Operator B', email: 'operator@jeli.test', password: password).tap(&:skip_confirmation!)
+operator.save!
+AccountUser.create!(account: account, user: operator, role: :administrator)
+puts "OPERATOR_B #{operator.access_token.token}"
+"""
     out = compose("run", "-T", "--rm", "--no-deps", "rails", "sh", "-ec",
-                  "bundle exec rails db:chatwoot_prepare >&2 && bundle exec rails runner -", data=SEED, seconds=240)
+                  "bundle exec rails db:chatwoot_prepare >&2 && bundle exec rails runner -", data=seed, seconds=240)
     ACCOUNT, TOKEN = re.search(r"SEED (\d+) (\S+)", out).groups()
+    if two_operators:
+        OPERATOR_B = re.search(r"OPERATOR_B (\S+)", out).group(1)
     compose("up", "-d", "rails", "sidekiq")
     if not wait(healthy, 120):
         raise RuntimeError("Jeli does not answer")
@@ -272,7 +283,9 @@ class Case:
         return self.replies[-1]
 
     def reply_status(self, reply):
-        row = sql(f"select status, source_id from messages where id = {reply['id']}")
+        # Rails store can wrap the JSON object in a JSON string.
+        row = sql(f"""select status, source_id, (content_attributes #>> '{{}}')::json attrs
+                      from messages where id = {reply['id']}""")
         return row[0] if row else dict(status=None, source_id=None)
 
     # Verdict
@@ -431,6 +444,66 @@ def retry_reply(case, files, method, skip=0):
         case.checks["retry accepted"] = api("POST", f"{reply['path']}/{reply['id']}/retry")[0] == 200
         wait(lambda: case.reply_status(reply)["source_id"], 20)
     case.final = lambda rows: {"reply is not failed at the end": all(r["status"] != 3 for r in rows if r["id"] == reply["id"])}
+
+
+def rejected_reply(case, phase):
+    chat, conversation = case.talk()
+    path = f"/conversations/{conversation}/messages"
+    text = f"r{next(numbers):09}"
+    request = dict(content=text, content_attributes={"test_marker": phase})
+    if phase != "plain":
+        request["echo_id"] = str(uuid.uuid4())
+        request["content_attributes"]["client_echo_id"] = request["echo_id"]
+
+    case.faults(dict(method="sendMessage", chat=chat, fault=400, text="Bad Request: rejected"))
+    status, body = api("POST", path, request)
+    if status != 200:
+        raise RuntimeError(f"{phase}: create returned HTTP {status}")
+    reply = dict(id=body["id"], path=path, parts=[text], at=time.time(), after=f" ({phase})")
+    case.replies.append(reply)  # tally_replies counts every successful Telegram send of this text
+    failed = wait(lambda: (r := case.reply_status(reply))["status"] == 3 and r, 30)
+    if not failed:
+        raise RuntimeError(f"{phase}: Telegram rejection did not mark the reply failed")
+    case.checks[f"{phase}: original echo and error saved"] = (
+        failed["attrs"].get("client_echo_id") == request.get("echo_id") and bool(failed["attrs"].get("external_error")))
+    return reply, request
+
+
+def retry_two_operators(case):
+    """A lost the create response. B retries the saved failure. A repeats the original POST."""
+    for phase in ("plain", "delivered", "pending"):
+        reply, request = rejected_reply(case, phase)
+        if phase == "pending":
+            case.faults(dict(method="sendMessage", delay=15))
+        headers = {} if phase == "plain" else {"Api-Access-Token": OPERATOR_B}
+        status, _ = api("POST", f"{reply['path']}/{reply['id']}/retry", headers=headers)
+        case.checks[f"{phase}: retry accepted"] = status == 200
+        if phase == "pending":
+            case.checks["pending: Telegram held B's retry"] = held(case, "sendMessage")
+        else:
+            case.checks[f"{phase}: retry delivered"] = bool(wait(lambda: case.reply_status(reply)["source_id"], 30))
+        current = case.reply_status(reply)
+        expected = {"client_echo_id": request["echo_id"]} if phase != "plain" else {}
+        case.checks[f"{phase}: retry cleared all attributes except the echo"] = current["attrs"] == expected
+        if phase == "plain":
+            continue
+        status, body = api("POST", reply["path"], request)
+        case.checks[f"{phase}: A got the original id and current status"] = (
+            status == 200 and body.get("id") == reply["id"] and body.get("status") == "sent"
+            and current["status"] == 0 and body.get("source_id") == current["source_id"])
+        if phase == "pending":
+            case.checks["pending: A repeated before delivery"] = (
+                current["source_id"] is None and bool(bot("/waiting").get(f"{case.token} sendMessage")))
+
+    def final(rows):
+        checks = {}
+        for reply in case.replies:
+            matches = [r for r in rows if r["content"] == reply["parts"][0]]
+            checks[f"{reply['after']}: one saved reply, got {len(matches)}"] = (
+                len(matches) == 1 and matches[0]["id"] == reply["id"] and matches[0]["status"] == 0
+                and bool(matches[0]["source_id"]))
+        return checks
+    case.final = final
 
 
 def reply_photo(case):
@@ -682,7 +755,7 @@ def health(case):
 TOGETHER = [repeat, same_ids, first_burst, reply_photo, reply_documents, reply_errors, echo, webhook_refused]
 FILES = [file_5xx, file_cut, file_too_big]  # they measure seconds, so without the crowd above
 # Three servers at the same time. On one server: TOGETHER at once, then FILES at once, the others one after another.
-SERVERS = dict(calm=[*TOGETHER, *FILES, file_timeout, slow, health],
+SERVERS = dict(calm=[*TOGETHER, retry_two_operators, *FILES, file_timeout, slow, health],
                worker=[sidekiq_kill, reply_kill, sidekiq_stop, rails_restart, poison],
                base=[redis_restart, redis_kill, postgres_restart, postgres_down])
 NAMES = [f.__name__ for group in SERVERS.values() for f in group]
@@ -714,7 +787,7 @@ def serve(scenarios, wrong):
 
     def say(text):
         print(f"  {time.strftime('%T')} {PROJECT} {time.time() - begin:4.0f} s  {text}", flush=True)
-    start()
+    start(scenarios)
     say("ready")
     cases = {f.__name__: Case(f.__name__) for f in scenarios}
     for case in cases.values():
