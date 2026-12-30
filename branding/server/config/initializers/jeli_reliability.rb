@@ -114,6 +114,26 @@ end
 
 Rails.application.config.to_prepare do
   Messages::MessageBuilder.prepend(Jeli::MessageOnce)
+
+  controller = Api::V1::Accounts::Conversations::MessagesController
+  raise 'Chatwoot: нет claim_message_retry' unless controller.private_method_defined?(:claim_message_retry)
+
+  controller.prepend(Module.new do
+    private
+
+    def claim_message_retry
+      return super if message.content_attributes['client_echo_id'].blank?
+
+      # Сток очищает атрибуты. Вернём номер до снятия замка, чтобы повторный POST нашёл тот же ответ.
+      message.with_lock do
+        echo_id = message.content_attributes['client_echo_id']
+        next false unless super
+
+        message.update!(content_attributes: { client_echo_id: echo_id }) if echo_id.present?
+        true
+      end
+    end
+  end)
 end
 
 Rails.application.routes.append do
